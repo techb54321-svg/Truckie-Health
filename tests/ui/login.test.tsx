@@ -10,7 +10,7 @@ import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { App } from '../../src/app/App.tsx'
-import { dbNameForUser } from '../../src/data/db.ts'
+import { TruckieDb, dbNameForUser } from '../../src/data/db.ts'
 import { FakeBackend } from '../../src/data/fake-backend.ts'
 
 /** Made up for the tests. Not a real person or a real password. */
@@ -202,6 +202,95 @@ describe('Signing out', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     await screen.findByRole('heading', { name: 'Today' })
     expect(await screen.findByText("G'day, Testy")).toBeInTheDocument()
+  })
+})
+
+describe('When the server ends the sign-in (not the driver)', () => {
+  const storeNames = async () => (await indexedDB.databases()).map((d) => d.name)
+  const everythingSent = (backend: FakeBackend) =>
+    waitFor(() => expect(backend.serverRows(EMAIL, 'settings')[0]?.onboardedAt).toBeTruthy(), { timeout: 10_000 })
+
+  /** Saves something on the phone as if the driver had tapped it with no signal. */
+  async function tapWithNoSignal(store: string) {
+    const db = new TruckieDb(store)
+    await db.checkins.put({ localDate: '2026-03-12', area: 'eat', value: 3, updatedAt: '2026-03-12T08:00:00.000000Z', dirty: 1 })
+    db.close()
+  }
+
+  it('goes back to the welcome screen, says why, and leaves nothing on the phone', async () => {
+    const backend = new FakeBackend()
+    await newDriver(backend)
+    const store = dbNameForUser((await backend.getSession())!.userId)
+    await everythingSent(backend)
+
+    backend.endSessionFromServer()
+    expect(await screen.findByText('You have been signed out. Sign in again to carry on.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Today' })).toBeNull()
+    await waitFor(async () => expect(await storeNames()).not.toContain(store))
+  })
+
+  it('keeps anything that had not been sent, and sends it once the driver signs in again', async () => {
+    const backend = new FakeBackend()
+    const user = await newDriver(backend)
+    const store = dbNameForUser((await backend.getSession())!.userId)
+    await everythingSent(backend)
+    backend.offline = true
+    await tapWithNoSignal(store)
+
+    backend.endSessionFromServer()
+    await screen.findByText('You have been signed out. Sign in again to carry on.')
+    expect(await storeNames()).toContain(store)
+    expect(backend.serverRows(EMAIL, 'checkins')).toEqual([])
+
+    backend.offline = false
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    await user.type(screen.getByLabelText('Email'), EMAIL)
+    await user.type(screen.getByLabelText('Password'), PASSWORD)
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    await screen.findByRole('heading', { name: 'Today' })
+    // The notice has gone, and the tap made with no signal has reached the server.
+    expect(screen.queryByText('You have been signed out. Sign in again to carry on.')).toBeNull()
+    await waitFor(() => expect(backend.serverRows(EMAIL, 'checkins')).toHaveLength(1), { timeout: 10_000 })
+  })
+
+  it('clears out what one driver left behind as soon as someone else signs in on the same phone', async () => {
+    const backend = new FakeBackend()
+    const user = await newDriver(backend)
+    const firstStore = dbNameForUser((await backend.getSession())!.userId)
+    await everythingSent(backend)
+    backend.offline = true
+    await tapWithNoSignal(firstStore)
+    backend.endSessionFromServer()
+    await screen.findByText('You have been signed out. Sign in again to carry on.')
+    expect(await storeNames()).toContain(firstStore)
+
+    // A different driver creates an account on this phone.
+    backend.offline = false
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+    await user.type(screen.getByLabelText('What should we call you?'), 'Other')
+    await user.type(screen.getByLabelText('Email'), 'other.driver@example.test')
+    await user.type(screen.getByLabelText('Password'), PASSWORD)
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+    await screen.findByRole('heading', { name: 'Enter your access code' })
+
+    const names = await storeNames()
+    expect(names).not.toContain(firstStore)
+    expect(names).toContain(dbNameForUser((await backend.getSession())!.userId))
+    // The first driver's unsent tap was never sent under anyone's name.
+    expect(backend.serverRows(EMAIL, 'checkins')).toEqual([])
+    expect(backend.serverRows('other.driver@example.test', 'checkins')).toEqual([])
+  })
+
+  it('does not show the notice after an ordinary sign-out', async () => {
+    const backend = new FakeBackend()
+    const user = await newDriver(backend)
+    await everythingSent(backend)
+    await user.click(await screen.findByRole('button', { name: 'More' }))
+    await user.click(await screen.findByRole('button', { name: /^Settings/ }))
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
+    await screen.findByRole('button', { name: 'Try the demo' })
+    expect(screen.queryByText('You have been signed out. Sign in again to carry on.')).toBeNull()
   })
 })
 

@@ -76,8 +76,27 @@ export class TruckieDb extends Dexie {
 /** Storage names start with "truckie-" so they never clash with other apps on the same web address. */
 export const DEMO_DB = 'truckie-demo'
 
+const USER_DB_PREFIX = 'truckie-u-'
+
 export function dbNameForUser(userId: string): string {
-  return `truckie-u-${userId}`
+  return `${USER_DB_PREFIX}${userId}`
+}
+
+/**
+ * Removes every signed-in driver's store from this phone, except the one named.
+ * On a shared phone, nobody's information is left behind for the next person.
+ */
+export async function deleteOtherUserStores(keepUserId: string | null): Promise<void> {
+  const keep = keepUserId ? dbNameForUser(keepUserId) : null
+  let names: string[]
+  try {
+    names = await Dexie.getDatabaseNames()
+  } catch {
+    return // The browser will not list its stores. Nothing more can be done here.
+  }
+  for (const name of names) {
+    if (name.startsWith(USER_DB_PREFIX) && name !== keep) await Dexie.delete(name).catch(() => {})
+  }
 }
 
 export async function deleteLocalStore(name: string): Promise<void> {

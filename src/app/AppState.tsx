@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useNavigate } from 'react-router'
 import { appSettings } from '../../app.settings.ts'
 import type { Backend, Session } from '../data/backend.ts'
-import { DEMO_DB, TruckieDb, dbNameForUser, deleteLocalStore } from '../data/db.ts'
+import { DEMO_DB, TruckieDb, dbNameForUser, deleteLocalStore, deleteOtherUserStores } from '../data/db.ts'
 import { seedDemo } from '../data/demo.ts'
 import { Repo } from '../data/repo.ts'
 import { SyncEngine, looksOnline, type SyncStatus } from '../data/sync.ts'
@@ -27,6 +27,8 @@ export interface SyncInfo {
 export interface AppStateValue {
   status: AppStatus
   mode: AppMode
+  /** Set when the server ended the sign-in (not the driver), so the welcome screen can say so. */
+  notice: 'signedOut' | null
   session: Session | null
   repo: Repo | null
   backend: Backend
@@ -75,6 +77,9 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
   const [session, setSession] = useState<Session | null>(null)
   const [repo, setRepo] = useState<Repo | null>(null)
   const [sync, setSync] = useState<SyncInfo>({ status: 'idle', pending: 0, lastSyncedAt: null })
+  const [notice, setNotice] = useState<'signedOut' | null>(null)
+  /** Who is signed in right now. Empty in the demo, and from the moment a sign-out starts. */
+  const userIdRef = useRef<string | null>(null)
   const engineRef = useRef<SyncEngine | null>(null)
   const repoRef = useRef<Repo | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -112,11 +117,17 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
     }
     setSync((s) => ({ ...s, status: 'syncing' }))
     const result = await engine.syncNow()
-    if (repoRef.current !== current) return false // signed out while syncing
-    const pending = await current.countUnsynced()
-    const last = (await current.db.meta.get('lastSyncedAt'))?.value as string | undefined
-    setSync({ status: result.ok ? 'idle' : result.error === 'network' ? 'offline' : 'error', pending, lastSyncedAt: last ?? null })
-    return result.ok
+    try {
+      if (repoRef.current !== current) return false // signed out while syncing
+      const pending = await current.countUnsynced()
+      const last = (await current.db.meta.get('lastSyncedAt'))?.value as string | undefined
+      if (repoRef.current !== current) return false
+      setSync({ status: result.ok ? 'idle' : result.error === 'network' ? 'offline' : 'error', pending, lastSyncedAt: last ?? null })
+      return result.ok
+    } catch {
+      // The store was closed while we were looking (the driver signed out, or was signed out).
+      return false
+    }
   }, [])
   syncNowRef.current = syncNow
 
@@ -142,6 +153,10 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
   const enterAsUser = useCallback(
     async (s: Session) => {
       closeStore()
+      userIdRef.current = s.userId
+      setNotice(null)
+      // A shared phone: clear out anything left by someone else who was signed in here.
+      await deleteOtherUserStores(s.userId)
       const next = openUserStore(s.userId)
       setSession(s)
       setMode('user')
@@ -167,6 +182,8 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
   const enterDemo = useCallback(
     async (reseed: boolean) => {
       closeStore()
+      userIdRef.current = null
+      setNotice(null)
       const db = new TruckieDb(DEMO_DB)
       const seeded = await db.meta.get('demoSeededOn')
       if (reseed || !seeded) await seedDemo(db, now ? now() : new Date())
@@ -201,6 +218,33 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // The server can end a sign-in by itself: the account was deleted from another phone,
+  // the driver signed out in another tab, or the sign-in ran out. Go back to the welcome screen.
+  useEffect(() => {
+    if (!backend.configured) return
+    return backend.onAuthChange((next) => {
+      const userId = userIdRef.current
+      // Nobody was signed in here, or this app started the sign-out itself: nothing to do.
+      if (next || !userId) return
+      userIdRef.current = null
+      void (async () => {
+        let unsent = 0
+        try {
+          unsent = (await repoRef.current?.countUnsynced()) ?? 0
+        } catch {
+          // The store has already gone (signed out in another tab).
+        }
+        closeStore()
+        // Nothing waiting to be sent: leave nothing on the phone.
+        // Otherwise keep it, so it is sent when the driver signs in again.
+        if (unsent === 0) await deleteLocalStore(dbNameForUser(userId)).catch(() => {})
+        writeMode(null)
+        showWelcome()
+        setNotice('signedOut')
+      })()
+    })
+  }, [backend, closeStore, showWelcome])
+
   // Sync when signal comes back, when the app is opened again, and every few minutes.
   useEffect(() => {
     if (mode !== 'user' || status !== 'ready') return
@@ -221,6 +265,7 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
     () => ({
       status,
       mode,
+      notice,
       session,
       repo,
       backend,
@@ -255,6 +300,7 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
       signOut: async () => {
         const userId = session?.userId
         await syncNowRef.current().catch(() => false)
+        userIdRef.current = null
         closeStore()
         await backend.signOut().catch(() => {})
         // Nothing is left behind on a shared phone. The driver's data is safe on the server.
@@ -264,14 +310,21 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
       },
       deleteEverything: async () => {
         const userId = session?.userId
-        await backend.deleteAccount()
+        userIdRef.current = null
+        try {
+          await backend.deleteAccount()
+        } catch (error) {
+          // Nothing was deleted (no signal, most likely). The driver is still signed in.
+          userIdRef.current = userId ?? null
+          throw error
+        }
         closeStore()
         if (userId) await deleteLocalStore(dbNameForUser(userId))
         writeMode(null)
         showWelcome()
       },
     }),
-    [status, mode, session, repo, backend, sync, syncNow, enterDemo, enterAsUser, closeStore, showWelcome],
+    [status, mode, notice, session, repo, backend, sync, syncNow, enterDemo, enterAsUser, closeStore, showWelcome],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

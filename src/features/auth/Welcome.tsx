@@ -11,7 +11,7 @@ import { Button } from '../../ui/Button.tsx'
 export function Welcome() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { startDemo, backend } = useAppState()
+  const { startDemo, backend, notice } = useAppState()
   const { safety } = useContent()
   const { canInstall, install } = useInstallPrompt()
   const [busy, setBusy] = useState(false)
@@ -26,6 +26,11 @@ export function Welcome() {
       </div>
 
       <div className="flex flex-col gap-3">
+        {notice === 'signedOut' ? (
+          <p role="status" className="rounded-2xl border-2 border-caution bg-caution/10 p-4 font-bold">
+            {t('auth.signedOutNotice')}
+          </p>
+        ) : null}
         {appSettings.features.demoMode ? (
           <Button
             size="xl"

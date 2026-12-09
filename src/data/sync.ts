@@ -64,7 +64,9 @@ export class SyncEngine {
       return { ok: true, pushed, pulled }
     } catch (err) {
       const code = err instanceof BackendError ? err.code : 'unknown'
-      if (code === 'unknown') console.error('Sync failed', err)
+      // A store closed half-way (the driver signed out) is not worth a mention.
+      const storeClosed = (err as { name?: string } | null)?.name === 'DatabaseClosedError'
+      if (code === 'unknown' && !storeClosed) console.error('Sync failed', err)
       return { ok: false, pushed, pulled, error: code }
     }
   }
