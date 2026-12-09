@@ -10,7 +10,7 @@
  *
  * A migration that has already been applied must never be edited. So when you change the
  * rules you must also raise "version" in the JSON file; this script then writes a NEW
- * migration next to the old ones. A test (tests/db/points-rules-sync.test.ts) fails if you forget.
+ * migration next to the old ones. A test (in tests/db/points.test.ts) fails if you forget.
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

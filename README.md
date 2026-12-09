@@ -1,7 +1,194 @@
 # Truckie Health
 
-A wellbeing app for Australian truck drivers.
+A wellbeing app for Australian truck drivers. Small daily steps for eating, moving, sleeping, feeling better and keeping up with check-ups, built around shift work and life on the road.
 
-**Demo build. Fake data only. Not medical advice.**
+> **Demo build. Fake data only. General wellbeing, not medical advice.**
+> No health content has been clinically reviewed yet. Do not enter real health information.
 
-Status: planning. Nothing is built yet. The plan is in [PLAN.md](PLAN.md).
+## Where things stand
+
+Written 9 December 2026.
+
+| Phase | What | Status |
+| --- | --- | --- |
+| 1 | Driver app | **Built.** Waiting for your review. |
+| 2 | Coach console and challenges | Not started |
+| 3 | Fleet portal and rewards | Not started |
+
+The plan you approved is in [PLAN.md](PLAN.md).
+
+## Open it on your phone
+
+1. Do the one-off step in the [set-up guide](docs/SETUP.md) (job A, two minutes) to put the demo on the web.
+2. On an Android phone, open Chrome and go to **<https://techb54321-svg.github.io/Truckie-Health/>**.
+3. Answer **Are you parked?**, then tap **Try the demo**.
+
+The demo loads a made-up driver with a few weeks of history. Nothing leaves the phone. After the first visit it works with no signal. To put it on the home screen, tap **Install the app**.
+
+## The documents
+
+| Read this | For |
+| --- | --- |
+| [docs/SETUP.md](docs/SETUP.md) | Click-by-click set-up: the demo, real accounts, the AI coach. |
+| [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) | Everything to settle before real drivers use it, and the open questions. |
+| [AI-DATA.md](AI-DATA.md) | Exactly what is sent to the AI, and what never is. |
+| [health-content/REVIEW.md](health-content/REVIEW.md) | The review sheet for a clinician: every health number and message, with its source. |
+| [health-content/README.md](health-content/README.md) | How to change health content and sign a section off. |
+| [PLAN.md](PLAN.md) | The plan, your decisions and the assumptions. |
+
+## What the driver app does
+
+- **Are you parked?** Asked every time the app opens, and again after 5 minutes away. "No, I'm driving" locks the app.
+- **Today.** Three small tasks from the driver's program, and a one-tap check-in for each of the five areas: Eat, Move, Sleep, Mind, Check-ups. No calorie counting.
+- **Roster.** The driver sets their usual week: day, night, long-haul or day off. Tasks, meal timing and sleep tips fit the shift.
+- **Programs and 5-minute routines** to do in or beside the truck, one step at a time.
+- **Habits, streaks, points, levels and trophies.** Points are for taking part, never for results.
+- **Coach.** An AI coach, and the driver's side of a chat with a human coach.
+- **Roadhouse food guide.** Best picks at common roadhouse and fast-food chains, searchable, with traffic lights.
+- **Body check.** Blood pressure, waist, weight, sleep hours and the diabetes risk (AUSDRISK) questions, shown like a truck dashboard with green, amber and red lights, and history over time.
+- **Driver medical.** A countdown to the next commercial driver medical, with a get-ready checklist.
+- **Privacy.** Clear consent, a switch for every extra use, "Download my information" and "Delete my account and information".
+- **Settings.** Day or night colours, and three text sizes.
+
+## What is real and what is placeholder
+
+| Part | Real | Placeholder or not done yet |
+| --- | --- | --- |
+| The app itself | Every screen above works, on the phone and with no signal. | |
+| The demo | Runs fully on the phone. | The driver and their history are made up. |
+| Accounts and the database | Built and tested: sign-up with an access code, consent, saving, two phones, download, delete, and a lock on every table. | Not connected yet. It needs your own Supabase project ([set-up guide](docs/SETUP.md), job B). Password reset is not built. |
+| AI coach | The server side is built and tested with a stand-in for the AI. | Needs your Anthropic key (job C). No real answer has been seen yet. In the demo it shows five sample replies. |
+| Human coach chat | The driver's side. Red-flag words bring up the 000 or Lifeline card. | There are no coaches until Phase 2. In the demo the coach is made up. |
+| Health numbers and messages | Each one has its source and is in the review sheet. | **None has been clinically reviewed.** Some sources could not be opened. |
+| Daily tasks, habits, check-in questions | Work as designed. | The wording is a first draft for you to review. |
+| Programs and routines | The player works: steps, timer, points. | The programs and routines are samples. There are no pictures or videos yet. Each step shows "Picture coming soon". |
+| Roadhouse food guide | Search and lights work. | Every pick is our own guess, marked "needs checking". Not checked against any menu. |
+| Diabetes risk (AUSDRISK) questions | Built in, with scoring. | Needs the department's written permission and a word-for-word check. One switch turns them off. |
+| Points, streaks, levels, trophies | Real, and the phone and the database always agree. | The rewards store is Phase 3. |
+| Challenges, leaderboards, social feed | | Phase 2. The app lists them as "coming in later stages". |
+| Coach console, fleet portal, admin screens | | Phases 2 and 3. |
+
+## Your rules, and how the app meets them
+
+| Your rule | What the app does | How it is checked |
+| --- | --- | --- |
+| Clear consent | Nothing is kept until the driver agrees. Every extra use has its own switch, off to start. Each yes and no is saved with its date. | Tests: an account cannot save health information before consent, or after withdrawing it. |
+| Download or delete | Two buttons under Privacy. Delete removes the account and every row about the person. | Tests check every table is emptied, on a real Supabase. |
+| Hosted in Australia | The database is set up for Supabase's Sydney region. The one exception is the AI coach, by the driver's choice. | You pick Sydney when you create the project. See the launch checklist, item 12. |
+| Every table locked | Row locks in the database itself, not just in the screens. | 185 privacy tests try to read, change and delete other people's rows. A test fails if a new table is left unlocked. |
+| Employers see totals only | Nothing employer-facing exists yet. | Phase 3 builds it, with groups of 10 or more. |
+| Nothing to read or type while moving | The "Are you parked?" check, and no notifications at all. | Phone-browser tests check nothing behind the question can be touched. |
+| Big buttons, dark mode | Night colours by default. Every button is at least 44 pixels high. | A test measures every button on every main screen, at the smallest text size. |
+| General wellbeing only | No diagnosis and no medicine advice. Red-flag readings and words show "see your GP", "call 000" or Lifeline 13 11 14. | Tests on every threshold band, the safety cards and the chats. |
+| One folder to review | Everything is in `health-content/`, each file with its sources, marked "needs clinical review". | A test fails if a file has no source or no status, or changes after sign-off. |
+| AI coach | Short, plain Australian English. Says it is an AI. Same safety rules. The key is read from a server setting. | [AI-DATA.md](AI-DATA.md), and a test that checks the request item by item. |
+| Plain English, other languages later | Every word on a screen is in a language file. | A test fails if English is typed straight into a screen. |
+| Fake seed data only | The demo driver is invented. | |
+| Copy ideas only | The name, icon, colours and every sentence were made for this app. | See the launch checklist, item 9. |
+
+## Change things yourself
+
+Some things you can change on GitHub's website, with no tools. Others need three commands run afterwards.
+
+1. Open the file on GitHub and click the pencil (**Edit this file**).
+2. Make the change, then click **Commit changes**.
+3. Watch the **Actions** tab. A green tick means every check passed and the app was published again, about 3 minutes later. A red cross means a check failed and **nothing was published**: the app stays as it was. Click the cross to read why.
+
+**On the website.** Each kind of change in this table was tried on 9 December 2026, and every check still passed.
+
+| To change | Edit |
+| --- | --- |
+| The colours, the tagline, or the short name under the icon | [`app.settings.ts`](app.settings.ts). The home-screen icon keeps its old colour until a developer makes the icons again (`npm run icons`). |
+| The words on a screen or a button | The matching file in [`src/locales/en-AU/`](src/locales/en-AU/). Change the text on the right of each line, never the name on the left. Keep anything in `{{double curly brackets}}`: the app fills those in. |
+| Switch the built-in diabetes questions off | `ausdriskInApp` in [`app.settings.ts`](app.settings.ts). The screen then sends the driver to the official tool and lets them type their score in. |
+| Take the demo strip off | `demoBuild` in [`app.settings.ts`](app.settings.ts). Only after the launch checklist is done. The strip still shows while someone is trying the made-up driver. |
+
+A few lines of wording are checked on purpose. The lines that tell a driver their words go to an AI service outside Australia must keep saying so, and the names of the two extra AI switches are quoted in [AI-DATA.md](AI-DATA.md). Change those and a check will tell you.
+
+**Needs three commands afterwards.**
+
+| To change | Edit |
+| --- | --- |
+| The app's full name | `name` in [`app.settings.ts`](app.settings.ts) |
+| The names of the five health areas | [`health-content/areas.ts`](health-content/areas.ts) |
+| A health number, message, tip or task | The matching file in [`health-content/`](health-content/). Read [its guide](health-content/README.md) first. |
+
+The name and the health content are also copied into two other places: the review sheet for your clinician ([`health-content/REVIEW.md`](health-content/REVIEW.md)) and the AI coach's copy on the server. These three commands make the copies again and check them:
+
+```
+npm run review-doc
+npm run content:sync
+npm test
+```
+
+They run on a computer that has the project on it, so this is a job for a developer. Or ask in a Claude Code session, which can make the change and run them for you. If you edit one of these files on the website and stop there, nothing breaks: the checks fail, and the app stays as it was until the commands are run.
+
+A few changes always need a developer: the points rules (`src/domain/points-rules.json`), what the AI is told, and anything in the database.
+
+## The checks
+
+Every change is checked before it is published. Nothing reaches the public address unless every check passes. The counts are from 9 December 2026.
+
+| Check | How many | What it covers |
+| --- | --- | --- |
+| **Login** | 13 | Sign-up, sign-in, the access code, wrong and short passwords, signing out, and what happens when the server ends a sign-in. |
+| **Privacy rules** | 185 | Every table is locked. One driver cannot read, change or delete another's rows. Consent is needed first. Download and delete work. |
+| **Points** | 67 | Points only for taking part. No double pay. Daily caps. Streaks. The phone and the database always agree. |
+| Health content | 71 | Every safety rule in the `health-content` folder. |
+| AI coach | 105 | What is sent, what never is, the safety steps, and the server log. |
+| Saving and syncing | 64 | Working with no signal, two phones, access codes. |
+| Typing and switches | 19 | Number boxes typed one key at a time. The diabetes screen with the built-in questions switched off. The demo strip with the demo switch off. |
+| Everything else | 109 | Shifts, dates, body check lights, wording, and these documents. |
+| Phone-browser tests | 39 | The real app in a phone-sized Chrome: the parked check, the demo, no signal, installing, big buttons, and typing one key at a time. One of them only runs when the diabetes questions are switched off. |
+| Server check | 274 + 1 | The privacy, points and syncing tests again, on a real throwaway Supabase. Plus a made-up driver's whole first day in a real browser. |
+
+## What is in each folder
+
+| Folder or file | What it holds |
+| --- | --- |
+| `app.settings.ts` | The name, colours and switches. |
+| `health-content/` | Every health number, message, question and tip, with sources. The review sheet. |
+| `src/locales/` | Every word shown on a screen. |
+| `src/features/` | The screens, one folder for each part of the app. |
+| `src/domain/` | The rules: points, streaks, shifts, body check lights, what the AI is told. |
+| `src/data/` | Saving on the phone, the demo driver, and syncing with the server. |
+| `src/ui/`, `src/app/`, `src/lib/` | Shared buttons and cards, the app's frame, small helpers. |
+| `supabase/migrations/` | The database tables and their locks. |
+| `supabase/functions/` | The AI coach's server function. |
+| `tests/` | The checks. |
+| `docs/` | The set-up guide. |
+| `.github/workflows/` | The two buttons on GitHub: "Check and publish" and "Set up the server". |
+| `scripts/` | Small tools that make the review sheet, the icons and the server copies. |
+
+## Adding another language
+
+The app is built so languages can be added without touching the screens. It is a job for a developer and a translator together.
+
+1. **Screen words.** Copy `src/locales/en-AU/` to a new folder, translate the right-hand side of each line, and add the language in `src/i18n/index.ts`.
+2. **Health content.** Follow "How to add another language" in [health-content/README.md](health-content/README.md). Numbers and thresholds are never translated, so they cannot drift.
+3. **Three things need their own work in each language,** with a clinician who reads it: the red-flag words, the checks on the AI coach's answers, and the AI coach's standing instructions.
+4. **Two files hold English on purpose** and need a translated version: `src/data/demo.ts` (the made-up demo driver) and `src/domain/ai-payload.ts` (the few lines the AI is told about the driver).
+
+## Later, not built
+
+You asked for these to be listed and not built: **wearables, voice mode, health check stations, and app store versions.**
+
+More ideas for later are at the end of the [launch checklist](LAUNCH-CHECKLIST.md).
+
+## For a developer
+
+Needs Node 22 or later.
+
+```
+npm install
+npm run dev          # the app on your own computer, as a demo
+npm run check        # type check, lint, tests and build
+npm run test:e2e     # the phone-browser tests
+```
+
+- **Stack:** Vite, React, TypeScript, Tailwind, Dexie (storage on the phone), Supabase (sign-in, Postgres, one edge function), and the Anthropic API for the AI coach. It is an installable web app (PWA), published with GitHub Pages.
+- **A real server on your own computer:** copy `.env.example` to `.env.local` and fill it in.
+- **After changing health content:** `npm run review-doc`, `npm run content:sync`, `npm test`.
+- **After changing the points rules:** raise `version` in the file, then `npm run points:sync`.
+- **The server check** needs Docker and the Supabase CLI. It runs on GitHub on every change (the `server-check` job in `.github/workflows/ci.yml`).
+- **Secrets** live only in GitHub Secrets and Supabase. Never in a file.

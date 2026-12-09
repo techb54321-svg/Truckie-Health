@@ -29,6 +29,8 @@ npm test
 
 If you forget one of the first two, a test fails and tells you which command to run.
 
+**Editing on GitHub's website?** These commands cannot be run there. They need a computer with the project on it, so this part is a job for a developer, or for a Claude Code session. If you save a change to this folder on the website and stop there, nothing breaks: the checks fail, nothing is published, and the app stays as it was until the commands are run.
+
 ## What is in this folder
 
 | File | What it holds |
@@ -100,7 +102,7 @@ If you forget one of the first two, a test fails and tells you which command to 
 5. Do not change the short codes: `id`, `key`, `area`, `shift`, `light`, `action`, `tel` and the like. The app uses them to find things, and saved records point to them.
 6. Keep it plain. Short sentences. Everyday words. A daily task must fit in 75 characters.
 7. Do not type the app's name. It comes from the settings file (`app.settings.ts`), so it can be changed in one place. Where a sentence needs the name, the file says `${appSettings.name}`, and the sentence sits inside backtick quote marks (`` ` ``). Leave that code as it is.
-8. Run the two commands in "After any change".
+8. Run the three commands in "After any change".
 
 Two files keep a version label that is saved with each driver's record. If you change them, change the label too:
 
@@ -113,7 +115,7 @@ The name is set once, in `app.settings.ts`. Three places in this folder use it: 
 
 After changing the name:
 
-1. Run the two commands in "After any change". The review sheet shows the name, so it needs making again.
+1. Run the three commands in "After any change". The review sheet shows the name, so it needs making again.
 2. If the safety messages or the AI coach rules were already marked as clinically reviewed, their fingerprints will have changed, because the name is part of their wording. Copy the new fingerprints in (see "How to mark a file as clinically reviewed").
 3. Change `version` in `ai-coach.ts`, because the standing instructions now read differently.
 
@@ -145,7 +147,7 @@ Then:
 1. Change the number.
 2. Check the message (`advice`) still matches the number.
 3. Say where the new number came from: add or update the source in `sources.ts`, and update the file's review note.
-4. Run the two commands in "After any change". Then open [REVIEW.md](REVIEW.md) and look at that section. The table shows what each band now covers, and for blood pressure there is a list of sample readings to check.
+4. Run the three commands in "After any change". Then open [REVIEW.md](REVIEW.md) and look at that section. The table shows what each band now covers, and for blood pressure there is a list of sample readings to check.
 
 ## How to add or change a source
 
@@ -164,7 +166,7 @@ Write the content in our own plain words. Never copy sentences from a source.
 
 ## How to mark a file as clinically reviewed
 
-1. The clinician reads that file's section in [REVIEW.md](REVIEW.md) and is happy with it. Any changes they ask for are made first (and the two commands run), because a change gives the section a new fingerprint.
+1. The clinician reads that file's section in [REVIEW.md](REVIEW.md) and is happy with it. Any changes they ask for are made first (and the three commands run), because a change gives the section a new fingerprint.
 2. Copy the **Fingerprint** shown at the top of that section in REVIEW.md. It is a short code like `07db366e`.
 3. Open the file. Near the top, change the `review` line and add a `reviewed` line under it:
 
@@ -175,7 +177,7 @@ Write the content in our own plain words. Never copy sentences from a source.
 
    Use the reviewer's real name and role, the date of the review, and the fingerprint you copied.
 
-4. Run the two commands in "After any change".
+4. Run the three commands in "After any change".
 
 **If the file is changed later**, even by one word, its fingerprint changes and a test fails with the message "was changed after it was reviewed". That is on purpose: "clinically reviewed" must always mean "this exact content was reviewed". Then either:
 
@@ -226,7 +228,7 @@ This is a job for a developer and a translator together, and the translated safe
 
    The code (`vi`) must be the same one used for the screen text in `src/i18n/index.ts`.
 
-4. Run the two commands in "After any change". A test checks that every address in the translation is real wording, so a translation cannot change a code, a phone number or a threshold.
+4. Run the three commands in "After any change". A test checks that every address in the translation is real wording, so a translation cannot change a code, a phone number or a threshold.
 
 **Three things are NOT covered by a translation file. Each needs its own work before a new language goes live:**
 

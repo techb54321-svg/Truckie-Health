@@ -1,6 +1,6 @@
 # Truckie Health: the plan
 
-**Status: plan approved. Phase 1 (driver app) is being built.**
+**Status: plan approved. Phase 1 (the driver app) is built and waiting for your review.** What was built, and what is still placeholder, is in [README.md](README.md).
 Written 9 December 2026.
 
 ## 1. What I will build
