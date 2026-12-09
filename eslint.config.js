@@ -12,9 +12,8 @@ export default tseslint.config(
       'node_modules',
       'playwright-report',
       'test-results',
-      // Server functions run on Deno (a different runtime) and are checked there.
+      // The server function's front door runs on Deno (a different runtime) and is checked there.
       'supabase/functions/ai-coach',
-      'supabase/functions/delete-account',
     ],
   },
   js.configs.recommended,

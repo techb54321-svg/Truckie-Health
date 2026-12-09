@@ -84,7 +84,7 @@ The app may give you a little context about the driver below the heading "Driver
 
 export const aiCoach = {
   meta,
-  /** Change this when the standing instructions change. Saved for audit. */
+  /** Change this when the standing instructions change. The server notes it in its log with each answer (never with what was said). */
   version: '2026-12-draft-2',
   systemPrompt,
   label: 'AI coach',

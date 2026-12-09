@@ -513,10 +513,10 @@ describe('the phone and the database always agree', () => {
     const rules = readRules()
     const migrations = readRulesMigrations()
     const latest = migrations[migrations.length - 1]
-    expect(latest, 'no points-rules migration found; run: npx tsx scripts/gen-points-sql.ts').toBeDefined()
+    expect(latest, 'no points-rules migration found; run: npm run points:sync').toBeDefined()
     expect(
       isDeepStrictEqual(latest!.rules, rules),
-      'src/domain/points-rules.json changed. Raise its "version" and run: npx tsx scripts/gen-points-sql.ts',
+      'src/domain/points-rules.json changed. Raise its "version" and run: npm run points:sync',
     ).toBe(true)
     expect(latest!.version).toBe(rules.version)
     // Versions only ever go up, one file per version.

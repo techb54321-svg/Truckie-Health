@@ -240,13 +240,14 @@ Shown in this order. Lifeline is always first.
 - **File:** `health-content/red-flags.ts`
 - **Used for:** Words in a driver message that trigger the 000 card, the Lifeline card, or the "ask your GP or pharmacist" reply.
 - **Status:** Needs clinical review
-- **Fingerprint:** `f0aae31e` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+- **Fingerprint:** `35bb8e9c` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
 - These lists are our own first draft, guided by the warning signs on the healthdirect and Heart Foundation pages. Please add any words or phrases a driver might really use.
 - The lists are broad on purpose, so a card will sometimes show when it is not needed (for example the word "crash").
 - The checks on the AI's replies are a safety net, not a guarantee. They catch common wording only, so the standing instructions in ai-coach.ts still matter most.
+- The list of medicine names is short and is our own. Which medicines and supplements would drivers most often ask about, or might an AI wrongly suggest? Please add them. A reply that names one is never shown, even if it only says "ask your GP about it".
 
 ### Sources
 
@@ -277,21 +278,23 @@ The driver is shown the "You don't have to carry it alone" card (Lifeline).
 
 suicide · suicidal · kill myself · killing myself · end my life · end it all · take my own life · want to die · wanna die · wish i was dead · better off dead · better off without me · no reason to live · not worth living · self harm · self-harm · hurt myself · hurting myself · harm myself · cut myself · cant go on · cannot go on · cant do this anymore · no way out · hopeless · drive into · drive off the road
 
-#### Medicine words (31)
+#### Medicine words (47)
 
 The driver is shown this reply:
 
 > I can't help with medicines, doses or supplements. That's one for your GP or pharmacist.
 
-dose · dosage · how much should i take · how many should i take · tablet · tablets · pill · pills · medication · medications · medicine · medicines · meds · prescription · script · antibiotic · antibiotics · insulin · metformin · ozempic · statin · blood pressure tablets · sleeping tablets · painkiller · painkillers · supplement · supplements · stop taking · start taking · side effect · side effects
+dose · dosage · how much should i take · how many should i take · tablet · tablets · pill · pills · capsule · capsules · medication · medications · medicine · medicines · meds · prescription · script · supplement · supplements · stop taking · start taking · side effect · side effects · insulin · metformin · ozempic · statin · statins · antibiotic · antibiotics · aspirin · ibuprofen · paracetamol · panadol · nurofen · voltaren · codeine · melatonin · antihistamine · antihistamines · painkiller · painkillers · sleeping tablets · sleeping pills · blood pressure tablets · multivitamin · multivitamins
 
 #### Checks on the AI's reply
 
 The AI's reply is checked before the driver sees it. A reply is thrown away if it contains any of these:
 
 1. A number followed by a dose unit: mg, mcg, micrograms, milligrams, ml, IU or units.
-2. Telling the driver to take, try, use, start, stop, increase, reduce, double or halve a dose or a medicine. The medicines named are insulin, metformin, statins, antibiotics, aspirin, ibuprofen, paracetamol and melatonin.
-3. Telling the driver they have, probably have, likely have, might have, may have or are suffering from a condition. The conditions named are diabetes, hypertension, sleep apnoea, depression, anxiety, heart disease and a heart condition.
+2. A number of tablets, pills, capsules, caplets, puffs, sachets or lozenges, for example "2 tablets", "two pills" or "half a tablet".
+3. Telling the driver to take, try, use, start, stop, increase, reduce, double, halve or skip a dose, a medicine, tablets, pills, capsules or a supplement. Up to three words may sit in between, as in "stop taking your medication".
+4. Naming a medicine or supplement at all. The names looked for are: insulin, metformin, ozempic, statin, statins, antibiotic, antibiotics, aspirin, ibuprofen, paracetamol, panadol, nurofen, voltaren, codeine, melatonin, antihistamine, antihistamines, painkiller, painkillers, sleeping tablets, sleeping pills, blood pressure tablets, multivitamin, multivitamins.
+5. Telling the driver they have, probably have, likely have, might have, may have or are suffering from a condition. The conditions named are diabetes, hypertension, sleep apnoea, depression, anxiety, heart disease and a heart condition.
 
 The driver is shown this instead:
 
@@ -301,7 +304,9 @@ The same checks as the computer reads them (for the developer):
 
 ```text
 \b\d+(\.\d+)?\s?(mg|mcg|micrograms?|milligrams?|ml|iu|units?)\b
-\b(take|taking|try|use|start|stop|increase|reduce|double|halve)\s+(your\s+|the\s+|a\s+|some\s+)?(dose|dosage|medication|medicine|tablets?|pills?|insulin|metformin|statins?|antibiotics?|aspirin|ibuprofen|paracetamol|melatonin)\b
+\b(\d+|one|two|three|four|five|six|half|couple of)\s+(a\s+|an\s+)?(tablets?|pills?|capsules?|caplets?|puffs?|sachets?|lozenges?)\b
+\b(take|taking|try|trying|use|using|start|starting|stop|stopping|increase|increasing|reduce|reducing|double|halve|skip|skipping)(\s+[a-z0-9'-]+){0,3}?\s+(doses?|dosages?|medications?|medicines?|meds|tablets?|pills?|capsules?|supplements?)\b
+\b(insulin|metformin|ozempic|statin|statins|antibiotic|antibiotics|aspirin|ibuprofen|paracetamol|panadol|nurofen|voltaren|codeine|melatonin|antihistamine|antihistamines|painkiller|painkillers|sleeping\s+tablets|sleeping\s+pills|blood\s+pressure\s+tablets|multivitamin|multivitamins)\b
 \byou (have|probably have|likely have|might have|may have|are suffering from)\s+(diabetes|hypertension|sleep apnoea|sleep apnea|depression|anxiety|heart disease|a heart condition)\b
 ```
 

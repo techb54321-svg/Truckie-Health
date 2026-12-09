@@ -7,7 +7,8 @@
  * tests: it takes the calls the app makes (save these rows, give me my rows, run this function)
  * and runs the matching command against the test database as that person.
  *
- * It only knows the handful of calls the app really makes (src/data/supabase-backend.ts).
+ * It only knows the handful of calls the app really makes (src/data/supabase-backend.ts),
+ * plus the few the AI coach's server function makes (supabase/functions/_shared/ai-coach-store.ts).
  * Anything else stops the test, so the app cannot quietly start using something untested.
  *
  * The same end-to-end tests can also run against a real local Supabase (see phone-sync.test.ts),
@@ -36,16 +37,17 @@ function name(value: string): string {
   return value
 }
 
-function failure(err: unknown): RestResult {
+function failure(err: unknown, signedIn: boolean): RestResult {
   const e = err as { code?: string; message?: string }
-  // 42501: a lock said no. PostgREST answers "403 Forbidden" for a signed-in person.
-  return { data: null, error: { code: e.code, message: e.message ?? String(err) }, status: e.code === '42501' ? 403 : 400 }
+  // 42501: a lock said no. PostgREST answers "403 Forbidden" for a signed-in person,
+  // and "401 Unauthorized" for someone who is not signed in.
+  return { data: null, error: { code: e.code, message: e.message ?? String(err) }, status: e.code === '42501' ? (signedIn ? 403 : 401) : 400 }
 }
 
 type Filter = { column: string; op: '=' | '>='; value: unknown }
 
 class Query implements PromiseLike<RestResult> {
-  private action: 'select' | 'upsert' | 'delete' | null = null
+  private action: 'select' | 'upsert' | 'insert' | 'delete' | null = null
   private columns: string[] = []
   private filters: Filter[] = []
   private orders: string[] = []
@@ -60,9 +62,16 @@ class Query implements PromiseLike<RestResult> {
     private readonly table: string,
   ) {}
 
+  /** On its own: read rows. After insert(): hand back the saved rows. */
   select(columns: string): this {
-    this.action = 'select'
+    if (this.action !== 'insert') this.action = 'select'
     this.columns = columns.split(',').map((c) => name(c.trim()))
+    return this
+  }
+
+  insert(rows: Row[]): this {
+    this.action = 'insert'
+    this.rows = rows
     return this
   }
 
@@ -135,12 +144,23 @@ class Query implements PromiseLike<RestResult> {
         await this.shim.run((s) => s.run(sql, [JSON.stringify(this.rows)]))
         return { data: null, error: null, status: 201 }
       }
+      if (this.action === 'insert') {
+        const columns = [...new Set(this.rows.flatMap((r) => Object.keys(r)))].map(name)
+        const insert = `insert into ${table} (${columns.join(', ')}) select ${columns.join(', ')} from json_populate_recordset(null::${table}, $1::json)`
+        if (this.columns.length === 0) {
+          await this.shim.run((s) => s.run(insert, [JSON.stringify(this.rows)]))
+          return { data: null, error: null, status: 201 }
+        }
+        const sql = `with saved as (${insert} returning ${this.columns.join(', ')}) select coalesce(json_agg(saved), '[]'::json)::text from saved`
+        const body = await this.shim.run((s) => s.value<string>(sql, [JSON.stringify(this.rows)]))
+        return { data: JSON.parse(body), error: null, status: 201 }
+      }
       if (this.action === 'delete') {
         await this.shim.run((s) => s.run(`delete from ${table}${this.where(params)}`, params))
         return { data: null, error: null, status: 204 }
       }
     } catch (err) {
-      return failure(err)
+      return failure(err, this.shim.signedIn)
     }
     throw new Error('The stand-in was asked to do nothing')
   }
@@ -149,12 +169,24 @@ class Query implements PromiseLike<RestResult> {
 export class RestShim {
   private userId: string | null = null
   private email = ''
+  private readonly server: boolean
 
-  constructor(private readonly db: TestDb) {}
+  /** `server: true` stands in for a connection made with our own server key (no person signed in). */
+  constructor(
+    private readonly db: TestDb,
+    options: { server?: boolean } = {},
+  ) {
+    this.server = options.server === true
+  }
 
-  /** Runs one request as whoever is signed in (or as "not signed in"). */
+  /** Runs one request as whoever is signed in (or as "not signed in"), or as our own server code. */
   run<T>(fn: (s: Session) => Promise<T>): Promise<T> {
+    if (this.server) return this.db.asService(fn)
     return this.userId ? this.db.asUser(this.userId, fn) : this.db.asAnon(fn)
+  }
+
+  get signedIn(): boolean {
+    return this.server || this.userId !== null
   }
 
   /** As if this person had just signed in on the phone. */
@@ -183,7 +215,7 @@ export class RestShim {
           const result = rows[0]?.result
           return { data: result === '' || result === undefined ? null : result, error: null, status: 200 }
         } catch (err) {
-          return failure(err)
+          return failure(err, this.signedIn)
         }
       },
     }

@@ -15,6 +15,10 @@
 --
 --   ai_usage        a simple counter of AI messages per driver per day, so one account
 --                   cannot run up a large bill. The app cannot see or touch it.
+--
+--   my_ai_coach_settings   a question the AI coach's server function asks before it does
+--                   anything: "who is signed in, and what have they agreed the AI coach
+--                   may be told?" It only ever answers about the person asking.
 
 create table public.coach_messages (
   id uuid primary key,
@@ -178,3 +182,26 @@ end
 $$;
 revoke all on function public.ai_take_quota(uuid, integer) from public, anon, authenticated;
 grant execute on function public.ai_take_quota(uuid, integer) to service_role;
+
+-- "Who is asking, and what have they agreed the AI coach may be told?"
+-- The AI coach's server function asks this using the caller's own sign-in, so the answer
+-- comes from the database itself, using the same consent rules as the row locks
+-- (the newest "yes" or "no" for each choice decides). It answers only about the person asking.
+--   allowed   a driver who currently agrees to the core consent AND has the AI coach switched on
+--   activity  the driver also agreed to share program, streak and check-in counts with the AI coach
+--   body      the driver also agreed to share their latest body check numbers with the AI coach
+create function public.my_ai_coach_settings()
+returns jsonb
+language sql
+stable
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'user_id', (select auth.uid()),
+    'allowed', (select private.can_write_health()) and (select private.has_consent('ai_basic')),
+    'activity', (select private.has_consent('ai_activity')),
+    'body', (select private.has_consent('ai_body'))
+  )
+$$;
+revoke all on function public.my_ai_coach_settings() from public, anon, authenticated, service_role;
+grant execute on function public.my_ai_coach_settings() to authenticated;

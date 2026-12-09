@@ -16,7 +16,32 @@
  *     - latest blood pressure, waist and weight, and average sleep hours
  * Never sent: name, email, phone, account id, employer, location, date of birth,
  * AUSDRISK answers or score, medical due date, coach chat, or anything else.
+ *
+ * A message that sets off a safety card (an emergency, a mental-health crisis or a medicine
+ * question) is never sent to the AI at all.
  */
+
+/**
+ * Settings for the AI service itself. None of these carry anything about the driver.
+ * They were chosen for the model named here; if the model is changed, check them again.
+ */
+export const AI_SERVICE = {
+  /** Which AI model answers. The server can be told to use another one (AI_COACH_MODEL). */
+  defaultModel: 'claude-opus-5-5',
+  /**
+   * The most the AI may write for one answer, counted in "tokens" (roughly 4 letters each).
+   * It includes the AI's own working-out, which is never shown. It also caps the cost of one answer.
+   */
+  maxTokens: 4000,
+  /** How long the AI thinks before it answers. "low" is quick and suits a short tip. */
+  effort: 'low',
+  /**
+   * If the AI model wrongly declines a harmless question, the AI service may try once more
+   * on its own back-up model. The same request goes to the same company. Nothing extra is sent.
+   */
+  fallbacks: 'default',
+  fallbackSwitch: 'server-side-fallback-2026-07-01',
+} as const
 
 export const AI_SHIFTS = ['off', 'day', 'night', 'longhaul'] as const
 export type AiShift = (typeof AI_SHIFTS)[number]
@@ -209,6 +234,26 @@ export function tidyHistory(history: readonly AiChatMessage[], keep: number): Ai
   return out
 }
 
+/** A saved chat row, as the server keeps it. */
+export interface StoredChatRow {
+  role: string
+  body: string
+}
+
+/**
+ * Picks what the AI is shown from the saved chat (oldest first):
+ *   - only what the driver typed and what the AI answered
+ *   - a question that ended in a safety card or a blocked reply is left out, card and all
+ */
+export function historyFromStored(rows: readonly StoredChatRow[]): AiChatMessage[] {
+  const out: AiChatMessage[] = []
+  for (const row of rows) {
+    if (row.role === 'user' || row.role === 'assistant') out.push({ role: row.role, text: row.body })
+    else if (out[out.length - 1]?.role === 'user') out.pop()
+  }
+  return out
+}
+
 export interface AiRequestInput {
   model: string
   maxTokens: number
@@ -220,7 +265,14 @@ export interface AiRequestInput {
   historyMessages: number
 }
 
-/** The complete body of the request sent to the AI service. If it is not in here, it is not sent. */
+/**
+ * The complete request sent to the AI service. If it is not in here, it is not sent.
+ * The server hands this object to the AI company's own code library exactly as it is.
+ *
+ *   model, max_tokens, output_config, fallbacks, betas   settings (see AI_SERVICE above)
+ *   system     the standing safety instructions, then the few lines of driver context
+ *   messages   the recent chat, then the new message
+ */
 export function buildAiRequest(input: AiRequestInput) {
   const message = input.message.trim().slice(0, input.maxMessageChars)
   const messages = [
@@ -230,12 +282,44 @@ export function buildAiRequest(input: AiRequestInput) {
   return {
     model: input.model,
     max_tokens: input.maxTokens,
+    output_config: { effort: AI_SERVICE.effort },
+    fallbacks: AI_SERVICE.fallbacks,
+    betas: [AI_SERVICE.fallbackSwitch],
     system: [
       { type: 'text' as const, text: input.systemPrompt },
       { type: 'text' as const, text: input.context },
     ],
     messages,
   }
+}
+
+export type AiRequest = ReturnType<typeof buildAiRequest>
+
+/** The parts of the AI service's answer that the server reads. */
+export interface AiAnswer {
+  stop_reason: string | null
+  content: ReadonlyArray<{ type: string; text?: string }>
+}
+
+export type AiOutcome = { kind: 'reply'; text: string } | { kind: 'declined' } | { kind: 'failed'; why: 'cut_off' | 'empty' | 'too_long' }
+
+/**
+ * Reads the AI service's answer.
+ *   - "declined": the AI service refused the question. The driver sees the fixed "can't help with that" message.
+ *   - "failed":   the answer was cut short, empty or far too long. Nothing is shown and nothing is saved.
+ *   - "reply":    the words to check and then show. Only plain text is read. The AI's hidden working-out is ignored.
+ */
+export function readAiAnswer(answer: AiAnswer, maxReplyChars: number): AiOutcome {
+  if (answer.stop_reason === 'refusal') return { kind: 'declined' }
+  if (answer.stop_reason !== 'end_turn') return { kind: 'failed', why: 'cut_off' }
+  const text = answer.content
+    .filter((block) => block.type === 'text' && typeof block.text === 'string')
+    .map((block) => block.text)
+    .join('\n')
+    .trim()
+  if (!text) return { kind: 'failed', why: 'empty' }
+  if (text.length > maxReplyChars) return { kind: 'failed', why: 'too_long' }
+  return { kind: 'reply', text }
 }
 
 /** Plain-language list of what will be sent, for the "What the AI can see" screen. */

@@ -11,21 +11,23 @@ Every health number, message, question and tip the app uses lives in this folder
 | Check the content | Read [REVIEW.md](REVIEW.md). It lays everything out as tables and lists, with the sources. |
 | Change a sentence or a number | Follow "How to change a sentence" or "How to change a number" below. |
 | Sign off a file as clinically reviewed | Follow "How to mark a file as clinically reviewed" below. |
-| Make sure nothing is broken | Run the two commands in "After any change". |
+| Make sure nothing is broken | Run the three commands in "After any change". |
 
 ## After any change
 
-Run these two commands in the project folder, in this order:
+Run these three commands in the project folder, in this order:
 
 ```
 npm run review-doc
+npm run content:sync
 npm test
 ```
 
 - The first one makes [REVIEW.md](REVIEW.md) again, so the review sheet matches the files.
-- The second one runs the safety checks (called tests). If one fails, it says which rule was broken. Nothing is harmed: fix the file and run it again.
+- The second one refreshes the AI coach's server copy of its rules (the standing instructions, the red-flag words and the reply checks). The AI coach runs on a server, and the server keeps its own copy in `supabase/functions/_shared/generated/`. It only changes if you edited `ai-coach.ts`, `red-flags.ts` or a program name, but it is safe to run every time.
+- The third one runs the safety checks (called tests). If one fails, it says which rule was broken. Nothing is harmed: fix the file and run it again.
 
-If you forget the first command, a test fails with the message "REVIEW.md is out of date. Run: npm run review-doc".
+If you forget one of the first two, a test fails and tells you which command to run.
 
 ## What is in this folder
 

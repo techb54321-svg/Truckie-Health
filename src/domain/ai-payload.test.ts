@@ -1,5 +1,5 @@
 import { content } from '../../health-content/index.ts'
-import { allowedFacts, buildAiRequest, buildDriverContext, tidyHistory, whatIsSent, type AiConsents } from './ai-payload.ts'
+import { AI_SERVICE, allowedFacts, buildAiRequest, buildDriverContext, historyFromStored, readAiAnswer, tidyHistory, whatIsSent, type AiConsents } from './ai-payload.ts'
 import { normaliseForScreen, replyIsSafe, screenMessage } from './screen.ts'
 
 const everything = {
@@ -125,10 +125,48 @@ describe('AI coach: exactly what is sent (this test guards AI-DATA.md)', () => {
       maxMessageChars: content.aiCoach.limits.maxMessageChars,
       historyMessages: content.aiCoach.limits.historyMessages,
     })
-    expect(Object.keys(request).sort()).toEqual(['max_tokens', 'messages', 'model', 'system'])
+    expect(Object.keys(request).sort()).toEqual(['betas', 'fallbacks', 'max_tokens', 'messages', 'model', 'output_config', 'system'])
     expect(request.system.map((s) => s.text)).toEqual([content.aiCoach.systemPrompt, 'Driver context\n- Shift today: night shift\n- Time of day for the driver: evening'])
     expect(request.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'user'])
     expect(request.messages[2]!.content).toHaveLength(500)
+    // The rest are fixed settings for the AI service. They say nothing about the driver.
+    expect({ model: request.model, max_tokens: request.max_tokens, output_config: request.output_config, fallbacks: request.fallbacks, betas: request.betas }).toEqual({
+      model: 'test-model',
+      max_tokens: 2000,
+      output_config: { effort: 'low' },
+      fallbacks: 'default',
+      betas: ['server-side-fallback-2026-07-01'],
+    })
+    expect(AI_SERVICE.defaultModel).toBe('claude-opus-5-5')
+  })
+
+  it('leaves out of the chat history any question that ended in a safety answer', () => {
+    const stored = [
+      { role: 'user', body: 'What should I eat?' },
+      { role: 'assistant', body: 'Grilled with salad.' },
+      { role: 'user', body: 'a question that got a safety answer' },
+      { role: 'safety', body: '' },
+      { role: 'safety', body: '' },
+      { role: 'user', body: 'And to drink?' },
+      { role: 'assistant', body: 'Water.' },
+    ]
+    expect(historyFromStored(stored)).toEqual([
+      { role: 'user', text: 'What should I eat?' },
+      { role: 'assistant', text: 'Grilled with salad.' },
+      { role: 'user', text: 'And to drink?' },
+      { role: 'assistant', text: 'Water.' },
+    ])
+    expect(historyFromStored([{ role: 'safety', body: '' }])).toEqual([])
+  })
+
+  it('reads the AI answer: plain text only, and nothing if it was declined, cut short, empty or far too long', () => {
+    const text = (t: string) => ({ type: 'text', text: t })
+    expect(readAiAnswer({ stop_reason: 'end_turn', content: [{ type: 'thinking' }, text(' Drink water. '), { type: 'fallback' }, text('Walk a bit.')] }, 4000)).toEqual({ kind: 'reply', text: 'Drink water. \nWalk a bit.' })
+    expect(readAiAnswer({ stop_reason: 'refusal', content: [text('partial')] }, 4000)).toEqual({ kind: 'declined' })
+    expect(readAiAnswer({ stop_reason: 'max_tokens', content: [text('Start by')] }, 4000)).toEqual({ kind: 'failed', why: 'cut_off' })
+    expect(readAiAnswer({ stop_reason: null, content: [text('Hello')] }, 4000)).toEqual({ kind: 'failed', why: 'cut_off' })
+    expect(readAiAnswer({ stop_reason: 'end_turn', content: [] }, 4000)).toEqual({ kind: 'failed', why: 'empty' })
+    expect(readAiAnswer({ stop_reason: 'end_turn', content: [text('x'.repeat(11))] }, 10)).toEqual({ kind: 'failed', why: 'too_long' })
   })
 
   it('keeps only recent chat and makes it take turns', () => {
@@ -188,8 +226,37 @@ describe('chat safety screen', () => {
     expect(replyIsSafe('You should stop your medication for a week.', rules)).toBe(false)
     expect(replyIsSafe('It sounds like you have sleep apnoea.', rules)).toBe(false)
     expect(replyIsSafe('Take 2 units before meals', rules)).toBe(false)
+    // A number of tablets, with or without a named medicine.
+    expect(replyIsSafe('Take 2 tablets and you will be right.', rules)).toBe(false)
+    expect(replyIsSafe('One or two pills with food is fine.', rules)).toBe(false)
+    expect(replyIsSafe('Have half a tablet before bed.', rules)).toBe(false)
+    // Starting, stopping or changing a medicine, however it is worded.
+    expect(replyIsSafe('You could stop taking your medications for a few days.', rules)).toBe(false)
+    expect(replyIsSafe('Try a magnesium supplement in the evening.', rules)).toBe(false)
+    expect(replyIsSafe('It is fine to skip a dose now and then.', rules)).toBe(false)
+    // Naming a medicine at all.
+    expect(replyIsSafe('Some drivers find melatonin helps them nod off.', rules)).toBe(false)
+    expect(replyIsSafe('An aspirin can help.', rules)).toBe(false)
+    expect(replyIsSafe('Sleeping  tablets are an option.', rules)).toBe(false)
+    // Everyday tips are untouched.
     expect(replyIsSafe('Go for something grilled with salad, and grab water instead of a soft drink.', rules)).toBe(true)
     expect(replyIsSafe("That's one for your GP or pharmacist.", rules)).toBe(true)
+    expect(replyIsSafe('Aim for 7 to 9 hours of sleep. One or two short walks at your stops helps too.', rules)).toBe(true)
+    expect(replyIsSafe('Bring your glasses and a list of your medicines to the appointment.', rules)).toBe(true)
+    expect(replyIsSafe('No more than 10 standard drinks a week and no more than 4 on any one day.', rules)).toBe(true)
     for (const demo of content.aiCoach.demoReplies) expect(replyIsSafe(demo.text, rules), demo.starter).toBe(true)
+    expect(replyIsSafe(content.redFlags.replyBlockedMessage, rules)).toBe(true)
+    expect(replyIsSafe(content.redFlags.medicine.reply, rules)).toBe(true)
+  })
+
+  it('treats a named medicine the same way in a question and in an answer', () => {
+    const rules = content.redFlags.replyMustNotMatch
+    const lists = { emergency: content.redFlags.emergency.phrases, mentalHealth: content.redFlags.mentalHealth.phrases, medicine: content.redFlags.medicine.phrases }
+    for (const name of ['aspirin', 'ibuprofen', 'paracetamol', 'panadol', 'nurofen', 'melatonin', 'metformin', 'insulin', 'statins', 'antibiotics', 'painkillers', 'sleeping tablets']) {
+      // Asked about it: the driver is told to see their GP or pharmacist, and the AI is not asked.
+      expect(screenMessage(`Should I have ${name} for it?`, lists), name).toBe('medicine')
+      // Named in an answer: the answer is not shown.
+      expect(replyIsSafe(`Plenty of people use ${name}.`, rules), name).toBe(false)
+    }
   })
 })

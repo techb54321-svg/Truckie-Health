@@ -5,8 +5,8 @@
  * directly. The database needs the same numbers, so this script writes them into a
  * migration (a numbered database change) as the function private.points_rules().
  *
- *   npx tsx scripts/gen-points-sql.ts            write a new migration if the rules changed
- *   npx tsx scripts/gen-points-sql.ts --check    only check; fail if the database copy is out of date
+ *   npm run points:sync            write a new migration if the rules changed
+ *   npm run points:sync -- --check    only check; fail if the database copy is out of date
  *
  * A migration that has already been applied must never be edited. So when you change the
  * rules you must also raise "version" in the JSON file; this script then writes a NEW
@@ -100,7 +100,7 @@ function main(argv: string[]): number {
     return 0
   }
   if (checkOnly) {
-    console.error('The database copy of the points rules is out of date. Run: npx tsx scripts/gen-points-sql.ts')
+    console.error('The database copy of the points rules is out of date. Run: npm run points:sync')
     return 1
   }
   if (latest && rules.version <= latest.version) {

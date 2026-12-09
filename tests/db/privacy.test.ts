@@ -175,6 +175,7 @@ describe('every table is locked', () => {
       'private.has_role',
       'public.delete_my_account',
       'public.export_my_data',
+      'public.my_ai_coach_settings',
       'public.redeem_access_code',
     ])
     // Our own server code (the secret key): only these.
