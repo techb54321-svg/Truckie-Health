@@ -36,15 +36,61 @@ jobs:
         run: npm test
       - name: Build
         env:
-          # Left empty until a Supabase project exists. Empty means "demo only".
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          # Both are left empty until a Supabase project exists. Empty means "demo only".
+          # They are public values (they are built into the app). See docs/SETUP.md.
+          # The address is worked out from PROJECT_REF, unless VITE_SUPABASE_URL is set.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || (vars.PROJECT_REF && format('https://{0}.supabase.co', vars.PROJECT_REF)) || '' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
       - name: Upload the built site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+  # An extra check of the server side. It starts a real, throwaway Supabase on GitHub's
+  # machine (not ours, and with no real data), loads our database tables and locks into it,
+  # and runs the privacy, points and syncing tests against it, through the real sign-in
+  # and the real web address. It does not hold up publishing the demo.
+  server-check:
+    name: Server check (a real local Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - uses: supabase/setup-cli@v3
+      - name: Test-only settings (never used for the real project)
+        run: |
+          # Many made-up people sign up during the tests, so lift the local sign-up limit.
+          printf '\n[auth.rate_limit]\nsign_in_sign_ups = 5000\ntoken_refresh = 5000\n' >> supabase/config.toml
+          # A made-up AI key and a dead-end address: these tests never reach a real AI service.
+          printf 'ANTHROPIC_API_KEY=not-a-real-key\nANTHROPIC_BASE_URL=http://127.0.0.1:9\n' > supabase/functions/.env
+      - name: Start a throwaway Supabase
+        run: supabase start -x realtime,storage-api,imgproxy,studio,postgres-meta,logflare,vector,supavisor,mailpit
+      - name: Read its address and keys
+        run: |
+          supabase status -o env > "$RUNNER_TEMP/stack.env"
+          set -a; . "$RUNNER_TEMP/stack.env"; set +a
+          {
+            echo "TRUCKIE_TEST_DATABASE_URL=$DB_URL"
+            echo "TRUCKIE_TEST_DATABASE_MODE=supabase"
+            echo "TRUCKIE_TEST_SUPABASE_URL=$API_URL"
+            echo "TRUCKIE_TEST_SUPABASE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
+            echo "TRUCKIE_TEST_SUPABASE_SECRET_KEY=${SECRET_KEY:-$SERVICE_ROLE_KEY}"
+          } >> "$GITHUB_ENV"
+      - name: Privacy, points, syncing and AI coach tests against it
+        run: npx vitest run tests/db
+      - name: What the services said (only shown if something failed)
+        if: failure()
+        run: |
+          supabase status || true
+          docker ps --format '{{.Names}}' | while read -r name; do echo "::group::$name"; docker logs --tail 80 "$name" 2>&1 || true; echo "::endgroup::"; done
 
   publish:
     name: Publish to GitHub Pages

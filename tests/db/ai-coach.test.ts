@@ -43,6 +43,9 @@ interface Caller {
   userId: string
   asCaller: SupabaseClient
   asServer: SupabaseClient
+  /** Only on a real local Supabase: the person's sign-in, for calling the function itself. */
+  email: string
+  token: string
 }
 
 function serverConnection(): SupabaseClient {
@@ -52,22 +55,24 @@ function serverConnection(): SupabaseClient {
 /** A call that carries no sign-in at all (only the app's public key). */
 function notSignedIn(): Caller {
   const asCaller = REAL ? createClient(REAL_URL!, REAL_KEY!, { auth: noMemory }) : new RestShim(db).client
-  return { userId: '', asCaller, asServer: serverConnection() }
+  return { userId: '', asCaller, asServer: serverConnection(), email: '', token: '' }
 }
 
 /** Signs up a new person. They have no access code and have agreed to nothing yet. */
 async function signUp(): Promise<Caller> {
   if (REAL) {
     const client = createClient(REAL_URL!, REAL_KEY!, { auth: noMemory })
-    const { data, error } = await client.auth.signUp({ email: `${randomUUID()}@example.test`, password: PASSWORD })
+    const email = `${randomUUID()}@example.test`
+    const { data, error } = await client.auth.signUp({ email, password: PASSWORD })
     if (error || !data.session || !data.user) throw new Error(`Test setup: sign-up failed (${error?.message ?? 'no session'})`)
-    const asCaller = createClient(REAL_URL!, REAL_KEY!, { auth: noMemory, global: { headers: { Authorization: `Bearer ${data.session.access_token}` } } })
-    return { userId: data.user.id, asCaller, asServer: serverConnection() }
+    const token = data.session.access_token
+    const asCaller = createClient(REAL_URL!, REAL_KEY!, { auth: noMemory, global: { headers: { Authorization: `Bearer ${token}` } } })
+    return { userId: data.user.id, asCaller, asServer: serverConnection(), email, token }
   }
   const userId = await db.createUser()
   const shim = new RestShim(db)
   shim.signInAs(userId, `${userId}@example.test`)
-  return { userId, asCaller: shim.client, asServer: serverConnection() }
+  return { userId, asCaller: shim.client, asServer: serverConnection(), email: '', token: '' }
 }
 
 /** A driver who agreed to the core consent and switched the AI coach on. */
@@ -263,3 +268,57 @@ describe('AI coach and the database: saving the chat', () => {
     expect(ai.asked[1]!.messages).toEqual([{ role: 'user', content: 'Second question' }])
   })
 })
+
+/**
+ * Only on a real local Supabase: the function itself, running in Supabase's own function
+ * service, reached through the real web address with a real sign-in.
+ * (The AI key there is made up and the AI address is a dead end, so no AI service is reached.)
+ */
+describe.runIf(REAL)('AI coach function on a real local Supabase', () => {
+  const functionUrl = `${REAL_URL}/functions/v1/ai-coach`
+  const post = (bearer: string, body: unknown) =>
+    fetch(functionUrl, { method: 'POST', headers: { Authorization: `Bearer ${bearer}`, apikey: REAL_KEY!, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+
+  /** The app's own server connection, signed in as this person. */
+  async function phoneFor(caller: Caller): Promise<SupabaseBackend> {
+    const client = createClient(REAL_URL!, REAL_KEY!, { auth: noMemory })
+    const { error } = await client.auth.signInWithPassword({ email: caller.email, password: PASSWORD })
+    if (error) throw new Error(`Test setup: sign-in failed (${error.message})`)
+    return new SupabaseBackend(REAL_URL!, REAL_KEY!, { client })
+  }
+
+  it('starts, and tells a web browser it may call with the headers the app sends', async () => {
+    const answer = await fetch(functionUrl, { method: 'OPTIONS', headers: { Origin: 'https://example.github.io', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'authorization, apikey, content-type, x-client-info, x-region' } })
+    expect(answer.status).toBeLessThan(300)
+    expect(answer.headers.get('access-control-allow-origin')).toBe('*')
+    expect(answer.headers.get('access-control-allow-headers') ?? '').toContain('x-region')
+  }, 120_000)
+
+  it('turns away a call that carries only the app\'s public key', async () => {
+    expect((await post(REAL_KEY!, { message: 'hello' })).status).toBe(401)
+  })
+
+  it('turns away a signed-in person who has not switched the AI coach on', async () => {
+    const caller = await signUp()
+    const answer = await post(caller.token, { message: 'What should I eat?' })
+    expect(answer.status).toBe(403)
+    expect(await answer.json()).toEqual({ error: 'not_allowed' })
+  })
+
+  it('answers a red-flag message from the app with a safety card, and saves nothing', async () => {
+    const caller = await driverWithAiOn()
+    const reply = await (await phoneFor(caller)).askAi({ message: 'I have chest pain', facts: { shift: 'day', timeOfDay: 'morning' } })
+    expect(reply.messages.map((m) => [m.role, m.flag])).toEqual([['user', null], ['safety', 'emergency']])
+    for (const m of reply.messages) expect(m.createdAt).toMatch(STAMP)
+    expect(await savedChat(caller.userId)).toEqual([])
+    expect(await usedToday(caller.userId)).toBe(0)
+  })
+
+  it('counts an ordinary message, and says the AI is unavailable when the AI service cannot be reached', async () => {
+    const caller = await driverWithAiOn()
+    await expect((await phoneFor(caller)).askAi({ message: 'What should I eat?', facts: { shift: 'day', timeOfDay: 'morning' } })).rejects.toMatchObject({ code: 'unknown' })
+    expect(await savedChat(caller.userId)).toEqual([])
+    expect(await usedToday(caller.userId)).toBe(1)
+  }, 120_000)
+})
+
