@@ -66,9 +66,12 @@ export function App({ backend, now, Router = HashRouter }: AppProps) {
 function Shell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const online = useOnline()
+  const { mode } = useAppState()
+  // On a demo build every screen says so. On the real thing, the made-up driver's screens still do.
+  const demo = appSettings.demoBuild || mode === 'demo'
   return (
     <div className="safe-top safe-bottom flex h-full flex-col bg-bg text-ink">
-      {appSettings.demoBuild ? (
+      {demo ? (
         <p className="relative z-[70] flex items-center justify-center gap-2 border-b border-line bg-raised px-3 py-1 text-center text-sm font-bold text-muted">
           <FlaskConical aria-hidden className="size-4 shrink-0" />
           {t('common.demoStrip')}
