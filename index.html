@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-AU" data-theme="dark" data-text="large">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="%THEME_COLOUR%" />
+    <meta name="description" content="%APP_TAGLINE%" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>%APP_NAME%</title>
+    <style>/*%THEME_CSS%*/</style>
+    <script>
+      // Apply the saved look before the app starts, so there is no flash.
+      try {
+        var t = localStorage.getItem('truckie.theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        else if (t === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
+        var s = localStorage.getItem('truckie.textSize');
+        if (s === 'normal' || s === 'large' || s === 'xl') document.documentElement.dataset.text = s;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>%APP_NAME% needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 # Truckie Health: the plan
 
-**Status: waiting for your OK. Nothing is built yet.**
+**Status: plan approved. Phase 1 (driver app) is being built.**
 Written 9 December 2026.
 
 ## 1. What I will build
@@ -70,7 +70,7 @@ Because your first use is a demo, the login screen will have a "Try the demo" bu
 
 ## 7. Things I have assumed. Tell me if any are wrong.
 
-1. **AUSDRISK needs permission.** The Australian Government owns the copyright and asks people to contact it before reproducing the tool. Until you have permission, the app will link to the official tool and let the driver record their score, which still drives the dashboard light. The in-app questions can be switched on once you have permission.
+1. **AUSDRISK questions are built in (your decision).** The Australian Government owns the copyright and asks people to contact it before reproducing the tool, and you told me you have or will get that permission before showing the app to anyone. The questions and scoring sit in `health-content/` marked "needs clinical review". One switch in `app.settings.ts` (`ausdriskInApp`) turns the in-app questions off and shows a link to the official tool instead.
 2. **Even you, as admin, cannot read a driver's health entries in the app.** Admin screens manage content and accounts only. (Whoever holds the Supabase login can still see the raw database, so that login needs strong protection. It is on the launch checklist.)
 3. **Coaches work for you, not for employers.** You assign each driver to a coach.
 4. **Employers see how many drivers joined, never who.** I also suggest employers see taking-part totals and check-in trends only, and no body check numbers even as totals.
