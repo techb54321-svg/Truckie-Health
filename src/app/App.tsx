@@ -18,6 +18,7 @@ import { Measure } from '../features/body/Measure.tsx'
 import { Coach } from '../features/coach/Coach.tsx'
 import { Food } from '../features/food/Food.tsx'
 import { Habits } from '../features/habits/Habits.tsx'
+import { Lap } from '../features/lap/Lap.tsx'
 import { Medical } from '../features/medical/Medical.tsx'
 import { More } from '../features/more/More.tsx'
 import { Onboarding } from '../features/onboarding/Onboarding.tsx'
@@ -136,6 +137,7 @@ function ReadyRoutes() {
         <Route path="more" element={<More />} />
         <Route path="habits" element={<Habits />} />
         <Route path="progress" element={<Progress />} />
+        {appSettings.features.lapOfAustralia ? <Route path="lap" element={<Lap />} /> : null}
         <Route path="medical" element={<Medical />} />
         <Route path="roster" element={<Roster />} />
         <Route path="settings" element={<Settings />} />

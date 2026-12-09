@@ -97,3 +97,25 @@ export function pointAlongLine(points: readonly LonLat[], share: number): PlaceO
   }
   return null
 }
+
+/** The first part of a line, up to a given share of its length. 0 gives just the start, 1 gives the whole line. */
+export function lineUpTo(points: readonly LonLat[], share: number): LonLat[] {
+  const first = points[0]
+  if (!first) return []
+  const wanted = Math.min(1, Math.max(0, share)) * lineLengthKm(points)
+  const out: LonLat[] = [first]
+  let done = 0
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1]!
+    const b = points[i]!
+    const d = distanceKm(a, b)
+    if (done + d >= wanted) {
+      const t = d === 0 ? 0 : (wanted - done) / d
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])
+      return out
+    }
+    out.push(b)
+    done += d
+  }
+  return out
+}

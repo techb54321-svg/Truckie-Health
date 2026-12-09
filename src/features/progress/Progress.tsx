@@ -1,6 +1,7 @@
 /** Progress: points, level, streak and trophies. All of it is for taking part, never for health results. */
 import { Check, Flame, Gift, Star, Trophy, Truck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { appSettings } from '../../../app.settings.ts'
 import { useContent, useProgress, useSettings, useToday } from '../../app/hooks.ts'
 import { lastDays, type LocalDate } from '../../domain/dates.ts'
 import { checklistProgress } from '../../domain/medical.ts'
@@ -10,6 +11,7 @@ import { formatDate, formatNumber } from '../../lib/format.ts'
 import { Card, SectionTitle } from '../../ui/Card.tsx'
 import { ProgressBar } from '../../ui/Controls.tsx'
 import { Screen } from '../../ui/Screen.tsx'
+import { LapCard } from '../lap/LapCard.tsx'
 
 export function Progress() {
   const { t, i18n } = useTranslation()
@@ -61,6 +63,12 @@ export function Progress() {
           <p className="mt-2 text-sm text-muted">{level.next ? t('progress.toNext', { points: n(level.pointsToNext), level: t(`levels.${level.next.id}`) }) : t('progress.topLevel')}</p>
         </div>
       </Card>
+
+      {appSettings.features.lapOfAustralia ? (
+        <div className="mt-3">
+          <LapCard />
+        </div>
+      ) : null}
 
       <SectionTitle>{t('progress.streakTitle')}</SectionTitle>
       <Card>

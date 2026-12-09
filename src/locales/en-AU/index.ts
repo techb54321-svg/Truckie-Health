@@ -16,6 +16,7 @@ import consent from './consent.json' with { type: 'json' }
 import diabetes from './diabetes.json' with { type: 'json' }
 import food from './food.json' with { type: 'json' }
 import habits from './habits.json' with { type: 'json' }
+import lap from './lap.json' with { type: 'json' }
 import levels from './levels.json' with { type: 'json' }
 import medical from './medical.json' with { type: 'json' }
 import more from './more.json' with { type: 'json' }
@@ -32,6 +33,6 @@ import stops from './stops.json' with { type: 'json' }
 import today from './today.json' with { type: 'json' }
 import trophies from './trophies.json' with { type: 'json' }
 
-const enAU = { about, aiData, auth, body, coach, common, consent, diabetes, food, habits, levels, medical, more, nav, onboarding, parked, points, privacy, programs, progress, roster, settings, stops, today, trophies }
+const enAU = { about, aiData, auth, body, coach, common, consent, diabetes, food, habits, lap, levels, medical, more, nav, onboarding, parked, points, privacy, programs, progress, roster, settings, stops, today, trophies }
 
 export default enAU

@@ -1,0 +1,30 @@
+{
+  "title": "Lap of Australia",
+  "picture": "Map of Australia with your lap marked on it. Your truck is {{km}} km into a {{total}} km lap.",
+  "km": "{{km}} km",
+  "ofLap": "of {{total}} km",
+  "progress": "How far round the lap you are",
+  "atStart": "At the start line in {{town}}",
+  "inTown": "In {{town}}",
+  "pastTown": "{{km}} km past {{town}}",
+  "nextTown": "Next: {{town}} in {{km}} km",
+  "nextCapital": "Next capital city: {{town}} in {{km}} km",
+  "lapsDone_one": "{{count}} full lap done",
+  "lapsDone_other": "{{count}} full laps done",
+  "aheadTitle": "The road ahead",
+  "townsTitle": "Every town on the lap",
+  "youAreHere": "Your truck",
+  "reached": "reached",
+  "notYet": "not reached yet",
+  "everyTown": "Show every town",
+  "fewerTowns": "Show fewer towns",
+  "backToStart": "Back to {{town}}",
+  "howTitle": "How it works",
+  "howPoints": "Every point moves your truck {{km}} km along the road.",
+  "howRoute": "One lap is {{total}} km of real highway, right around the country and through every mainland capital.",
+  "failed": {
+    "title": "The lap did not load",
+    "text": "Check your signal, then try again.",
+    "retry": "Try again"
+  }
+}
