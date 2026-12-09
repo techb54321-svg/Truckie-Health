@@ -1,0 +1,896 @@
+/**
+ * Makes the clinician review sheet: health-content/REVIEW.md.
+ *
+ * The sheet lays out every health number, message, question and tip in the app on one
+ * page, with where each came from and how well that source was checked. A clinician can
+ * check the content there without reading any code.
+ *
+ *   npm run review-doc              write REVIEW.md again (do this after ANY change in health-content)
+ *   npm run review-doc -- --check   only check; fail if REVIEW.md is out of date
+ *
+ * The sheet has no "made on" date, so making it twice from the same content gives exactly
+ * the same page. A test (health-content/review-doc.test.ts) fails if the content changes
+ * and this script has not been run.
+ *
+ * How it is built: each content file has its own layout below (tables for bands, lists for
+ * tips, and so on). Anything in a file that has no layout yet is still printed, plainly, at
+ * the end of that file's section, so nothing can be left off the sheet by accident.
+ */
+import { readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { content, type Content, type ContentFileName } from '../health-content/index.ts'
+import { ACTIONS, contentFingerprint, matchesRule, type Action, type ContentMeta, type Light, type NumberRule, type Source } from '../health-content/schema.ts'
+import { S } from '../health-content/sources.ts'
+import { bmi, classifyBp } from '../src/domain/body.ts'
+
+export const REVIEW_FILE = fileURLToPath(new URL('../health-content/REVIEW.md', import.meta.url))
+
+// ---------------------------------------------------------------------------
+// Small helpers for writing Markdown (the plain-text format of REVIEW.md)
+// ---------------------------------------------------------------------------
+
+type Row = readonly (string | number)[]
+
+/** Makes text safe to put inside a table. */
+export function cell(value: string | number): string {
+  return String(value).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>')
+}
+
+function table(head: readonly string[], rows: readonly Row[]): string[] {
+  return [`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`, ...rows.map((row) => `| ${row.map(cell).join(' | ')} |`), '']
+}
+
+const bullets = (items: readonly string[]): string[] => [...items.map((item) => `- ${item}`), '']
+const numbered = (items: readonly string[]): string[] => [...items.map((item, i) => `${i + 1}. ${item}`), '']
+const para = (text: string): string[] => [text, '']
+/** Words exactly as the driver sees them. */
+const shown = (text: string): string[] => [`> ${text.replace(/\n/g, '\n> ')}`, '']
+
+/** Text that must be shown exactly as written (it is boxed, and nothing in it is treated as formatting). */
+function boxed(text: string): string[] {
+  const fence = text.includes('```') ? '````' : '```'
+  return [`${fence}text`, text, fence, '']
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+/** "2026-12-09" becomes "9 December 2026". */
+function plainDate(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number)
+  return `${day} ${MONTHS[(month ?? 1) - 1]} ${year}`
+}
+
+/** Shows a number without computer rounding noise: 24.900000000000002 becomes 24.9. */
+const num = (n: number): string => String(Math.round(n * 100) / 100)
+
+/** The link a heading gets on GitHub and in most Markdown viewers. */
+function linkTo(heading: string): string {
+  return `#${heading.toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/ /g, '-')}`
+}
+
+// ---------------------------------------------------------------------------
+// Number ranges in plain words
+// ---------------------------------------------------------------------------
+
+interface RangeWords {
+  /** The smallest step the number can move in. With a step of 1, "140 to under 180" is written "140 to 179". */
+  step?: number
+  /** The lowest value possible. With a lowest value of 0, "under 6" is written "0 to 5". */
+  lowest?: number
+}
+
+/** One rule in plain words. "from" is included, "below" is not. */
+export function rangeWords(rule: NumberRule, words: RangeWords = {}): string {
+  const from = rule.from ?? (rule.below !== undefined ? words.lowest : undefined)
+  const { below } = rule
+  if (from === undefined && below === undefined) return 'any number'
+  if (from === undefined) return `under ${num(below!)}`
+  if (below === undefined) return `${num(from)} or more`
+  if (words.step === undefined) return `${num(from)} to under ${num(below)}`
+  const last = below - words.step
+  return last <= from ? num(from) : `${num(from)} to ${num(last)}`
+}
+
+/**
+ * Bands are checked from the top down and the first one that fits is used. So a band
+ * written as "140 or more" really covers 140 to 179 when the band above it starts at 180.
+ * This works out the numbers each band really covers, and the numbers no band covers.
+ */
+export function firstMatchRanges(rules: readonly (NumberRule | undefined)[]): { covered: NumberRule[][]; notCovered: NumberRule[] } {
+  const cuts = [...new Set(rules.flatMap((rule) => [rule?.from, rule?.below]).filter((n): n is number => n !== undefined))].sort((a, b) => a - b)
+  // Cut the number line into pieces at every boundary.
+  const pieces: NumberRule[] = cuts.length === 0 ? [{}] : [{ below: cuts[0] }]
+  cuts.forEach((cut, i) => pieces.push(i + 1 < cuts.length ? { from: cut, below: cuts[i + 1] } : { from: cut }))
+
+  const covered = rules.map((): NumberRule[] => [])
+  const notCovered: NumberRule[] = []
+  for (const piece of pieces) {
+    const sample = piece.from ?? (piece.below !== undefined ? piece.below - 1 : 0)
+    const winner = rules.findIndex((rule) => matchesRule(sample, rule))
+    const list = winner >= 0 ? covered[winner]! : notCovered
+    const previous = list[list.length - 1]
+    // Join this piece to the one before it when they touch.
+    if (previous && previous.below !== undefined && previous.below === piece.from) {
+      if (piece.below === undefined) delete previous.below
+      else previous.below = piece.below
+    } else list.push({ ...piece })
+  }
+  return { covered, notCovered }
+}
+
+function rangesWords(ranges: readonly NumberRule[], words: RangeWords = {}): string {
+  return ranges.length === 0 ? 'never used' : ranges.map((r) => rangeWords(r, words)).join(', or ')
+}
+
+// ---------------------------------------------------------------------------
+// Plain words for the short codes used in the content files
+// ---------------------------------------------------------------------------
+
+const LIGHT_WORDS: Record<Light, string> = { green: 'Green', amber: 'Amber', red: 'Red' }
+
+const ACTION_WORDS: Record<Action, string> = {
+  none: 'Nothing more',
+  mention: 'Mention it at the next GP visit',
+  gp: 'See your GP',
+  'gp-soon': 'See your GP soon (within days)',
+  urgent: 'See a doctor today',
+}
+
+const CHECK_WORDS: Record<Source['checked'], string> = {
+  opened: 'Opened and read',
+  'search-only': 'Search summary only',
+  'not-opened': 'Not opened',
+  placeholder: 'Placeholder',
+}
+
+const CHECK_MEANING: Record<Source['checked'], string> = {
+  opened: 'The page itself was read on the date shown.',
+  'search-only': 'The website blocked automated reading, so only a search-result summary was seen. Treat it as unconfirmed and open the page yourself.',
+  'not-opened': 'Written from general knowledge. The page was not read. Treat it as unconfirmed.',
+  placeholder: 'Made up for the demo. Not from a source.',
+}
+
+const STATUS_WORDS: Record<ContentMeta['review'], string> = {
+  'needs-clinical-review': 'Needs clinical review',
+  'clinically-reviewed': 'Clinically reviewed',
+}
+
+const WHEN_WORDS: Record<string, string> = { start: 'Start of the shift', break: 'At a stop', end: 'After the shift', any: 'Any time' }
+const WHERE_WORDS: Record<string, string> = { seat: "In the driver's seat, parked with the engine off", beside: 'Standing beside the truck', bunk: 'In the sleeper' }
+const TONE_WORDS: Record<string, string> = { emergency: 'Emergency', gp: 'See a GP', support: 'Support', caution: 'Caution' }
+
+const areaName = (c: Content, id: string): string => c.areas.items.find((a) => a.id === id)?.name ?? id
+const shiftName = (c: Content, id: string): string => c.shiftTips.shifts.find((s) => s.shift === id)?.name ?? id
+const cardTitle = (c: Content, id: string): string => c.safety.cards.find((card) => card.id === id)?.title ?? id
+
+/** What the driver sees when a reading lands in a band that asks for this action. */
+function actionWords(c: Content, action: Action): string {
+  const cards: Partial<Record<Action, string>> = c.safety.actionCards
+  const cardId = cards[action]
+  if (cardId) return `Shows the "${cardTitle(c, cardId)}" card`
+  return action === 'mention' ? 'No card. The message points the driver to their GP' : 'No card'
+}
+
+interface BandLike {
+  light: Light
+  title: string
+  advice: string
+  action: Action
+}
+
+/** A table for bands that depend on one number (waist, BMI, sleep hours, a risk score). */
+function valueBandTable(c: Content, numberHeading: string, bands: readonly (BandLike & { range: NumberRule })[], words: RangeWords = {}): string[] {
+  const { covered } = firstMatchRanges(bands.map((b) => b.range))
+  return table(
+    ['Light', 'Heading', numberHeading, 'Message to the driver', 'Then'],
+    bands.map((b, i) => [LIGHT_WORDS[b.light], b.title, rangesWords(covered[i] ?? [], words), b.advice, actionWords(c, b.action)]),
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Review notes and sources
+// ---------------------------------------------------------------------------
+
+export interface NotePoint {
+  /** A label in capitals at the start of the point, such as "DECIDE 2" or "CONFLICT". null when there is none. */
+  label: string | null
+  text: string
+}
+
+/**
+ * A review note has one point per line. A point may start with a label and a colon. A label
+ * is all in capitals, and may end with a number or a few words in brackets: "DECIDE 2 (naps):".
+ */
+export function notePoints(note: string | undefined): NotePoint[] {
+  return (note ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line) => {
+      const labelled = /^([A-Z]{2,}(?: [A-Z]{2,})*(?: \d+)?(?: \([^)]*\))?):\s*(.+)$/.exec(line)
+      return labelled ? { label: labelled[1]!, text: labelled[2]! } : { label: null, text: line }
+    })
+}
+
+/** Points with these labels are gathered into the "Questions for the reviewer" list. */
+const QUESTION_KINDS: readonly (readonly [RegExp, string])[] = [
+  [/^PERMISSION/, 'Permission needed'],
+  [/^CHECK WORD FOR WORD/, 'Check word for word'],
+  [/^DECIDE/, 'Decision needed'],
+  [/^CONFLICT/, 'Sources disagree'],
+  [/^ABOUT TO CHANGE/, 'About to change'],
+]
+
+const questionKind = (point: NotePoint): string | null => QUESTION_KINDS.find(([pattern]) => point.label !== null && pattern.test(point.label))?.[1] ?? null
+
+/** Source notes that start with one of these words are flagged in the "second look" list. */
+const SOURCE_FLAG = /^(ABOUT TO CHANGE|CONFLICTS?|PERMISSION NEEDED|NEW)\b/
+
+function sourceLink(s: Source): string {
+  return s.url ? `[${s.title}](${s.url.replace(/\(/g, '%28').replace(/\)/g, '%29')})` : s.title
+}
+
+function howChecked(s: Source): string {
+  if (s.checked === 'opened') return `Opened and read${s.accessed ? ` on ${plainDate(s.accessed)}` : ''}.`
+  if (s.checked === 'search-only') return `Search summary only${s.accessed ? `, seen on ${plainDate(s.accessed)}` : ''}. The page itself was not opened.`
+  if (s.checked === 'not-opened') return 'Not opened. Written from memory.'
+  return 'Placeholder. Made up for the demo.'
+}
+
+function sourceLines(s: Source, usedIn?: string): string[] {
+  const first = `- **${sourceLink(s)}.** ${s.publisher}. ${howChecked(s)}${s.pageDate ? ` The page's own date: ${s.pageDate}.` : ''}`
+  return [first, ...(s.note ? [`  - Note: ${s.note}`] : []), ...(usedIn ? [`  - Used in: ${usedIn}`] : [])]
+}
+
+function countChecks(sources: readonly Source[]): Record<Source['checked'], number> {
+  const counts: Record<Source['checked'], number> = { opened: 0, 'search-only': 0, 'not-opened': 0, placeholder: 0 }
+  for (const s of sources) counts[s.checked] += 1
+  return counts
+}
+
+// ---------------------------------------------------------------------------
+// The layout for each content file
+// ---------------------------------------------------------------------------
+
+function safetyLayout(f: Content['safety'], c: Content): string[] {
+  // Where each card is used, worked out from the content files.
+  const uses = new Map<string, string[]>()
+  const shownFor = (cardId: string | null | undefined, when: string) => {
+    if (!cardId) return
+    const list = uses.get(cardId) ?? []
+    if (!list.includes(when)) list.push(when)
+    uses.set(cardId, list)
+  }
+  const actionCards: Partial<Record<Action, string>> = f.actionCards
+  const readings: readonly (readonly [string, readonly BandLike[]])[] = [
+    ['Blood pressure', c.bloodPressure.bands],
+    ['Waist', [...c.waist.bands.male, ...c.waist.bands.female]],
+    ['Weight (BMI)', c.weight.bmiBands],
+    ['Sleep', c.sleep.averageBands],
+    ['Diabetes risk score', c.ausdrisk.bands],
+  ]
+  for (const [name, bands] of readings) for (const band of bands) shownFor(actionCards[band.action], `${name}: "${band.title}"`)
+  for (const item of c.checkins.items) shownFor(item.showCard, `"${item.options[1]}" answer to the ${areaName(c, item.area)} check-in`)
+  shownFor(c.sleep.shortNight.card, `A single sleep under ${c.sleep.shortNight.belowHours} hours`)
+  shownFor(c.redFlags.emergency.card, 'An emergency word in a coach chat')
+  shownFor(c.redFlags.mentalHealth.card, 'A crisis word in a coach chat')
+
+  return [
+    '#### The standard disclaimer',
+    '',
+    ...table(['Version', 'Words'], [['Short', f.disclaimer.short], ['Long', f.disclaimer.long]]),
+    '#### The emergency message',
+    '',
+    ...table(['Part', 'Words'], [['Heading', f.emergency.title], ['Message', f.emergency.text], ['Number shown', f.emergency.number], ['Number dialled', f.emergency.tel]]),
+    ...para('Warning signs listed with an emergency card:'),
+    ...bullets(f.emergency.warningSigns),
+    ...para('Handy to know on the road:'),
+    ...bullets(f.emergency.tips),
+    '#### Safety cards',
+    '',
+    ...table(
+      ['Kind', 'Heading', 'Message', 'Call button', 'Number dialled', 'Shown for (from the content files)'],
+      f.cards.map((card) => [TONE_WORDS[card.tone] ?? card.tone, card.title, card.text, card.callLabel ?? 'No button', card.tel ?? '', (uses.get(card.id) ?? ['Nothing at the moment']).join('; ')]),
+    ),
+    '#### Which card goes with a reading',
+    '',
+    ...para('Each row in the threshold tables (blood pressure, waist, weight, sleep, diabetes risk) asks for one of these.'),
+    ...table(['What the row asks for', 'What the driver sees as well as the message'], ACTIONS.map((action) => [ACTION_WORDS[action], actionWords(c, action)])),
+    '#### Support lines',
+    '',
+    ...para('Shown in this order. Lifeline is always first.'),
+    ...table(
+      ['#', 'Service', 'Number', 'Text (SMS) number', 'Hours', 'What the app says about it', 'Number dialled'],
+      f.supportLines.map((line, i) => [i + 1, line.name, line.number, line.sms ?? 'No text line', line.hours, line.about, line.tel]),
+    ),
+  ]
+}
+
+function redFlagsLayout(f: Content['redFlags'], c: Content): string[] {
+  const words = (phrases: readonly string[]): string[] => para(phrases.join(' · '))
+  return [
+    ...para(
+      'The app looks for the words below in what a driver types in a coach chat. Capitals, apostrophes and punctuation are ignored, and only whole words count ("stroke" matches, "strokes" does not). Emergency words are checked first, then crisis words, then medicine words. In the AI chat, a message with any of these words is not sent to the AI.',
+    ),
+    `#### Emergency words (${f.emergency.phrases.length})`,
+    '',
+    ...para(`The driver is shown the "${cardTitle(c, f.emergency.card)}" card.`),
+    ...words(f.emergency.phrases),
+    `#### Mental-health crisis words (${f.mentalHealth.phrases.length})`,
+    '',
+    ...para(`The driver is shown the "${cardTitle(c, f.mentalHealth.card)}" card (Lifeline).`),
+    ...words(f.mentalHealth.phrases),
+    `#### Medicine words (${f.medicine.phrases.length})`,
+    '',
+    ...para('The driver is shown this reply:'),
+    ...shown(f.medicine.reply),
+    ...words(f.medicine.phrases),
+    "#### Checks on the AI's reply",
+    '',
+    ...para("The AI's reply is checked before the driver sees it. A reply is thrown away if it contains any of these:"),
+    ...numbered(f.replyMustNotMatchPlain),
+    ...para('The driver is shown this instead:'),
+    ...shown(f.replyBlockedMessage),
+    ...para('The same checks as the computer reads them (for the developer):'),
+    ...boxed(f.replyMustNotMatch.join('\n')),
+  ]
+}
+
+function bloodPressureLayout(f: Content['bloodPressure'], c: Content): string[] {
+  const whole = { step: 1 }
+  const top = firstMatchRanges(f.bands.map((b) => b.systolic))
+  const bottom = firstMatchRanges(f.bands.map((b) => b.diastolic))
+  const rows = f.bands.map((band, i) => {
+    const isCatchAll = !band.systolic && !band.diastolic
+    return [
+      LIGHT_WORDS[band.light],
+      band.title,
+      rangesWords(isCatchAll ? top.notCovered : (top.covered[i] ?? []), whole),
+      isCatchAll ? 'and' : 'or',
+      rangesWords(isCatchAll ? bottom.notCovered : (bottom.covered[i] ?? []), whole),
+      band.advice,
+      actionWords(c, band.action),
+    ]
+  })
+  // Sample readings, run through the same code the app uses.
+  const samples: readonly (readonly [number, number])[] = [
+    [118, 76], [129, 84], [130, 80], [125, 85], [139, 89], [140, 80], [135, 90], [179, 109], [180, 95], [150, 110], [89, 70], [100, 59], [88, 92], [185, 55],
+  ]
+  return [
+    ...para(
+      `Measured in ${f.unit}. The number pickers allow a top number from ${f.input.systolic.min} to ${f.input.systolic.max} (starting at ${f.input.systolic.start}) and a bottom number from ${f.input.diastolic.min} to ${f.input.diastolic.max} (starting at ${f.input.diastolic.start}).`,
+    ),
+    '#### The lights',
+    '',
+    ...para(
+      'Rows are checked from the top down and the first one that fits is used. A row fits when EITHER number is in its range, so when the two numbers disagree the higher category wins. The last row is what is left: BOTH numbers must be in its range.',
+    ),
+    ...table(['Light', 'Heading', 'Top number (systolic)', '', 'Bottom number (diastolic)', 'Message to the driver', 'Then'], rows),
+    '#### Sample readings',
+    '',
+    ...para('These were worked out by the same code the app uses, so you can check the rule behaves as you expect.'),
+    ...table(
+      ['Reading', 'Light', 'Heading'],
+      samples.map(([systolic, diastolic]) => {
+        const band = classifyBp(f, systolic, diastolic)
+        return [`${systolic}/${diastolic}`, LIGHT_WORDS[band.light], band.title]
+      }),
+    ),
+    '#### How to measure (shown to the driver)',
+    '',
+    ...numbered(f.howTo),
+    '#### Note on the blood pressure screen',
+    '',
+    ...shown(f.about),
+  ]
+}
+
+function waistLayout(f: Content['waist'], c: Content): string[] {
+  return [
+    ...para(`Measured in ${f.unit}. The number picker allows ${f.input.min} to ${f.input.max} (starting at ${f.input.start}). No light is shown until the driver has said which ranges to use.`),
+    '#### The lights for men',
+    '',
+    ...valueBandTable(c, `Waist (${f.unit})`, f.bands.male),
+    '#### The lights for women',
+    '',
+    ...valueBandTable(c, `Waist (${f.unit})`, f.bands.female),
+    '#### How to measure (shown to the driver)',
+    '',
+    ...numbered(f.howTo),
+    '#### Note on the waist screen',
+    '',
+    ...shown(f.note),
+  ]
+}
+
+function weightLayout(f: Content['weight'], c: Content): string[] {
+  const exampleBmi = bmi(f.input.start, f.heightInput.start)
+  return [
+    ...para(
+      `Weight is in ${f.unit}: the picker allows ${f.input.min} to ${f.input.max} (starting at ${f.input.start}). Height is in cm: ${f.heightInput.min} to ${f.heightInput.max} (starting at ${f.heightInput.start}). The light uses body mass index (BMI): weight in kg divided by height in metres, squared, rounded to one decimal place. For example, ${f.input.start} kg at ${f.heightInput.start} cm is a BMI of ${exampleBmi.toFixed(1)}. With no height entered, weight is shown as a trend with no light.`,
+    ),
+    '#### The lights',
+    '',
+    ...valueBandTable(c, 'BMI', f.bmiBands, { step: 0.1 }),
+    '#### Note on the weight screen',
+    '',
+    ...shown(f.note),
+  ]
+}
+
+function sleepLayout(f: Content['sleep'], c: Content): string[] {
+  return [
+    ...para(
+      `Measured in ${f.unit}. The picker allows ${f.input.min} to ${f.input.max} in steps of ${f.input.step} (starting at ${f.input.start}). The light uses the average of the sleep logged over the last ${f.averageOverDays} days, rounded to one decimal place.`,
+    ),
+    '#### The lights',
+    '',
+    ...valueBandTable(c, `Average sleep (${f.unit})`, f.averageBands, { step: 0.1 }),
+    '#### How much sleep (shown to the driver)',
+    '',
+    ...shown(f.recommended),
+    '#### After one short sleep',
+    '',
+    ...para(`When a single logged sleep is under ${f.shortNight.belowHours} hours, the "${cardTitle(c, f.shortNight.card)}" card is shown.`),
+    '#### Sleep apnoea prompt',
+    '',
+    ...shown(`**${f.apnoeaSigns.title}** ${f.apnoeaSigns.text}`),
+  ]
+}
+
+function ausdriskLayout(f: Content['ausdrisk'], c: Content): string[] {
+  const questions: readonly { id: string; text: string; options: readonly { id: string; label: string; points: number }[] }[] = f.questions
+  const questionRows: Row[] = []
+  questions.forEach((q, i) => q.options.forEach((option, j) => questionRows.push([j === 0 ? i + 1 : '', j === 0 ? q.text : '', option.label, option.points])))
+
+  const waistNumber = questions.length + 1
+  const lists = [
+    ['A', 'groupA', f.waist.ranges.groupA],
+    ['B', 'groupB', f.waist.ranges.groupB],
+  ] as const
+  const waistRows: Row[] = []
+  for (const [letter, , ranges] of lists) {
+    for (const [gender, options] of [['Men', ranges.male], ['Women', ranges.female]] as const) {
+      for (const option of options) waistRows.push([`List ${letter}`, gender, option.label, rangeWords(option.range), option.points])
+    }
+  }
+  const listLetter = (group: string): string => lists.find(([, id]) => id === group)?.[0] ?? group
+  const fallback = f.waist.groupAWhen.map((rule) => {
+    const q = questions.find((x) => x.id === rule.question)
+    const answer = q?.options.find((o) => o.id === rule.option)?.label ?? rule.option
+    return `"${answer}" to "${q?.text ?? rule.question}"`
+  })
+
+  const most = (points: readonly number[]): number => Math.max(...points)
+  const least = (points: readonly number[]): number => Math.min(...points)
+  const waistPoints = waistRows.map((row) => Number(row[4]))
+  const highest = questions.reduce((sum, q) => sum + most(q.options.map((o) => o.points)), 0) + most(waistPoints)
+  const lowest = questions.reduce((sum, q) => sum + least(q.options.map((o) => o.points)), 0) + least(waistPoints)
+
+  return [
+    ...para(`Content version: ${f.version}. The version is saved with each result, and must be changed whenever a question, answer or point value changes.`),
+    '#### Shown before the questions',
+    '',
+    ...shown(f.intro),
+    ...bullets(f.notes),
+    `#### Questions 1 to ${questions.length}, with the points for each answer`,
+    '',
+    ...table(['#', 'Question', 'Answer', 'Points'], questionRows),
+    `#### Question ${waistNumber}: waist`,
+    '',
+    ...shown(f.waist.text),
+    ...para('First the app asks which list of waist ranges to use. This adds no points:'),
+    ...shown(`${f.waist.groupQuestion.text} (${f.waist.groupQuestion.help})`),
+    ...table(['Answer', 'Waist ranges used'], f.waist.groupQuestion.options.map((option) => [option.label, `List ${listLetter(option.group)}`])),
+    ...para(`If that question has not been answered, List A is used when the driver answered ${fallback.join(', or ')}. Otherwise List B is used. This is only a rough stand-in.`),
+    ...table(['List', 'Gender', 'What the driver picks', 'Counted as (cm)', 'Points'], waistRows),
+    ...para('"Counted as" shows how the app reads each answer. "90 to under 100.1" means 90 cm up to and including 100.0 cm, so a waist of exactly 100 cm is in the middle row.'),
+    '#### The result',
+    '',
+    ...para(`The lowest possible score is ${lowest} and the highest is ${highest}.`),
+    ...valueBandTable(c, 'Score', f.bands, { step: 1, lowest: 0 }),
+    ...para(
+      `When the in-app questions are switched off, the driver does the official tool on the department's website and types in their score (the app accepts ${f.scoreInput.min} to ${f.scoreInput.max}). The app suggests doing the check again after ${f.repeatAfterMonths} months.`,
+    ),
+  ]
+}
+
+function aiCoachLayout(f: Content['aiCoach']): string[] {
+  const starterText = (id: string): string => f.starterQuestions.find((q) => q.id === id)?.text ?? id
+  return [
+    ...para(`Version of the standing instructions: ${f.version}. Name shown in the app: "${f.label}".`),
+    '#### Notice shown above every AI chat',
+    '',
+    ...shown(f.notice),
+    '#### Standing instructions (sent to the AI with every chat)',
+    '',
+    ...para('The driver never sees these and cannot change them.'),
+    ...boxed(f.systemPrompt),
+    '#### Starter questions offered to the driver',
+    '',
+    ...bullets(f.starterQuestions.map((q) => q.text)),
+    '#### Limits',
+    '',
+    ...table(
+      ['Limit', 'Value'],
+      [
+        ['Longest message a driver can send (characters)', f.limits.maxMessageChars],
+        ['Messages a driver can send in a day', f.limits.maxMessagesPerDay],
+        ['Earlier messages sent along so the AI can follow the chat', f.limits.historyMessages],
+      ],
+    ),
+    '#### Fixed messages',
+    '',
+    ...table(['When', 'Message'], [['The AI cannot answer', f.errorMessage], ['No signal', f.offlineMessage], ['Daily limit reached', f.limitMessage]]),
+    '#### Sample replies (demo mode only, nothing is sent anywhere)',
+    '',
+    ...table(['Starter question', 'Sample reply'], f.demoReplies.map((reply) => [starterText(reply.starter), reply.text])),
+    ...para('Shown in demo mode for any other question:'),
+    ...shown(f.demoFallback),
+  ]
+}
+
+function checkinsLayout(f: Content['checkins'], c: Content): string[] {
+  return [
+    ...para('One question for each area, with three big buttons. The first answer is the "rough" one.'),
+    ...table(
+      ['Area', 'Question', 'Answers', 'Message after the rough answer', 'Safety card shown after the rough answer'],
+      f.items.map((item) => [
+        areaName(c, item.area),
+        item.question,
+        Object.values(item.options).join(' / '),
+        item.afterRough,
+        item.showCard ? `"${cardTitle(c, item.showCard)}"` : 'None',
+      ]),
+    ),
+  ]
+}
+
+function medicalLayout(f: Content['medical']): string[] {
+  return [
+    '#### About the driver medical (shown to the driver)',
+    '',
+    ...shown(f.about),
+    '#### The countdown',
+    '',
+    ...para(`The driver types in their own due date. The countdown turns amber within ${f.countdown.amberWithinDays} days of the due date and red within ${f.countdown.redWithinDays} days.`),
+    ...table(
+      ['When', 'Message'],
+      [
+        ['No due date entered', f.messages.notSet],
+        ['Green', f.messages.green],
+        ['Amber', f.messages.amber],
+        ['Red', f.messages.red],
+        ['Past the due date', f.messages.overdue],
+      ],
+    ),
+    '#### Get-ready checklist',
+    '',
+    ...table(['#', 'Item', 'Detail'], f.checklist.map((item, i) => [i + 1, item.text, item.detail])),
+  ]
+}
+
+function shiftTipsLayout(f: Content['shiftTips'], c: Content): string[] {
+  return f.shifts.flatMap((shift) => [
+    `#### ${shift.name}`,
+    '',
+    ...table(['When to eat', 'What'], shift.mealPlan.map((meal) => [meal.when, meal.what])),
+    ...table(['Area', 'Tip'], shift.tips.map((tip) => [areaName(c, tip.area), tip.text])),
+  ])
+}
+
+function tasksLayout(f: Content['tasks'], c: Content): string[] {
+  return [
+    ...para(`${f.items.length} tasks. The Today screen shows three a day, picked from the driver's program to suit the day's shift. Every task is something to do when parked.`),
+    ...c.areas.items.flatMap((area) => {
+      const mine = f.items.filter((task) => task.area === area.id)
+      return [
+        `#### ${area.name} (${mine.length} tasks)`,
+        '',
+        ...table(['Task', 'Which shifts', 'When'], mine.map((task) => [task.text, task.shifts.map((s) => shiftName(c, s)).join(', '), WHEN_WORDS[task.when] ?? task.when])),
+      ]
+    }),
+  ]
+}
+
+function habitsLayout(f: Content['habits'], c: Content): string[] {
+  return [
+    ...para(`A driver can have up to ${f.maxActive} habits going at once, and ticks them off each day.`),
+    ...table(['Area', 'Habit'], f.items.map((habit) => [areaName(c, habit.area), habit.name])),
+  ]
+}
+
+function routinesLayout(f: Content['routines'], c: Content): string[] {
+  return [
+    `#### ${f.safety.title} (shown before every routine)`,
+    '',
+    ...bullets(f.safety.points),
+    ...f.items.flatMap((routine) => {
+      const video: string | null = routine.video
+      const seconds = routine.steps.reduce((sum, step) => sum + step.seconds, 0)
+      return [
+        `#### ${routine.name}`,
+        '',
+        ...para(
+          `Area: ${areaName(c, routine.area)}. Where: ${WHERE_WORDS[routine.where] ?? routine.where}. Listed as ${routine.minutes} minutes; the steps add up to ${Math.floor(seconds / 60)} min ${seconds % 60} s. ${video ? `Video: ${video}` : 'No video yet (placeholder drawings).'}`,
+        ),
+        ...table(['#', 'Step', 'Instruction', 'Seconds'], routine.steps.map((step, i) => [i + 1, step.title, step.text, step.seconds])),
+      ]
+    }),
+  ]
+}
+
+function programsLayout(f: Content['programs'], c: Content): string[] {
+  const routineName = (id: string): string => c.routines.items.find((r) => r.id === id)?.name ?? id
+  const startsWith = f.items.find((p) => p.id === f.defaultProgramId)?.name ?? f.defaultProgramId
+  return [
+    ...para(`A driver follows one program at a time. New drivers start on "${startsWith}".`),
+    ...table(
+      ['Program', 'Summary', 'Days', 'Main areas', 'Routines'],
+      f.items.map((p) => [p.name, p.summary, p.days, p.focus.map((a) => areaName(c, a)).join(', '), p.routines.map(routineName).join('; ')]),
+    ),
+    '#### Which areas the three daily tasks come from',
+    '',
+    ...para('Each program has a short pattern of days that repeats.'),
+    ...table(['Program', 'Pattern'], f.items.map((p) => [p.name, p.plan.map((day, i) => `Day ${i + 1}: ${day.map((a) => areaName(c, a)).join(', ')}`).join('\n')])),
+  ]
+}
+
+function foodGuideLayout(f: Content['foodGuide']): string[] {
+  const typeName = (id: string): string => f.venueTypes.find((t) => t.id === id)?.name ?? id
+  const picks = f.venues.reduce((sum, venue) => sum + venue.items.length, 0)
+  return [
+    '#### What the ratings mean (shown to the driver)',
+    '',
+    ...table(['Rating', 'Label', 'Meaning'], (['green', 'amber', 'red'] as const).map((light) => [LIGHT_WORDS[light], f.lights[light].label, f.lights[light].meaning])),
+    ...para(`Every pick that has not been checked carries the label "${f.needsCheckingLabel}" and this note:`),
+    ...shown(f.needsCheckingNote),
+    ...para(`Kinds of place: ${f.venueTypes.map((t) => t.name).join(', ')}. ${f.venues.length} places and ${picks} picks in all. No calories are shown anywhere, on purpose.`),
+    ...f.venues.flatMap((venue) => [
+      `#### ${venue.name} (${typeName(venue.type)})`,
+      '',
+      ...table(['Pick', 'Rating', 'Tip', 'Checked?'], venue.items.map((item) => [item.name, LIGHT_WORDS[item.light], item.tip, item.needsChecking ? 'Needs checking' : 'Checked'])),
+    ]),
+  ]
+}
+
+function areasLayout(f: Content['areas']): string[] {
+  return table(['Area', 'One-line description'], f.items.map((area) => [area.name, area.blurb]))
+}
+
+/** A plain layout for anything that has no layout of its own yet. */
+function plainLayout(value: unknown, depth = 0): string[] {
+  const pad = '  '.repeat(depth)
+  const isObject = (v: unknown): v is object => typeof v === 'object' && v !== null
+  if (!isObject(value)) return [`${pad}- ${value === null || value === undefined ? '(nothing)' : String(value)}`]
+  if (Array.isArray(value)) return value.flatMap((item, i) => (isObject(item) ? [`${pad}- Item ${i + 1}`, ...plainLayout(item, depth + 1)] : plainLayout(item, depth)))
+  return Object.entries(value).flatMap(([key, v]) => (isObject(v) ? [`${pad}- **${key}**`, ...plainLayout(v, depth + 1)] : [`${pad}- **${key}:** ${v === null ? '(nothing)' : String(v)}`]))
+}
+
+// ---------------------------------------------------------------------------
+// The sections, most safety-critical first
+// ---------------------------------------------------------------------------
+
+interface Section {
+  name: ContentFileName
+  /** Where the file lives, so the reviewer can tell the developer which file to change. */
+  path: string
+  /** The laid-out content, and anything in the file that had no layout. */
+  body: (all: Content) => string[]
+}
+
+function section<K extends ContentFileName>(name: K, path: string, layout: (file: Content[K], all: Content) => string[]): Section {
+  return {
+    name,
+    path,
+    body(all) {
+      // Keep a note of which parts of the file the layout printed...
+      const printed = new Set<string>(['meta'])
+      const watched = new Proxy<Content[K]>(all[name], {
+        get(target, key, receiver) {
+          if (typeof key === 'string') printed.add(key)
+          return Reflect.get(target, key, receiver) as unknown
+        },
+      })
+      const lines = layout(watched, all)
+      // ...and print anything it missed, so nothing is ever left off the sheet.
+      const missed = Object.entries(all[name]).filter(([key]) => !printed.has(key))
+      if (missed.length === 0) return lines
+      return [...lines, '#### Other items in this file', '', ...para('These have no layout on this sheet yet, so they are listed plainly.'), ...plainLayout(Object.fromEntries(missed)), '']
+    },
+  }
+}
+
+const SECTIONS: readonly Section[] = [
+  section('safety', 'health-content/safety.ts', safetyLayout),
+  section('redFlags', 'health-content/red-flags.ts', redFlagsLayout),
+  section('bloodPressure', 'health-content/thresholds/blood-pressure.ts', bloodPressureLayout),
+  section('waist', 'health-content/thresholds/waist.ts', waistLayout),
+  section('weight', 'health-content/thresholds/weight.ts', weightLayout),
+  section('sleep', 'health-content/thresholds/sleep.ts', sleepLayout),
+  section('ausdrisk', 'health-content/ausdrisk.ts', ausdriskLayout),
+  section('aiCoach', 'health-content/ai-coach.ts', aiCoachLayout),
+  section('checkins', 'health-content/checkins.ts', checkinsLayout),
+  section('medical', 'health-content/medical.ts', medicalLayout),
+  section('shiftTips', 'health-content/shift-tips.ts', shiftTipsLayout),
+  section('tasks', 'health-content/tasks.ts', tasksLayout),
+  section('habits', 'health-content/habits.ts', habitsLayout),
+  section('routines', 'health-content/routines.ts', routinesLayout),
+  section('programs', 'health-content/programs.ts', programsLayout),
+  section('foodGuide', 'health-content/food-guide.ts', foodGuideLayout),
+  section('areas', 'health-content/areas.ts', areasLayout),
+]
+
+/** Every content file, in sheet order. A file added later with no entry above still gets a plain section at the end. */
+function allSections(all: Content): Section[] {
+  const known = new Set(SECTIONS.map((s) => s.name))
+  const extra = (Object.keys(all) as ContentFileName[]).filter((name) => !known.has(name)).map((name) => section(name, 'health-content/', () => []))
+  return [...SECTIONS, ...extra]
+}
+
+// ---------------------------------------------------------------------------
+// The whole sheet
+// ---------------------------------------------------------------------------
+
+export function renderReviewDoc(all: Content = content): string {
+  const sections = allSections(all).map((s, i) => {
+    const meta: ContentMeta = all[s.name].meta
+    return { ...s, meta, number: i + 1, heading: `${i + 1}. ${meta.title}`, points: notePoints(meta.reviewNote) }
+  })
+  const cardsSection = sections.find((s) => s.name === 'safety')?.number
+  const everySource: readonly Source[] = Object.values(S)
+  const usedSources = everySource.filter((source) => sections.some((s) => s.meta.sources.includes(source)))
+  // Sources a file lists that are not in sources.ts (a test stops this, but the sheet must never hide one).
+  const strays = sections.flatMap((s) => s.meta.sources).filter((source, i, list) => !everySource.includes(source) && list.indexOf(source) === i)
+  const sourceList = [...everySource, ...strays]
+  const totals = countChecks([...usedSources, ...strays])
+  const reviewed = sections.filter((s) => s.meta.review === 'clinically-reviewed').length
+  const accessedDates = [...new Set(sourceList.map((s) => s.accessed).filter((d): d is string => d !== null))].sort()
+
+  const questions = sections.flatMap((s) => s.points.flatMap((point) => (questionKind(point) ? [{ section: s, point, kind: questionKind(point)! }] : [])))
+  const secondLook = sourceList.filter((s) => s.checked === 'search-only' || s.checked === 'not-opened' || (s.note !== undefined && SOURCE_FLAG.test(s.note)))
+  const usedIn = (source: Source): string => {
+    const numbers = sections.filter((s) => s.meta.sources.includes(source)).map((s) => s.number)
+    return numbers.length === 0 ? 'no section' : `${numbers.length === 1 ? 'section' : 'sections'} ${numbers.join(', ')}`
+  }
+
+  const lines: string[] = [
+    '# Health content review sheet',
+    '',
+    '**Do not type on this page.** A script makes it from the files in the `health-content` folder, so anything typed here is lost the next time it is made. To change the content, see [README.md](README.md).',
+    '',
+    `**Where things stand:** ${reviewed} of ${sections.length} sections are marked "Clinically reviewed". ${sections.length - reviewed} still need clinical review.`,
+    '',
+    '## How to review',
+    '',
+    'This sheet shows everything in the `health-content` folder: every health number, message, question and tip the app uses. The app is built to keep all of its health content in that one folder.',
+    '',
+    ...numbered([
+      'Start with "Questions for the reviewer". These are the places where sources disagree, a guideline is about to change, permission is needed, or we had to make a judgement call.',
+      'Then go section by section. The most safety-critical sections come first.',
+      'In each section, read "Please check" first. Then look at the sources and how well each one was checked. Then read "What the app shows": the numbers and words exactly as a driver sees them.',
+      'Write down what needs to change, with the section number. To make the change, or to mark a section as reviewed, see [README.md](README.md).',
+    ]),
+    '### How well each source was checked',
+    '',
+    ...table(['Label', 'What it means'], (Object.keys(CHECK_WORDS) as Source['checked'][]).map((check) => [CHECK_WORDS[check], CHECK_MEANING[check]])),
+    ...para(
+      accessedDates.length === 0
+        ? 'No source has a date it was looked at.'
+        : accessedDates.length === 1
+          ? `The sources were looked at on ${plainDate(accessedDates[0]!)}. Web pages change, so check again before launch.`
+          : `The sources were looked at between ${plainDate(accessedDates[0]!)} and ${plainDate(accessedDates[accessedDates.length - 1]!)}. Web pages change, so check again before launch.`,
+    ),
+    '### How to read the tables',
+    '',
+    ...bullets([
+      '**Light:** green means good, amber means keep an eye on it, red means act on this.',
+      `**Then:** what the driver sees as well as the message. Some rows also show a safety card, such as "See your GP".${cardsSection ? ` The cards are in section ${cardsSection}.` : ''}`,
+      '**Number ranges:** "140 or more" includes 140. "Under 140" does not. "140 to 179" includes both ends.',
+      '**Words in a grey bar** (like the line below) are shown to the driver exactly as written.',
+    ]),
+    ...shown('Example of words shown to the driver.'),
+    '### Rules the app always follows',
+    '',
+    ...bullets([
+      'General wellbeing only. No diagnosis and no medicine advice.',
+      '"Call 000" is always tied to symptoms or danger, never to a number on its own.',
+      'Lifeline 13 11 14 is shown on anything about mental health.',
+      'Every task and routine is for when the truck is parked.',
+    ]),
+    '## Summary',
+    '',
+    ...table(
+      ['Section', 'File', 'Status', 'Sources opened', 'Search summary only', 'Not opened', 'Placeholder'],
+      sections.map((s) => {
+        const counts = countChecks(s.meta.sources)
+        return [`[${s.heading}](${linkTo(s.heading)})`, `\`${s.path}\``, STATUS_WORDS[s.meta.review], counts.opened, counts['search-only'], counts['not-opened'], counts.placeholder]
+      }),
+    ),
+    ...para(
+      `Counting each source once, ${usedSources.length + strays.length} sources are used. Opened and read: ${totals.opened}. Search summary only: ${totals['search-only']}. Not opened: ${totals['not-opened']}. Placeholder: ${totals.placeholder}. The full list is at the end of this sheet.`,
+    ),
+    '## Questions for the reviewer',
+    '',
+    ...(questions.length === 0
+      ? para('No open questions are recorded.')
+      : [
+          ...para(`${questions.length} points need a decision or a check. Each one is repeated in its own section.`),
+          ...table(['#', 'Section', 'Kind', 'Question'], questions.map((q, i) => [i + 1, `[${q.section.heading}](${linkTo(q.section.heading)})`, q.kind, `**${q.point.label}:** ${q.point.text}`])),
+        ]),
+    '### Sources that need a second look',
+    '',
+    ...(secondLook.length === 0
+      ? para('None.')
+      : [
+          ...para('These could not be opened, are about to change, disagree with another source, or need permission.'),
+          ...table(['Source', 'How it was checked', 'Why it needs a second look', 'Used in'], secondLook.map((s) => [sourceLink(s), CHECK_WORDS[s.checked], s.note ?? '', usedIn(s)])),
+        ]),
+  ]
+
+  for (const s of sections) {
+    lines.push(
+      `## ${s.heading}`,
+      '',
+      ...bullets([
+        `**File:** \`${s.path}\``,
+        `**Used for:** ${s.meta.usedFor}`,
+        `**Status:** ${STATUS_WORDS[s.meta.review]}${s.meta.reviewed ? `. Checked by ${s.meta.reviewed.by} on ${plainDate(s.meta.reviewed.on)}` : ''}`,
+        `**Fingerprint:** \`${contentFingerprint(all[s.name])}\` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)`,
+      ]),
+      '### Please check',
+      '',
+      ...(s.points.length === 0 ? para('No notes.') : bullets(s.points.map((point) => (point.label ? `**${point.label}:** ${point.text}` : point.text)))),
+      '### Sources',
+      '',
+      ...s.meta.sources.flatMap((source) => sourceLines(source)),
+      '',
+      '### What the app shows',
+      '',
+      ...s.body(all),
+    )
+  }
+
+  lines.push(
+    '## Every source',
+    '',
+    ...para('All the sources in `health-content/sources.ts`, with the sections that use each one.'),
+    ...sourceList.flatMap((source) => sourceLines(source, usedIn(source))),
+    '',
+    '## Sign-off record',
+    '',
+    ...para('For a printed copy. To record a review in the app itself, see [README.md](README.md).'),
+    ...table(['Section', 'Reviewed by', 'Date', 'Changes needed'], sections.map((s) => [s.heading, '', '', ''])),
+  )
+
+  // One blank line between blocks, and one line break at the end.
+  const tidy: string[] = []
+  for (const line of lines) if (line !== '' || tidy[tidy.length - 1] !== '') tidy.push(line)
+  return `${tidy.join('\n').trimEnd()}\n`
+}
+
+function main(argv: string[]): number {
+  const fresh = renderReviewDoc()
+  if (argv.includes('--check')) {
+    let onDisk = ''
+    try {
+      onDisk = readFileSync(REVIEW_FILE, 'utf8').replace(/\r\n/g, '\n')
+    } catch {
+      // No file yet: treated as out of date.
+    }
+    if (onDisk === fresh) {
+      console.log('health-content/REVIEW.md is up to date.')
+      return 0
+    }
+    console.error('health-content/REVIEW.md is out of date. Run: npm run review-doc')
+    return 1
+  }
+  writeFileSync(REVIEW_FILE, fresh)
+  console.log(`Wrote health-content/REVIEW.md (${fresh.split('\n').length} lines).`)
+  return 0
+}
+
+// Only run when called directly (the tests import the helpers above).
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  process.exit(main(process.argv.slice(2)))
+}

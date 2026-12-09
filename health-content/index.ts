@@ -1,0 +1,63 @@
+/**
+ * Everything in the health-content folder, gathered in one place.
+ * The app only ever reads health content through this file.
+ */
+import { aiCoach } from './ai-coach.ts'
+import { areas } from './areas.ts'
+import { ausdrisk } from './ausdrisk.ts'
+import { checkins } from './checkins.ts'
+import { foodGuide } from './food-guide.ts'
+import { habits } from './habits.ts'
+import { localise } from './localise.ts'
+import { medical } from './medical.ts'
+import { programs } from './programs.ts'
+import { redFlags } from './red-flags.ts'
+import { routines } from './routines.ts'
+import { safety } from './safety.ts'
+import { shiftTips } from './shift-tips.ts'
+import { tasks } from './tasks.ts'
+import { bloodPressure } from './thresholds/blood-pressure.ts'
+import { sleep } from './thresholds/sleep.ts'
+import { waist } from './thresholds/waist.ts'
+import { weight } from './thresholds/weight.ts'
+import { overlays } from './translations/index.ts'
+
+export const content = {
+  areas,
+  checkins,
+  safety,
+  redFlags,
+  bloodPressure,
+  waist,
+  weight,
+  sleep,
+  ausdrisk,
+  aiCoach,
+  tasks,
+  programs,
+  routines,
+  habits,
+  shiftTips,
+  foodGuide,
+  medical,
+}
+
+export type Content = typeof content
+export type ContentFileName = keyof Content
+
+const cache = new Map<string, Content>()
+
+/** The health content in the chosen language (English where there is no translation yet). */
+export function getContent(locale: string): Content {
+  const hit = cache.get(locale)
+  if (hit) return hit
+  const overlay = overlays[locale]
+  let result: Content = content
+  if (overlay) {
+    const out: Record<string, unknown> = {}
+    for (const [name, file] of Object.entries(content)) out[name] = localise(file.meta.id, file, overlay)
+    result = out as Content
+  }
+  cache.set(locale, result)
+  return result
+}
