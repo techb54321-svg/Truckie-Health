@@ -1,0 +1,19 @@
+{
+  "back": "Back",
+  "close": "Close",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "done": "Done",
+  "continue": "Continue",
+  "loading": "Loading…",
+  "less": "Less",
+  "more": "More",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "daysAgo_one": "{{count}} day ago",
+  "daysAgo_other": "{{count}} days ago",
+  "demoStrip": "Demo. Fake data only.",
+  "offlineStrip": "No signal. Changes are saved on this phone.",
+  "updateReady": "New version ready. Tap to update."
+}

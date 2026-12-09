@@ -76,6 +76,16 @@ export const appSettings = {
       mind: { dark: '#C084FC', light: '#7E22CE' },
       checkups: { dark: '#F9A8D4', light: '#B0206A' },
     },
+
+    /**
+     * Line colours for the history charts (first line, second line).
+     * These were checked for colour-blind safety on both backgrounds. If you change them,
+     * re-check, and never use the traffic-light colours here.
+     */
+    chart: {
+      series1: { dark: '#338CED', light: '#257DE0' },
+      series2: { dark: '#E76624', light: '#F47230' },
+    },
   },
 
   /** Road safety: the "Are you parked?" check. */

@@ -1,0 +1,43 @@
+{
+  "title": "Coach",
+  "tab": {
+    "ai": "AI coach",
+    "human": "Your coach"
+  },
+  "send": "Send",
+  "charsLeft_one": "{{count}} letter left",
+  "charsLeft_other": "{{count}} letters left",
+  "ai": {
+    "gateTitle": "Turn on the AI coach?",
+    "sentTitle": "What is sent when you ask a question",
+    "sentMessage_one": "Your typed message, and the last message in this chat.",
+    "sentMessage_other": "Your typed message, and up to the last {{count}} messages in this chat.",
+    "sentShift": "Your shift type today, like night shift.",
+    "sentTime": "The time of day, like morning or evening.",
+    "whereTitle": "Where it goes",
+    "whereText": "To the AI service Claude, run by a company called Anthropic. It is handled outside Australia. Your chat is also saved in our Australian database so you can read it later.",
+    "demoGate": "In this demo nothing is sent anywhere. You will see sample replies.",
+    "turnOn": "Turn on the AI coach",
+    "readMore": "Read exactly what is sent",
+    "offAnyTime": "You can turn it off any time.",
+    "seeButton": "What the AI is told",
+    "demoReply": "Sample reply. Nothing was sent.",
+    "thinking": "Thinking…",
+    "tryAgain": "Try again",
+    "startersTitle": "Try one of these",
+    "inputLabel": "Message to the AI coach",
+    "placeholder": "Ask a question",
+    "clear": "Delete this chat",
+    "clearConfirm": "Yes, delete this chat",
+    "turnOff": "Turn the AI coach off"
+  },
+  "human": {
+    "notice": "Messages go to a human coach. They may take a while to reply. In an emergency call 000.",
+    "coachLabel": "Coach",
+    "demoNote": "Demo chat. The coach here is made up.",
+    "noCoachTitle": "No coach yet",
+    "noCoachText": "Coaches join in the next stage. You will be able to message a real person here.",
+    "inputLabel": "Message to your coach",
+    "placeholder": "Write a message"
+  }
+}

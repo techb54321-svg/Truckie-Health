@@ -1,0 +1,12 @@
+{
+  "title": "Habits",
+  "hint": "Tick each one off when you have done it today.",
+  "choose": "Choose habits",
+  "chooseHint_one": "Pick up to {{max}}. {{count}} is switched on.",
+  "chooseHint_other": "Pick up to {{max}}. {{count}} are switched on.",
+  "emptyTitle": "No habits yet",
+  "emptyText": "Pick up to {{max}} small habits to tick off each day.",
+  "streak_one": "{{count}} day in a row",
+  "streak_other": "{{count}} days in a row",
+  "pointsNote": "{{points}} points for each habit you tick, up to {{max}} a day."
+}

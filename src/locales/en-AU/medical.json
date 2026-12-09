@@ -1,0 +1,18 @@
+{
+  "title": "Driver medical",
+  "noDate": "No date set",
+  "daysLeft_one": "{{count}} day to go",
+  "daysLeft_other": "{{count}} days to go",
+  "dueToday": "Due today",
+  "dueTodayTitle": "Driver medical due today",
+  "overdueBy_one": "{{count}} day overdue",
+  "overdueBy_other": "{{count}} days overdue",
+  "overdueTitle": "Driver medical overdue",
+  "dueIn_one": "Driver medical due in {{count}} day",
+  "dueIn_other": "Driver medical due in {{count}} days",
+  "dueOn": "Due {{date}}",
+  "dateLabel": "When is your next driver medical due?",
+  "checklistTitle": "Get-ready checklist",
+  "checklistCount": "{{done}} of {{total}} ready",
+  "allReady": "All set. You are ready for your medical."
+}

@@ -1,0 +1,37 @@
+{
+  "step": "Step {{step}} of {{total}}",
+  "consent": {
+    "title": "Before you start",
+    "whatTitle": "What we keep",
+    "whatText": "Your check-ins, tasks, habits, body check numbers and chats.",
+    "whereTitle": "Where it is kept",
+    "whereText": "In Australia (Sydney). A copy stays on this phone so the app works with no signal.",
+    "whoTitle": "Who can see it",
+    "whoText": "Only you. A coach can see it only if you say yes later. Your employer never sees your information, only totals for groups of 10 or more.",
+    "choiceTitle": "Your choice",
+    "choiceText": "You can download or delete your information any time, in Privacy.",
+    "safetyTitle": "Not medical advice",
+    "adult": "I am 18 or over",
+    "agree": "I agree to {{appName}} keeping my health information so the app can work",
+    "agreeText": "You can change your mind and delete everything at any time.",
+    "continue": "I agree. Continue",
+    "decline": "No thanks"
+  },
+  "roster": {
+    "title": "What is your usual week?",
+    "text": "Your tasks, meal times and sleep tips will fit your shifts. You can change this any time.",
+    "day": "Day shifts",
+    "dayText": "Monday to Friday, days.",
+    "night": "Night shifts",
+    "nightText": "Monday to Friday, nights.",
+    "longhaul": "Long-haul",
+    "longhaulText": "Away most of the week.",
+    "mixed": "It changes a lot",
+    "mixedText": "Start simple. Set each day later in Roster."
+  },
+  "program": {
+    "title": "Pick a program",
+    "text": "A program gives you three small tasks each day. You can swap programs any time.",
+    "start": "Start"
+  }
+}

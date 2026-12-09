@@ -1,0 +1,26 @@
+{
+  "toast": "+{{points}} points",
+  "toastAllFive": "All five done! +{{points}} points",
+  "toastStreak": "Streak bonus! +{{points}} points",
+  "principle": "Points are for taking part. Never for results like weight, waist, blood pressure or a risk score.",
+  "rules": {
+    "checkin": "Daily check-in: {{points}} points for each area.",
+    "checkinAll": "All five check-ins in a day: {{points}} bonus points.",
+    "task": "Each daily task: {{points}} points.",
+    "routine": "A 5-minute routine: {{points}} points, up to {{max}} a day.",
+    "habit": "Each habit ticked: {{points}} points, up to {{max}} a day.",
+    "body": "Logging a body check number: {{points}} points, once a week for each kind.",
+    "ausdrisk": "Doing the diabetes risk check: {{points}} points, once a year.",
+    "streak": "Streak bonuses when you check in {{days}} days in a row."
+  },
+  "kind": {
+    "checkin": "Daily check-in",
+    "checkin_all": "All five check-ins",
+    "task": "Daily task",
+    "routine": "5-minute routine",
+    "habit": "Habit",
+    "body": "Body check logged",
+    "ausdrisk": "Diabetes risk check",
+    "streak": "Streak bonus"
+  }
+}

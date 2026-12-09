@@ -1,0 +1,11 @@
+{
+  "title": "About and safety",
+  "demoBuild": "This is a demo build with made-up data. It is not ready for real health information.",
+  "version": "Version {{version}}",
+  "emergencyTitle": "In an emergency",
+  "supportTitle": "Someone to talk to",
+  "call": "Call {{number}}",
+  "contentTitle": "About the health information",
+  "contentText": "Every health number and message in this app is waiting for review by a clinician.",
+  "foodText": "The food guide is sample data and needs checking against current menus."
+}

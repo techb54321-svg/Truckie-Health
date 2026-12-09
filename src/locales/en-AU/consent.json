@@ -1,0 +1,38 @@
+{
+  "core": {
+    "label": "Keep my health information so the app can work",
+    "text": "Needed to use the app. To take this back, delete your account below."
+  },
+  "coach_activity": {
+    "label": "My coach can see my check-ins, tasks and habits",
+    "text": "Off until you turn it on."
+  },
+  "coach_body": {
+    "label": "My coach can see my body check numbers",
+    "text": "Off until you turn it on."
+  },
+  "ai_basic": {
+    "label": "Use the AI coach",
+    "text": "Sends your typed message, shift type and time of day to the AI service. Never your name."
+  },
+  "ai_activity": {
+    "label": "Also tell the AI about my activity",
+    "text": "Your program, streak, and how the last 7 days of check-ins, tasks and habits went."
+  },
+  "ai_body": {
+    "label": "Also tell the AI my body check numbers",
+    "text": "Your latest blood pressure, waist and weight, and your average sleep."
+  },
+  "fleet_link": {
+    "label": "Count me in my company's group totals",
+    "text": "Off until you turn it on."
+  },
+  "social_feed": {
+    "label": "Take part in the social feed",
+    "text": "Off until you turn it on."
+  },
+  "leaderboard": {
+    "label": "Show me on challenge leaderboards",
+    "text": "Off until you turn it on."
+  }
+}

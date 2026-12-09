@@ -1,0 +1,47 @@
+/** More: everything that is not on the bottom tabs. */
+import { CalendarClock, ChevronRight, ListChecks, Settings as SettingsIcon, ShieldCheck, Stethoscope, Trophy, type LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
+import { RowLink, SectionTitle } from '../../ui/Card.tsx'
+import { Screen } from '../../ui/Screen.tsx'
+
+const LINKS: { to: string; key: string; icon: LucideIcon }[] = [
+  { to: '/habits', key: 'habits', icon: ListChecks },
+  { to: '/progress', key: 'progress', icon: Trophy },
+  { to: '/medical', key: 'medical', icon: Stethoscope },
+  { to: '/roster', key: 'roster', icon: CalendarClock },
+  { to: '/settings/privacy', key: 'privacy', icon: ShieldCheck },
+  { to: '/settings', key: 'settings', icon: SettingsIcon },
+]
+
+const COMING = ['challenges', 'rewards', 'feed'] as const
+
+export function More() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  return (
+    <Screen title={t('more.title')} back="/">
+      <div className="flex flex-col gap-3">
+        {LINKS.map((link) => (
+          <RowLink
+            key={link.to}
+            icon={<link.icon aria-hidden className="size-7 text-brand" />}
+            title={t(`more.${link.key}.title`)}
+            text={t(`more.${link.key}.text`)}
+            right={<ChevronRight aria-hidden className="size-6 text-muted" />}
+            onClick={() => navigate(link.to)}
+          />
+        ))}
+      </div>
+      <SectionTitle>{t('more.comingTitle')}</SectionTitle>
+      <ul className="flex flex-col gap-2">
+        {COMING.map((key) => (
+          <li key={key} className="rounded-2xl border border-dashed border-line p-4">
+            <span className="block font-bold">{t(`more.coming.${key}.title`)}</span>
+            <span className="block text-sm text-muted">{t(`more.coming.${key}.text`)}</span>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  )
+}

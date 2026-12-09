@@ -1,0 +1,10 @@
+{
+  "title": "Are you parked?",
+  "text": "Only use {{appName}} when you are stopped somewhere safe.",
+  "yes": "Yes, I'm parked",
+  "passenger": "I'm a passenger",
+  "driving": "No, I'm driving",
+  "lockedTitle": "Eyes on the road",
+  "lockedText": "{{appName}} is locked while you drive. It will be here when you stop.",
+  "nowParked": "I'm parked now"
+}

@@ -1,0 +1,38 @@
+{
+  "title": "What the AI is told",
+  "previewTitle": "This is everything the AI would be told about you right now",
+  "previewPlus": "Plus the message you type (up to {{max}} letters) and up to the last {{count}} messages in the chat.",
+  "neverTitle": "Never sent",
+  "neverText": "Your name, email, phone number, employer, location, date of birth, diabetes risk score, medical due date, or your chat with a human coach.",
+  "alwaysTitle": "Sent every time you ask a question",
+  "always": {
+    "message": "The message you type (up to {{max}} letters), and up to the last {{count}} messages in the chat.",
+    "shift": "Your shift type today: day, night, long-haul or day off.",
+    "time": "The time of day: early morning, morning, afternoon, evening or night."
+  },
+  "activityTitle": "Only if you switch on \"activity\"",
+  "activity": {
+    "program": "The name of your program and which day you are on.",
+    "streak": "Your check-in streak, in days.",
+    "checkins": "For the last 7 days: how many check-ins were good, OK or rough in each area.",
+    "counts": "For the last 7 days: how many tasks you finished and habits you ticked."
+  },
+  "bodyTitle": "Only if you switch on \"body check numbers\"",
+  "body": {
+    "bp": "Your latest blood pressure, and how many days ago you took it.",
+    "waist": "Your latest waist measurement, and how many days ago.",
+    "weight": "Your latest weight, and how many days ago.",
+    "sleep": "Your average sleep over the last 7 days."
+  },
+  "whereTitle": "Where it goes",
+  "whereText": "Your question goes from our server in Sydney to the AI service Claude, run by a company called Anthropic. It is handled outside Australia. Anthropic says it does not use these messages to train its AI, and deletes them within 30 days.",
+  "keptText": "Your AI chat is also saved in our Australian database so you can read it later on any phone. You can delete the chat any time.",
+  "checksTitle": "Safety checks",
+  "checks": {
+    "before": "Before anything is sent, your message is checked for emergency words. If it looks like an emergency you see \"Call 000\" or Lifeline 13 11 14, and nothing is sent to the AI.",
+    "rules": "The AI is given standing rules: say it is an AI, no diagnosis, no medicine advice, and point you to your GP, 000 or Lifeline when needed.",
+    "after": "The AI's reply is checked before you see it. If it breaks a rule, it is not shown.",
+    "limit": "You can send up to {{perDay}} messages a day."
+  },
+  "liveTitle": "See it for yourself"
+}

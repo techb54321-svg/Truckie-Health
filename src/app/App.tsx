@@ -1,10 +1,146 @@
-import { appSettings } from '@settings'
+/**
+ * The top of the app: who is using it, the "Are you parked?" gate, and which screen to show.
+ */
+import '../i18n/index.ts'
+import { CloudOff, FlaskConical } from 'lucide-react'
+import type { ComponentType, ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { HashRouter, Navigate, Route, Routes } from 'react-router'
+import { appSettings } from '../../app.settings.ts'
+import type { Backend } from '../data/backend.ts'
+import { AccessCode } from '../features/auth/AccessCode.tsx'
+import { SignIn } from '../features/auth/SignIn.tsx'
+import { SignUp } from '../features/auth/SignUp.tsx'
+import { Welcome } from '../features/auth/Welcome.tsx'
+import { Body } from '../features/body/Body.tsx'
+import { Diabetes } from '../features/body/Diabetes.tsx'
+import { Measure } from '../features/body/Measure.tsx'
+import { Coach } from '../features/coach/Coach.tsx'
+import { Food } from '../features/food/Food.tsx'
+import { Habits } from '../features/habits/Habits.tsx'
+import { Medical } from '../features/medical/Medical.tsx'
+import { More } from '../features/more/More.tsx'
+import { Onboarding } from '../features/onboarding/Onboarding.tsx'
+import { Progress } from '../features/progress/Progress.tsx'
+import { ProgramDetail } from '../features/programs/ProgramDetail.tsx'
+import { Programs } from '../features/programs/Programs.tsx'
+import { RoutinePlayer } from '../features/programs/RoutinePlayer.tsx'
+import { Roster } from '../features/roster/Roster.tsx'
+import { About } from '../features/settings/About.tsx'
+import { AiData } from '../features/settings/AiData.tsx'
+import { Privacy } from '../features/settings/Privacy.tsx'
+import { Settings } from '../features/settings/Settings.tsx'
+import { Today } from '../features/today/Today.tsx'
+import { useOnline } from '../lib/online.ts'
+import { ToastProvider } from '../ui/PointsToast.tsx'
+import { AppStateProvider, useAppState } from './AppState.tsx'
+import { useConsents, useSettings } from './hooks.ts'
+import { TabsLayout } from './Layout.tsx'
+import { ParkedGate } from './ParkedGate.tsx'
 
-export function App() {
+export interface AppProps {
+  backend: Backend
+  /** Tests pass a fixed clock. */
+  now?: () => Date
+  /** Tests pass an in-memory router. */
+  Router?: ComponentType<{ children: ReactNode }>
+}
+
+export function App({ backend, now, Router = HashRouter }: AppProps) {
   return (
-    <main className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
-      <h1 className="text-3xl font-bold">{appSettings.name}</h1>
-      <p className="text-muted">{appSettings.tagline}</p>
-    </main>
+    <Router>
+      <AppStateProvider backend={backend} now={now}>
+        <ToastProvider>
+          <Shell>
+            <ParkedGate>
+              <AppRoutes />
+            </ParkedGate>
+          </Shell>
+        </ToastProvider>
+      </AppStateProvider>
+    </Router>
+  )
+}
+
+/** The frame around every screen: room for the phone's notch, plus the demo and no-signal strips. */
+function Shell({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
+  const online = useOnline()
+  return (
+    <div className="safe-top safe-bottom flex h-full flex-col bg-bg text-ink">
+      {appSettings.demoBuild ? (
+        <p className="relative z-[70] flex items-center justify-center gap-2 border-b border-line bg-raised px-3 py-1 text-center text-sm font-bold text-muted">
+          <FlaskConical aria-hidden className="size-4 shrink-0" />
+          {t('common.demoStrip')}
+        </p>
+      ) : null}
+      {online ? null : (
+        <p role="status" className="relative z-[70] flex items-center justify-center gap-2 border-b border-line bg-raised px-3 py-1 text-center text-sm text-muted">
+          <CloudOff aria-hidden className="size-4 shrink-0" />
+          {t('common.offlineStrip')}
+        </p>
+      )}
+      <div className="relative min-h-0 flex-1">{children}</div>
+    </div>
+  )
+}
+
+export function Loading() {
+  const { t } = useTranslation()
+  return (
+    <div role="status" className="flex h-full items-center justify-center p-6 text-muted">
+      {t('common.loading')}
+    </div>
+  )
+}
+
+function AppRoutes() {
+  const { status } = useAppState()
+  if (status === 'loading') return <Loading />
+  if (status === 'signedOut') {
+    return (
+      <Routes>
+        <Route path="/welcome" element={<Welcome />} />
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="*" element={<Navigate to="/welcome" replace />} />
+      </Routes>
+    )
+  }
+  if (status === 'needsCode') return <AccessCode />
+  return <ReadyRoutes />
+}
+
+/** Shown once someone is in (signed in, or in the demo). */
+function ReadyRoutes() {
+  const settings = useSettings()
+  const consents = useConsents()
+  if (!settings || !consents) return <Loading />
+  // Nothing is stored until the driver has agreed, and nothing else shows until set-up is done.
+  if (!consents.core || !settings.onboardedAt) return <Onboarding />
+  return (
+    <Routes>
+      <Route element={<TabsLayout />}>
+        <Route index element={<Today />} />
+        <Route path="programs" element={<Programs />} />
+        <Route path="programs/:id" element={<ProgramDetail />} />
+        <Route path="food" element={<Food />} />
+        <Route path="body" element={<Body />} />
+        <Route path="body/:measure" element={<Measure />} />
+        <Route path="coach" element={<Coach />} />
+        <Route path="more" element={<More />} />
+        <Route path="habits" element={<Habits />} />
+        <Route path="progress" element={<Progress />} />
+        <Route path="medical" element={<Medical />} />
+        <Route path="roster" element={<Roster />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="settings/privacy" element={<Privacy />} />
+        <Route path="settings/ai-data" element={<AiData />} />
+        <Route path="settings/about" element={<About />} />
+      </Route>
+      <Route path="routine/:id" element={<RoutinePlayer />} />
+      <Route path="diabetes-check" element={<Diabetes />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }

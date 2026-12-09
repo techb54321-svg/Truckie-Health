@@ -1,0 +1,54 @@
+{
+  "first-checkin": {
+    "name": "First gear",
+    "how": "Do your first check-in."
+  },
+  "all-five": {
+    "name": "Full house",
+    "how": "Check in on all five areas in one day."
+  },
+  "streak-3": {
+    "name": "Rolling",
+    "how": "Check in 3 days in a row."
+  },
+  "streak-7": {
+    "name": "Week on the road",
+    "how": "Check in 7 days in a row."
+  },
+  "streak-30": {
+    "name": "Long hauler",
+    "how": "Check in 30 days in a row."
+  },
+  "tasks-10": {
+    "name": "Ten down",
+    "how": "Finish 10 daily tasks."
+  },
+  "tasks-50": {
+    "name": "Fifty not out",
+    "how": "Finish 50 daily tasks."
+  },
+  "routines-5": {
+    "name": "Loosened up",
+    "how": "Finish five 5-minute routines."
+  },
+  "habits-25": {
+    "name": "Creature of habit",
+    "how": "Tick off habits 25 times."
+  },
+  "all-five-10": {
+    "name": "All-rounder",
+    "how": "Check in on all five areas on 10 days."
+  },
+  "know-your-numbers": {
+    "name": "Know your numbers",
+    "how": "Log blood pressure, waist, weight and sleep."
+  },
+  "diabetes-check": {
+    "name": "Risk checked",
+    "how": "Do the diabetes risk check."
+  },
+  "medical-ready": {
+    "name": "Medical ready",
+    "how": "Tick off every item on the driver medical checklist."
+  }
+}

@@ -19,6 +19,9 @@
   --color-caution: var(--c-amber);
   --color-stop: var(--c-red);
   --color-none: var(--c-none);
+  --color-on-light: var(--c-on-light);
+  --color-series-1: var(--c-series-1);
+  --color-series-2: var(--c-series-2);
   --color-area-eat: var(--c-area-eat);
   --color-area-move: var(--c-area-move);
   --color-area-sleep: var(--c-area-sleep);
@@ -27,35 +30,57 @@
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Text size: drivers can pick bigger text in Settings. Everything scales with it. */
-html { font-size: 112.5%; }
-html[data-text='normal'] { font-size: 100%; }
-html[data-text='large'] { font-size: 112.5%; }
-html[data-text='xl'] { font-size: 131.25%; }
+/*
+  Page-wide basics. They sit in the "base" layer so that the classes written on each
+  screen (text size, bold, colour) always win over them.
+*/
+@layer base {
+  /* Text size: drivers can pick bigger text in Settings. Everything scales with it. */
+  html { font-size: 112.5%; }
+  html[data-text='normal'] { font-size: 100%; }
+  html[data-text='large'] { font-size: 112.5%; }
+  html[data-text='xl'] { font-size: 131.25%; }
 
-html, body, #root { height: 100%; }
+  html, body, #root { height: 100%; }
 
-body {
-  margin: 0;
-  background: var(--c-bg);
-  color: var(--c-text);
-  font-family: var(--font-sans);
-  line-height: 1.4;
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: none;
-  font-variant-numeric: tabular-nums;
+  body {
+    margin: 0;
+    background: var(--c-bg);
+    color: var(--c-text);
+    font-family: var(--font-sans);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  /* A clear focus ring for keyboard and switch users. */
+  :focus-visible {
+    outline: 3px solid var(--c-brand);
+    outline-offset: 2px;
+  }
+  /* Screen titles take focus only so screen readers announce a new screen. No ring needed. */
+  [tabindex='-1']:focus { outline: none; }
+
+  button { touch-action: manipulation; }
+
+  /* The search box has its own clear button, so hide the browser's one. */
+  input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 }
 
-/* A clear focus ring for keyboard and switch users. */
-:focus-visible {
-  outline: 3px solid var(--c-brand);
-  outline-offset: 2px;
-  border-radius: 0.5rem;
-}
+/* The glow of a dashboard warning light. */
+.lamp { box-shadow: 0 0 0 2px var(--c-surface), 0 0 14px 1px currentColor; }
+.lamp-off { box-shadow: 0 0 0 2px var(--c-surface); }
 
-button, a, input, select, textarea { font: inherit; color: inherit; }
-button { touch-action: manipulation; }
+/* Slide-up sheet and toast */
+@keyframes rise { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.rise { animation: rise 180ms ease-out both; }
+@keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.pop { animation: pop 220ms ease-out both; }
+
+/* Hide scrollbars on chip rows (they still scroll). */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Respect "reduce motion" on the phone. */
 @media (prefers-reduced-motion: reduce) {
@@ -67,6 +92,9 @@ button { touch-action: manipulation; }
   }
 }
 
-/* Space for the phone's notch and gesture bar. */
+/*
+  Space for the phone's notch and gesture bar. Used on the outer app frame only:
+  do not put these on an element that also has a padding class.
+*/
 .safe-top { padding-top: env(safe-area-inset-top); }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }

@@ -1,0 +1,16 @@
+{
+  "title": "Food guide",
+  "subtitle": "Best picks at roadhouses and fast food",
+  "searchLabel": "Search for a place or a food",
+  "searchPlaceholder": "Try \"salad\" or a place name",
+  "clearSearch": "Clear search",
+  "typeLabel": "Kind of place",
+  "allPlaces": "All places",
+  "lightLabel": "Rating",
+  "allPicks": "All",
+  "results_one": "{{count}} pick",
+  "results_other": "{{count}} picks",
+  "emptyTitle": "Nothing found",
+  "emptyText": "Try a simpler word, like \"wrap\", \"chicken\" or \"sandwich\".",
+  "brandNote": "Place names are used only to help you find a tip. {{appName}} is not connected to, or endorsed by, any of these businesses."
+}

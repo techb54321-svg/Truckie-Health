@@ -1,0 +1,42 @@
+{
+  "title": "More",
+  "habits": {
+    "title": "Habits",
+    "text": "Small things to tick off each day."
+  },
+  "progress": {
+    "title": "Progress",
+    "text": "Points, streak, level and trophies."
+  },
+  "medical": {
+    "title": "Driver medical",
+    "text": "Countdown and get-ready checklist."
+  },
+  "roster": {
+    "title": "Roster",
+    "text": "Your usual week of shifts."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "text": "Your choices. Download or delete your information."
+  },
+  "settings": {
+    "title": "Settings",
+    "text": "Name, text size, day or night colours, sign out."
+  },
+  "comingTitle": "Coming in later stages",
+  "coming": {
+    "challenges": {
+      "title": "Challenges",
+      "text": "Step and habit challenges for you, your team and your company."
+    },
+    "rewards": {
+      "title": "Rewards",
+      "text": "Swap points for rewards. Always for taking part, never for results."
+    },
+    "feed": {
+      "title": "Family and mates feed",
+      "text": "An optional feed to share wins with other drivers and family."
+    }
+  }
+}

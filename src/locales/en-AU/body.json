@@ -1,0 +1,89 @@
+{
+  "title": "Body check",
+  "subtitle": "Your dashboard",
+  "clusterLabel": "Warning lights",
+  "numbersTitle": "Your numbers",
+  "light": {
+    "green": "Good",
+    "amber": "Keep an eye on it",
+    "red": "Act on this",
+    "none": "No light yet"
+  },
+  "short": {
+    "bp": "BP",
+    "waist": "Waist",
+    "weight": "Weight",
+    "sleep": "Sleep",
+    "diabetes": "Diabetes"
+  },
+  "measure": {
+    "bp": "Blood pressure",
+    "waist": "Waist",
+    "weight": "Weight",
+    "sleep": "Sleep",
+    "diabetes": "Diabetes risk check"
+  },
+  "sleepUnit": "hours",
+  "sleepAverageShort_one": "1-day average",
+  "sleepAverageShort_other": "{{count}}-day average",
+  "sleepAverageLabel_one": "Average over the last day",
+  "sleepAverageLabel_other": "Average over the last {{count}} days",
+  "latest": "Latest reading",
+  "nothingYet": "Nothing logged yet",
+  "tapToAdd": "Tap to add your first reading.",
+  "noLight": "No light for this one.",
+  "needs": {
+    "sex": "Tell us your sex to see a light.",
+    "height": "Add your height to see a light."
+  },
+  "add": {
+    "bp": "Add blood pressure",
+    "waist": "Add waist",
+    "weight": "Add weight",
+    "sleep": "Add sleep"
+  },
+  "empty": {
+    "bp": "Use a home monitor, or a machine at a chemist.",
+    "waist": "All you need is a tape measure.",
+    "weight": "Any scales will do.",
+    "sleep": "Log how many hours you slept."
+  },
+  "inputLabel": {
+    "waist": "Waist",
+    "weight": "Weight",
+    "sleep": "Hours slept"
+  },
+  "systolic": "Top number",
+  "diastolic": "Bottom number",
+  "systolicLong": "Top number (systolic)",
+  "diastolicLong": "Bottom number (diastolic)",
+  "outOfRange": "That number does not look right. Check it and try again.",
+  "bpOrder": "The top number should be bigger than the bottom number.",
+  "savedForToday": "Saved with today's date.",
+  "bmiLine": "BMI {{bmi}}.",
+  "sexQuestion": "What is your sex?",
+  "sexWhy": "Used only to pick the right healthy range for your waist.",
+  "sexMale": "Male",
+  "sexFemale": "Female",
+  "heightQuestion": "Your height",
+  "heightUnit": "cm",
+  "heightWhy": "Used only to work out a light for your weight.",
+  "historyTitle": "Over time",
+  "rangeLabel": "Time shown",
+  "range": {
+    "1m": "1 month",
+    "3m": "3 months",
+    "1y": "1 year",
+    "all": "All"
+  },
+  "chartLabel": "{{measure}} over time",
+  "chartHint": "Touch the chart, or use the left and right arrow keys, to see each reading.",
+  "noHistory": "No readings in this time.",
+  "readingsTitle": "All readings",
+  "noReadings": "No readings yet.",
+  "deleteReading": "Delete this reading",
+  "deleteTitle": "Delete this reading?",
+  "deleteText": "It will be wiped from this phone and from the server. This cannot be undone.",
+  "howToTitle": "How to measure",
+  "pointsNote": "Points are for logging a number, never for what the number is."
+}
