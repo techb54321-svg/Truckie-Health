@@ -1,0 +1,49 @@
+/**
+ * Poor signal: once the app has been opened one time with signal, it opens and works with none.
+ */
+import { expect, test } from '@playwright/test'
+import { openTab, park, parkedCheck, reopen, todayHeading, todayTasks, words } from './helpers.ts'
+
+test.describe('No signal', () => {
+  test('the app opens and keeps working with no signal, after one visit with signal', async ({ page, context }) => {
+    // First visit, with signal: the app stores itself on the phone.
+    await page.goto('./')
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready
+    })
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match('index.html', { ignoreSearch: true })))).toBe(true)
+
+    // Signal drops.
+    await context.setOffline(true)
+    await page.reload()
+    await expect(parkedCheck(page)).toBeVisible()
+    await park(page)
+    await expect(page.getByRole('status').filter({ hasText: words('common.offlineStrip') })).toBeVisible()
+
+    // The demo starts, and a tap is saved, all with no signal.
+    await page.getByRole('button', { name: words('auth.tryDemo') }).click()
+    await expect(todayHeading(page)).toBeVisible()
+    const task = todayTasks(page).nth(1)
+    await task.click()
+    await expect(task).toHaveAttribute('aria-pressed', 'true')
+
+    // Other screens open too, with their pictures and words.
+    await openTab(page, 'food')
+    await page.getByLabel(words('food.searchLabel')).fill('salad')
+    await expect(page.getByText(words('food.emptyTitle'))).toHaveCount(0)
+    await openTab(page, 'body')
+    await expect(page.getByRole('heading', { level: 1, name: words('body.title') })).toBeVisible()
+    await openTab(page, 'programs')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+    // Closing and opening the app with no signal: the tap is still there.
+    await reopen(page)
+    await openTab(page, 'today')
+    await expect(todayHeading(page)).toBeVisible()
+    await expect(todayTasks(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
+
+    // Signal comes back: the "no signal" strip goes away.
+    await context.setOffline(false)
+    await expect(page.getByText(words('common.offlineStrip'))).toHaveCount(0)
+  })
+})

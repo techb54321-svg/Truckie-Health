@@ -13,3 +13,6 @@ supabase/.temp/
 supabase/.branches/
 # Made by the server runtime on a developer's machine. Not used by Supabase.
 supabase/functions/**/deno.lock
+
+# The copy of the app built for the phone-browser tests
+dist-e2e/

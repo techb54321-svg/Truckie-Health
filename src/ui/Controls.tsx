@@ -19,9 +19,12 @@ export function Toggle({ checked, onChange, label, text, disabled }: { checked: 
         aria-labelledby={id}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative h-10 w-[4.5rem] shrink-0 rounded-full border-2 transition-colors ${checked ? 'border-brand bg-brand' : 'border-line bg-raised'}`}
+        // The button is taller than the switch drawn inside it, so it is easy to hit with a thumb.
+        className="flex min-h-12 w-[4.5rem] shrink-0 items-center"
       >
-        <span className={`absolute top-1 size-7 rounded-full transition-all ${checked ? 'left-[2.4rem] bg-on-brand' : 'left-1 bg-muted'}`} />
+        <span className={`relative block h-10 w-full rounded-full border-2 transition-colors ${checked ? 'border-brand bg-brand' : 'border-line bg-raised'}`}>
+          <span className={`absolute top-1 size-7 rounded-full transition-all ${checked ? 'left-[2.4rem] bg-on-brand' : 'left-1 bg-muted'}`} />
+        </span>
       </button>
     </div>
   )

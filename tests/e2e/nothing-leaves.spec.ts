@@ -1,0 +1,77 @@
+/**
+ * Privacy in the demo: nothing leaves the phone.
+ *
+ * The test taps through the whole demo while watching every request the browser makes.
+ * Every one must go to the app's own address (to fetch the app's own files), and none
+ * may send anything.
+ */
+import { expect, test } from '@playwright/test'
+import { content } from '../../health-content/index.ts'
+import { enterDemo, goTo, openTab, todayTasks, words } from './helpers.ts'
+
+test.describe('Nothing leaves the phone in the demo', () => {
+  // The app's own file store is switched off here so that every request shows up in the test.
+  // offline.spec.ts covers the app with it switched on.
+  test.use({ serviceWorkers: 'block' })
+
+  test('every request goes to the app\'s own address, and nothing is ever sent', async ({ page, baseURL }) => {
+    const home = new URL(baseURL!).origin
+    const elsewhere: string[] = []
+    const sent: string[] = []
+    let ownFiles = 0
+    page.on('request', (request) => {
+      const url = new URL(request.url())
+      if (url.protocol === 'data:' || url.protocol === 'blob:') return
+      if (url.origin === home) ownFiles += 1
+      else elsewhere.push(request.url())
+      if (request.method() !== 'GET') sent.push(`${request.method()} ${request.url()}`)
+    })
+    page.on('websocket', (socket) => elsewhere.push(socket.url()))
+
+    await enterDemo(page)
+    await todayTasks(page).nth(1).click()
+    const mind = content.checkins.items.find((i) => i.area === 'mind')!
+    await page.getByRole('group', { name: mind.question }).getByRole('button').nth(1).click()
+
+    // The AI coach: turned on, asked a starter question, asked a typed question, and a red-flag message.
+    await openTab(page, 'coach')
+    await page.getByRole('button', { name: words('coach.ai.turnOn') }).click()
+    await page.getByRole('button', { name: content.aiCoach.starterQuestions[0]!.text }).click()
+    await expect(page.getByText(words('coach.ai.demoReply')).first()).toBeVisible()
+    for (const message of ['What is a good snack for a night shift?', 'I have chest pain']) {
+      await page.getByLabel(words('coach.ai.inputLabel')).fill(message)
+      await page.getByRole('button', { name: words('coach.send') }).click()
+    }
+    await expect(page.getByRole('alert').first()).toBeVisible()
+    await page.getByRole('tab', { name: words('coach.tab.human') }).click()
+    await page.getByLabel(words('coach.human.inputLabel')).fill('Thanks for the tip')
+    await page.getByRole('button', { name: words('coach.send') }).click()
+
+    // A body reading, the food guide, and the rest of the screens.
+    await goTo(page, '/body/weight')
+    await page.getByRole('button', { name: words('body.add.weight') }).click()
+    await page.getByRole('dialog').getByRole('button', { name: words('common.save') }).click()
+    await openTab(page, 'food')
+    await page.getByLabel(words('food.searchLabel')).fill('chicken')
+    for (const screen of ['/programs', '/habits', '/progress', '/medical', '/roster', '/more', '/settings', '/settings/privacy', '/settings/ai-data', '/settings/about', '/diabetes-check']) {
+      await goTo(page, screen)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    }
+    await page.waitForLoadState('networkidle')
+
+    // The watching works: the app's own files were seen being fetched.
+    expect(ownFiles).toBeGreaterThan(3)
+    expect(elsewhere, 'requests to somewhere other than the app itself').toEqual([])
+    expect(sent, 'requests that send something').toEqual([])
+    // Nothing is tucked away in cookies either.
+    expect(await page.context().cookies()).toEqual([])
+  })
+
+  test('the list of files the app stores on the phone holds only its own files', async ({ request }) => {
+    const worker = await (await request.get('./sw.js')).text()
+    const stored = [...worker.matchAll(/url:\s*"([^"]+)"/g)].map((m) => m[1]!)
+    expect(stored.length).toBeGreaterThan(5)
+    expect(stored).toContain('index.html')
+    expect(stored.filter((url) => /^[a-z]+:|^\/\//i.test(url))).toEqual([])
+  })
+})

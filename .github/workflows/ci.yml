@@ -42,6 +42,20 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || (vars.PROJECT_REF && format('https://{0}.supabase.co', vars.PROJECT_REF)) || '' }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
+      # Opens the app in a real browser sized like an Android phone and taps through it.
+      # These build their own demo-only copy, so they can never reach a real server.
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Phone-browser tests (parked check, demo, no signal, big buttons)
+        run: npm run test:e2e
+      - name: Keep what the phone-browser tests saw (only if one failed)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-browser-test-results
+          path: test-results
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Upload the built site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
