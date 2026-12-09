@@ -1,0 +1,37 @@
+# Settings for the Truckie Health Supabase project (database, sign-in, server functions).
+# Checked with Supabase CLI 3.5.
+#
+# Two things this file does NOT hold:
+#   - Where the data lives. The Sydney (Australia) region is picked once, when the
+#     project is created on supabase.com.
+#   - Secrets. API keys and access codes are stored as Supabase / GitHub secrets.
+
+project_id = "truckie-health"
+
+[api]
+# The app can only reach the "public" part of the database, where every table is locked.
+schemas = ["public"]
+# One request never returns more than this many rows.
+max_rows = 1000
+# A new table starts closed to the app until a migration opens it on purpose.
+auto_expose_new_tables = false
+
+[db]
+major_version = 17
+
+[auth]
+# Anyone may sign up, but an account can do nothing until an access code is entered.
+enable_signup = true
+enable_anonymous_sign_ins = false
+minimum_password_length = 10
+
+[auth.email]
+# Sign in with an email address and a password.
+enabled = true
+# Demo only: people can sign in without confirming their email address.
+# Turn this on (true) before launch.
+enable_confirmations = false
+
+[functions.ai-coach]
+# Only signed-in people can call the AI coach.
+verify_jwt = true
