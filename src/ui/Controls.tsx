@@ -118,6 +118,29 @@ export function Chips<T extends string>({ label, options, value, onChange }: { l
   )
 }
 
+/** Chips where more than one can be switched on at once, such as "must have" choices. */
+export function ToggleChips<T extends string>({ label, options, value, onChange }: { label: string; options: readonly { id: T; label: string; icon?: ReactNode }[]; value: readonly T[]; onChange: (next: T[]) => void }) {
+  return (
+    <div role="group" aria-label={label} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1">
+      {options.map((o) => {
+        const on = value.includes(o.id)
+        return (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(on ? value.filter((v) => v !== o.id) : [...value, o.id])}
+            className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-4 font-bold ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink'}`}
+          >
+            {o.icon}
+            {o.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export function ProgressBar({ value, label }: { value: number; label: string }) {
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100)
   return (

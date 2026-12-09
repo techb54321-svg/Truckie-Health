@@ -1,5 +1,13 @@
 {
   "title": "More",
+  "programs": {
+    "title": "Programs",
+    "text": "5-minute routines to do in or beside the truck."
+  },
+  "food": {
+    "title": "Food guide",
+    "text": "The best pick at roadhouses, servos and fast food."
+  },
   "habits": {
     "title": "Habits",
     "text": "Small things to tick off each day."

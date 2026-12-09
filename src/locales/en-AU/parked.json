@@ -1,6 +1,7 @@
 {
   "title": "Are you parked?",
   "text": "Only use {{appName}} when you are stopped somewhere safe.",
+  "movingText": "Your phone says you are moving. Only use {{appName}} when you are stopped somewhere safe.",
   "yes": "Yes, I'm parked",
   "passenger": "I'm a passenger",
   "driving": "No, I'm driving",

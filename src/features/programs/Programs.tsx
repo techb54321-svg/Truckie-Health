@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useRepo } from '../../app/AppState.tsx'
 import { useContent, useSettings, useToday } from '../../app/hooks.ts'
-import { MoreButton } from '../../app/Layout.tsx'
 import { findProgram, programDayIndex } from '../../domain/shift.ts'
 import { AreaIcon } from '../../ui/AreaIcon.tsx'
 import { Card, RowLink, SectionTitle } from '../../ui/Card.tsx'
@@ -42,7 +41,7 @@ export function Programs() {
   )
 
   return (
-    <Screen title={t('programs.title')} action={<MoreButton />}>
+    <Screen title={t('programs.title')} back="/more">
       <Card>
         <p className="text-sm text-muted">{t('programs.yourProgram')}</p>
         <h2 className="text-2xl font-bold">{program.name}</h2>

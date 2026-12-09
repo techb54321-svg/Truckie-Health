@@ -30,6 +30,7 @@ import { About } from '../features/settings/About.tsx'
 import { AiData } from '../features/settings/AiData.tsx'
 import { Privacy } from '../features/settings/Privacy.tsx'
 import { Settings } from '../features/settings/Settings.tsx'
+import { Stops } from '../features/stops/Stops.tsx'
 import { Today } from '../features/today/Today.tsx'
 import { useOnline } from '../lib/online.ts'
 import { ToastProvider } from '../ui/PointsToast.tsx'
@@ -125,6 +126,7 @@ function ReadyRoutes() {
     <Routes>
       <Route element={<TabsLayout />}>
         <Route index element={<Today />} />
+        {appSettings.features.stopsMap ? <Route path="stops" element={<Stops />} /> : null}
         <Route path="programs" element={<Programs />} />
         <Route path="programs/:id" element={<ProgramDetail />} />
         <Route path="food" element={<Food />} />

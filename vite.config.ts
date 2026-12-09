@@ -67,7 +67,10 @@ export default defineConfig({
       },
       workbox: {
         // Store the whole app on the phone so it opens with no signal.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        // That includes the map: its files (json) and the map engine's helper (mjs).
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,webmanifest,json}'],
+        // The map files are bigger than the usual 2 MB limit for one file.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },

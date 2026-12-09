@@ -86,12 +86,31 @@ export const appSettings = {
       series1: { dark: '#338CED', light: '#257DE0' },
       series2: { dark: '#E76624', light: '#F47230' },
     },
+
+    /**
+     * The Stops map: the sea, the land, and a pin colour for each kind of stop.
+     * Each kind of stop also has its own shape and symbol, so colour is never the only clue.
+     * Roads and place names take their colours from the night and day themes above.
+     * Never use the traffic-light colours here.
+     */
+    map: {
+      sea: { dark: '#081219', light: '#CFE0EC' },
+      land: { dark: '#18222B', light: '#F8F8F4' },
+      rest: { dark: '#7CC4FF', light: '#1D5FB8' },
+      services: { dark: '#D4B3FF', light: '#6D28D9' },
+      fuel: { dark: '#EBC591', light: '#80531D' },
+    },
   },
 
   /** Road safety: the "Are you parked?" check. */
   parkedCheck: {
     /** Ask again if the app has been closed or in the background for this many minutes. */
     askAgainAfterMinutes: 5,
+    /**
+     * "Near me" on the Stops map reads the phone's location. If the phone says it is moving
+     * faster than this (km/h), the "Are you parked?" question comes back.
+     */
+    movingKmh: 15,
   },
 
   /** Features that can be switched on or off without touching anything else. */
@@ -105,12 +124,52 @@ export const appSettings = {
 
     /** Show the "Try the demo" button on the welcome screen. */
     demoMode: true,
+
+    /** The Stops tab: a map of real rest areas, service centres and fuel stops. */
+    stopsMap: true,
+
+    /**
+     * "Near me" on the Stops tab: sorts stops by distance using the phone's location.
+     * The location is used on the phone only. It is never saved and never sent anywhere.
+     */
+    nearMe: true,
+
+    /**
+     * Lets a driver switch on street detail for the Stops map (off until they agree).
+     * When it is on, map pictures are fetched from the address in "links.streetTiles" below,
+     * so that service sees the phone's internet address and the area being looked at.
+     * false = the switch is hidden and the map never fetches anything.
+     */
+    onlineStreetDetail: true,
+
+    /** The guided "pit stop" on the Today screen: a stretch, the day's tasks and a check-in in one go. */
+    pitStop: true,
+
+    /** The lap of Australia: points move the driver along a real route around the country. */
+    lapOfAustralia: true,
+
+    /** Moving pictures for the steps of each routine. false = a still picture. */
+    animatedRoutines: true,
   },
 
-  /** Where to send people for the official AUSDRISK tool. */
+  /** The lap of Australia. */
+  lap: {
+    /** How far one point moves the driver along the lap, in kilometres. */
+    kmPerPoint: 1,
+  },
+
   links: {
+    /** Where to send people for the official AUSDRISK tool. */
     ausdriskOfficial:
       'https://www.health.gov.au/resources/apps-and-tools/the-australian-type-2-diabetes-risk-assessment-tool-ausdrisk',
+
+    /**
+     * Where street detail for the Stops map comes from, when a driver switches it on.
+     * This is OpenStreetMap's own free service. It is fine for a demo, but it is not meant for
+     * a busy app: choose a paid or self-hosted map service before launch (see docs/LAUNCH-CHECKLIST.md).
+     * {z}, {x} and {y} are filled in by the map.
+     */
+    streetTiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   },
 } as const
 

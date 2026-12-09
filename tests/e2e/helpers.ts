@@ -53,8 +53,8 @@ export async function enterDemo(page: Page): Promise<void> {
   await expect(todayHeading(page)).toBeVisible()
 }
 
-/** Taps one of the five big tabs along the bottom. */
-export async function openTab(page: Page, tab: 'today' | 'programs' | 'food' | 'body' | 'coach'): Promise<void> {
+/** Taps one of the big tabs along the bottom. */
+export async function openTab(page: Page, tab: 'today' | 'stops' | 'body' | 'coach'): Promise<void> {
   await page.getByRole('navigation', { name: words('nav.label') }).getByRole('link', { name: words(`nav.${tab}`) }).click()
 }
 

@@ -1304,7 +1304,7 @@ Each program has a short pattern of days that repeats.
 - **File:** `health-content/food-guide.ts`
 - **Used for:** The searchable food guide with a traffic-light rating for each pick.
 - **Status:** Needs clinical review
-- **Fingerprint:** `30ddc49e` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+- **Fingerprint:** `d32353fa` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
@@ -1476,6 +1476,20 @@ Kinds of place: Roadhouses, Servo shops, Fast food, Bakeries, Supermarkets. 16 p
 | Hot roast chicken with a bagged salad | Green | Take the skin off. Two meals for the price of one. | Needs checking |
 | Tinned tuna, wraps and yoghurt | Green | Easy cab food for the week. | Needs checking |
 | Deli fried chicken or chips | Red | Keep it for now and then. | Needs checking |
+
+#### Where the Stops map sends drivers
+
+When a driver opens a fuel stop or service centre on the Stops map, the app offers the matching part of this guide. The match is by the brand on the sign.
+
+| Brand on the sign | Part of this guide |
+| --- | --- |
+| bp | BP truck stops |
+| ampol | Ampol |
+| shell | Shell |
+| coles-express | Shell |
+| 7-eleven | 7-Eleven |
+
+Any other service centre: Roadhouses. Any other fuel stop: Servo shops.
 
 ## 17. The five health areas
 

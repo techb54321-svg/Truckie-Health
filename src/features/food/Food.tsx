@@ -1,13 +1,16 @@
 /**
  * Roadhouse food guide: search by place or food, and see a traffic-light rating for each pick.
  * Every pick is sample data marked "needs checking". No calories are shown, on purpose.
+ *
+ * The Stops map links here with the search already filled in ("?q=BP truck stops") or one kind
+ * of place chosen ("?type=servo"), so a driver sees the picks for the place they are looking at.
  */
 import { Info, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate, useSearchParams } from 'react-router'
 import type { Light } from '../../../health-content/schema.ts'
 import { useContent } from '../../app/hooks.ts'
-import { MoreButton } from '../../app/Layout.tsx'
 import { searchFood } from '../../domain/food.ts'
 import { Card } from '../../ui/Card.tsx'
 import { Chips } from '../../ui/Controls.tsx'
@@ -20,8 +23,15 @@ const LIGHTS: Light[] = ['green', 'amber', 'red']
 export function Food() {
   const { t } = useTranslation()
   const { foodGuide } = useContent()
-  const [query, setQuery] = useState('')
-  const [type, setType] = useState('all')
+  const navigate = useNavigate()
+  const [asked] = useSearchParams()
+  const [query, setQuery] = useState(() => asked.get('q') ?? '')
+  const [type, setType] = useState(() => {
+    const wanted = asked.get('type')
+    return wanted && foodGuide.venueTypes.some((v) => v.id === wanted) ? wanted : 'all'
+  })
+  // Back to wherever the driver came from (More, or a stop on the map). Opened on its own, back goes to More.
+  const cameFromInside = asked.has('q') || asked.has('type')
   const [light, setLight] = useState<Light | 'all'>('all')
 
   const matches = useMemo(
@@ -31,7 +41,7 @@ export function Food() {
   const count = matches.reduce((sum, m) => sum + m.items.length, 0)
 
   return (
-    <Screen title={t('food.title')} subtitle={t('food.subtitle')} action={<MoreButton />}>
+    <Screen title={t('food.title')} subtitle={t('food.subtitle')} back={cameFromInside ? () => void navigate(-1) : '/more'}>
       <div className="relative">
         <label htmlFor="food-search" className="sr-only">
           {t('food.searchLabel')}

@@ -34,3 +34,50 @@ export function setTextSize(size: TextSize): void {
   document.documentElement.dataset.text = size
   remember(TEXT_KEY, size)
 }
+
+// ---- Map choices. Kept on this phone only, and cleared when the driver signs out. ----
+
+const STREET_KEY = 'truckie.map.streetDetail'
+const LOCATION_KEY = 'truckie.map.locationOk'
+
+function recall(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function forget(key: string) {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    // Storage blocked: there was nothing saved to forget.
+  }
+}
+
+/** Has the driver switched on street detail for the map? Off until they do. */
+export function getStreetDetail(): boolean {
+  return recall(STREET_KEY) === 'on'
+}
+
+export function setStreetDetail(on: boolean): void {
+  if (on) remember(STREET_KEY, 'on')
+  else forget(STREET_KEY)
+}
+
+/** Has the driver read how their location is used, and said yes? The phone still asks its own question each time. */
+export function getLocationOk(): boolean {
+  return recall(LOCATION_KEY) === 'yes'
+}
+
+export function setLocationOk(ok: boolean): void {
+  if (ok) remember(LOCATION_KEY, 'yes')
+  else forget(LOCATION_KEY)
+}
+
+/** Forgets the map choices. Done when someone signs out, so the next person on this phone starts fresh. */
+export function clearMapChoices(): void {
+  forget(STREET_KEY)
+  forget(LOCATION_KEY)
+}

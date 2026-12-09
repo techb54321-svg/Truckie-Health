@@ -41,6 +41,25 @@ export const foodGuide = {
     { id: 'bakery', name: 'Bakeries' },
     { id: 'supermarket', name: 'Supermarkets' },
   ],
+  /**
+   * For the Stops map: which part of this guide to offer when a driver opens a place.
+   * The map knows the brand on the sign for many fuel stops and service centres.
+   */
+  atStops: {
+    /**
+     * The brand on the sign (lower case, with dashes for spaces) and the place below that covers it.
+     * "coles-express" shops sit at Shell fuel stops, so they share the Shell page.
+     */
+    brands: [
+      { sign: 'bp', venue: 'bp-truckstop' },
+      { sign: 'ampol', venue: 'ampol' },
+      { sign: 'shell', venue: 'shell' },
+      { sign: 'coles-express', venue: 'shell' },
+      { sign: '7-eleven', venue: 'seven-eleven' },
+    ],
+    /** Any other brand, or no brand: the kind of place to show for a service centre and for a fuel stop. */
+    otherwise: { services: 'roadhouse', fuel: 'servo' },
+  },
   venues: [
     {
       id: 'roadhouse-kitchen',

@@ -2,7 +2,7 @@
  * Poor signal: once the app has been opened one time with signal, it opens and works with none.
  */
 import { expect, test } from '@playwright/test'
-import { openTab, park, parkedCheck, reopen, todayHeading, todayTasks, typeInto, words } from './helpers.ts'
+import { goTo, openTab, park, parkedCheck, reopen, todayHeading, todayTasks, typeInto, words } from './helpers.ts'
 
 test.describe('No signal', () => {
   test('the app opens and keeps working with no signal, after one visit with signal', async ({ page, context }) => {
@@ -28,13 +28,18 @@ test.describe('No signal', () => {
     await expect(task).toHaveAttribute('aria-pressed', 'true')
 
     // Other screens open too, with their pictures and words.
-    await openTab(page, 'food')
+    await goTo(page, '/food')
     await typeInto(page.getByLabel(words('food.searchLabel')), 'salad')
     await expect(page.getByText(words('food.emptyTitle'))).toHaveCount(0)
     await openTab(page, 'body')
     await expect(page.getByRole('heading', { level: 1, name: words('body.title') })).toBeVisible()
-    await openTab(page, 'programs')
+    await goTo(page, '/programs')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+    // The Stops map draws too: its files were stored on the phone with the rest of the app.
+    await openTab(page, 'stops')
+    await expect(page.locator('[data-testid="stops-map"][data-ready="true"]')).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('status').filter({ hasText: /\d,\d{3}/ })).toBeVisible()
 
     // Closing and opening the app with no signal: the tap is still there.
     await reopen(page)

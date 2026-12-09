@@ -1,12 +1,12 @@
-/** The bar of five big tabs along the bottom of the main screens. */
-import { Activity, CalendarCheck, Gauge, Menu, MessageCircle, Utensils, type LucideIcon } from 'lucide-react'
+/** The bar of big tabs along the bottom of the main screens. Everything else is under "More". */
+import { CalendarCheck, Gauge, MapPinned, Menu, MessageCircle, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useNavigate } from 'react-router'
+import { appSettings } from '../../app.settings.ts'
 
 const TABS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'nav.today', icon: CalendarCheck },
-  { to: '/programs', label: 'nav.programs', icon: Activity },
-  { to: '/food', label: 'nav.food', icon: Utensils },
+  ...(appSettings.features.stopsMap ? [{ to: '/stops', label: 'nav.stops', icon: MapPinned }] : []),
   { to: '/body', label: 'nav.body', icon: Gauge },
   { to: '/coach', label: 'nav.coach', icon: MessageCircle },
 ]
@@ -40,7 +40,7 @@ export function TabsLayout() {
   )
 }
 
-/** The "More" button in the top corner of each main screen: habits, progress, medical, roster and settings. */
+/** The "More" button in the top corner of each main screen: programs, the food guide, habits, progress, medical, roster and settings. */
 export function MoreButton() {
   const { t } = useTranslation()
   const navigate = useNavigate()

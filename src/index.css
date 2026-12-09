@@ -27,6 +27,9 @@
   --color-area-sleep: var(--c-area-sleep);
   --color-area-mind: var(--c-area-mind);
   --color-area-checkups: var(--c-area-checkups);
+  --color-pin-rest: var(--c-map-rest);
+  --color-pin-services: var(--c-map-services);
+  --color-pin-fuel: var(--c-map-fuel);
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -98,3 +101,15 @@
 */
 .safe-top { padding-top: env(safe-area-inset-top); }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+/* The Stops map. The "you are here" dot: */
+.map-me {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--c-brand);
+  border: 3px solid var(--c-surface);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--c-brand) 28%, transparent);
+}
+/* The map engine's own focus ring is replaced by the app's. */
+.maplibregl-canvas:focus-visible { outline: 3px solid var(--c-brand); outline-offset: -3px; }

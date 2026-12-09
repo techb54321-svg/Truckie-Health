@@ -12,7 +12,8 @@ import { enterDemo, goTo, openTab, todayTasks, typeInto, words } from './helpers
 test.describe('Nothing leaves the phone in the demo', () => {
   // The app's own file store is switched off here so that every request shows up in the test.
   // offline.spec.ts covers the app with it switched on.
-  test.use({ serviceWorkers: 'block' })
+  // The phone is allowed to say where it is (a made-up spot near Goulburn), so the Stops map's "near me" is covered too.
+  test.use({ serviceWorkers: 'block', geolocation: { latitude: -34.75, longitude: 149.72 }, permissions: ['geolocation'] })
 
   test('every request goes to the app\'s own address, and nothing is ever sent', async ({ page, baseURL }) => {
     const home = new URL(baseURL!).origin
@@ -51,8 +52,16 @@ test.describe('Nothing leaves the phone in the demo', () => {
     await goTo(page, '/body/weight')
     await page.getByRole('button', { name: words('body.add.weight') }).click()
     await page.getByRole('dialog').getByRole('button', { name: words('common.save') }).click()
-    await openTab(page, 'food')
+    await goTo(page, '/food')
     await typeInto(page.getByLabel(words('food.searchLabel')), 'chicken')
+
+    // The Stops map, with "near me": the map is drawn from the app's own files, and the location goes nowhere.
+    await openTab(page, 'stops')
+    await expect(page.locator('[data-testid="stops-map"][data-ready="true"]')).toBeVisible({ timeout: 30_000 })
+    await page.getByRole('button', { name: words('stops.nearMe') }).click()
+    await page.getByRole('dialog', { name: words('stops.location.title') }).getByRole('button', { name: words('stops.location.yes') }).click()
+    await expect(page.getByRole('link', { name: words('stops.openInMaps') })).toBeVisible()
+    await page.getByRole('button', { name: words('stops.zoomIn') }).click()
     for (const screen of ['/programs', '/habits', '/progress', '/medical', '/roster', '/more', '/settings', '/settings/privacy', '/settings/ai-data', '/settings/about', '/diabetes-check']) {
       await goTo(page, screen)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

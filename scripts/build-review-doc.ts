@@ -651,6 +651,11 @@ function foodGuideLayout(f: Content['foodGuide']): string[] {
       '',
       ...table(['Pick', 'Rating', 'Tip', 'Checked?'], venue.items.map((item) => [item.name, LIGHT_WORDS[item.light], item.tip, item.needsChecking ? 'Needs checking' : 'Checked'])),
     ]),
+    '#### Where the Stops map sends drivers',
+    '',
+    ...para('When a driver opens a fuel stop or service centre on the Stops map, the app offers the matching part of this guide. The match is by the brand on the sign.'),
+    ...table(['Brand on the sign', 'Part of this guide'], f.atStops.brands.map((b) => [b.sign, f.venues.find((v) => v.id === b.venue)?.name ?? b.venue])),
+    ...para(`Any other service centre: ${typeName(f.atStops.otherwise.services)}. Any other fuel stop: ${typeName(f.atStops.otherwise.fuel)}.`),
   ]
 }
 

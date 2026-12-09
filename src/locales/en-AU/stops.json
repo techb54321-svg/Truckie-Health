@@ -1,0 +1,144 @@
+{
+  "title": "Stops",
+  "mapLabel": "Map of rest areas, service centres and fuel stops across Australia",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "loadFailed": {
+    "title": "The map did not load",
+    "text": "Check your signal, then try again.",
+    "retry": "Try again"
+  },
+  "noMap": "This phone cannot draw the map, so here is a list.",
+  "search": {
+    "label": "Find a town",
+    "clear": "Clear the search",
+    "none": "No town found with that name."
+  },
+  "nearMe": "Near me",
+  "finding": "Finding you…",
+  "showList": "List",
+  "showMap": "Map",
+  "about": "About this map",
+  "credit": "© OpenStreetMap contributors · Geoscape Australia · Transport for NSW",
+  "found_one": "{{number}} stop",
+  "found_other": "{{number}} stops",
+  "needs": {
+    "label": "Only show stops with",
+    "trucks": "Truck parking",
+    "toilets": "Toilets",
+    "food": "Food",
+    "fuel": "Fuel",
+    "note": "Only stops that list these are shown. Others may have them too."
+  },
+  "kind": {
+    "rest": "Rest area",
+    "services": "Service centre",
+    "fuel": "Fuel stop"
+  },
+  "kindText": {
+    "rest": "A place to pull over and rest. Many are small, with no toilets.",
+    "services": "Fuel, food and toilets in one place.",
+    "fuel": "A servo or roadhouse on a main road."
+  },
+  "way": {
+    "N": "north",
+    "NE": "north-east",
+    "E": "east",
+    "SE": "south-east",
+    "S": "south",
+    "SW": "south-west",
+    "W": "west",
+    "NW": "north-west"
+  },
+  "km": "{{value}} km",
+  "m": "{{value}} m",
+  "nearTown": "{{distance}} {{way}} of {{town}}",
+  "inTown": "In {{town}}",
+  "fromYou": "{{distance}} {{way}} of you",
+  "closestToYou": "Closest to you",
+  "closestToTown": "Closest to {{town}}",
+  "next": "Next",
+  "nextClosest": "Next closest stop",
+  "close": "Close",
+  "details": "Details",
+  "openInMaps": "Open in maps",
+  "showOnMap": "Show on map",
+  "facility": {
+    "trucks": "Truck parking",
+    "toilets": "Toilets",
+    "accessibleToilet": "Accessible toilet",
+    "lights": "Lights",
+    "shelter": "Shelter",
+    "tables": "Picnic tables",
+    "bins": "Bins",
+    "bbq": "Barbecue",
+    "food": "Food",
+    "fuel": "Fuel",
+    "open24": "Open 24 hours"
+  },
+  "truckBays_one": "{{count}} truck bay",
+  "truckBays_other": "{{count}} truck bays",
+  "facts": {
+    "has": "Has",
+    "hasNot": "Does not have",
+    "notKnown": "Not known",
+    "none": "The map does not say what is here."
+  },
+  "source": {
+    "tfnsw": "From Transport for NSW's list of rest areas.",
+    "osm": "From OpenStreetMap, a map made by volunteers. It may not list everything that is here."
+  },
+  "checkSigns": "Places change. Follow the signs on the road.",
+  "straightLine": "Distances are in a straight line. The drive is longer.",
+  "healthy": {
+    "title": "While you are stopped",
+    "pitStop": {
+      "title": "Take a pit stop",
+      "text": "A stretch, a check-in and today's tasks. About 5 minutes."
+    },
+    "food": {
+      "title": "Best picks here",
+      "text": "Food guide: {{name}}"
+    }
+  },
+  "location": {
+    "title": "Use your location?",
+    "text": "Your phone works out where you are, and the map shows the stops closest to you.",
+    "stays": "Your location stays on this phone. It is not saved. It is never sent to us, your employer or anyone else.",
+    "moving": "If your phone says you are moving, the app asks if you are parked.",
+    "yes": "Use my location",
+    "no": "Not now",
+    "denied": {
+      "title": "Location is switched off",
+      "text": "Your phone did not let the app see where you are. You can allow it in your phone's settings, or find a town instead."
+    },
+    "failed": {
+      "title": "Could not find you",
+      "text": "Your phone could not work out where you are. Try again out in the open, or find a town instead."
+    },
+    "outside": {
+      "title": "Outside the map",
+      "text": "You seem to be outside Australia. This map only covers Australia. Find a town instead."
+    }
+  },
+  "legendTitle": "What the pins mean",
+  "street": {
+    "title": "Street detail",
+    "offer": "Show streets",
+    "label": "Show streets when zoomed in",
+    "text": "Needs signal. The street pictures come from OpenStreetMap's computers, so they see your phone's internet address and which part of the map you are looking at. Nothing about you or your health is sent."
+  },
+  "maps": {
+    "title": "Open in maps",
+    "text": "This hands the place (not where you are) to your phone's own maps app, so you can get directions."
+  },
+  "creditsTitle": "Where the map comes from",
+  "coverage": "Rest areas in New South Wales come from the state's own list. Everything else comes from OpenStreetMap, which does not list every stop.",
+  "licence": "Licence: {{licence}}",
+  "built": "Map made on {{date}}.",
+  "list": {
+    "pickTitle": "Where are you looking?",
+    "pickText": "Tap Near me, or find a town in the box at the top.",
+    "none": "No stops match. Take off a choice at the top to see more."
+  }
+}

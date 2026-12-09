@@ -341,6 +341,20 @@ describe('health-content: food guide', () => {
     }
   })
 
+  it('sends each brand on the Stops map to a real page of the guide', () => {
+    const venues = content.foodGuide.venues.map((v) => v.id as string)
+    const types = content.foodGuide.venueTypes.map((t) => t.id as string)
+    const { brands, otherwise } = content.foodGuide.atStops
+    expect(unique(brands.map((b) => b.sign))).toBe(true)
+    for (const b of brands) {
+      expect(venues, b.sign).toContain(b.venue)
+      // Written the way the app compares them: lower case, dashes for spaces.
+      expect(b.sign).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    }
+    expect(types).toContain(otherwise.services)
+    expect(types).toContain(otherwise.fuel)
+  })
+
   it('never mentions calories or kilojoules', () => {
     const text = JSON.stringify(content.foodGuide).toLowerCase()
     expect(text).not.toMatch(/calorie|kilojoule|\bkj\b|\bkcal\b/)

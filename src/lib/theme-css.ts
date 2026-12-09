@@ -28,6 +28,7 @@ export function themeCss(settings: AppSettings): string {
       `--c-series-1:${c.chart.series1[theme]}`,
       `--c-series-2:${c.chart.series2[theme]}`,
       ...Object.entries(c.areas).map(([id, v]) => `--c-area-${id}:${v[theme]}`),
+      ...Object.entries(c.map).map(([id, v]) => `--c-map-${id}:${v[theme]}`),
       `color-scheme:${theme}`,
     ]
     return lines.join(';')

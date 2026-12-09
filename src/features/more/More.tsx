@@ -1,11 +1,13 @@
 /** More: everything that is not on the bottom tabs. */
-import { CalendarClock, ChevronRight, ListChecks, Settings as SettingsIcon, ShieldCheck, Stethoscope, Trophy, type LucideIcon } from 'lucide-react'
+import { Activity, CalendarClock, ChevronRight, ListChecks, Settings as SettingsIcon, ShieldCheck, Stethoscope, Trophy, Utensils, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { RowLink, SectionTitle } from '../../ui/Card.tsx'
 import { Screen } from '../../ui/Screen.tsx'
 
 const LINKS: { to: string; key: string; icon: LucideIcon }[] = [
+  { to: '/programs', key: 'programs', icon: Activity },
+  { to: '/food', key: 'food', icon: Utensils },
   { to: '/habits', key: 'habits', icon: ListChecks },
   { to: '/progress', key: 'progress', icon: Trophy },
   { to: '/medical', key: 'medical', icon: Stethoscope },

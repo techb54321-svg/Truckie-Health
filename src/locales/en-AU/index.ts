@@ -28,9 +28,10 @@ import programs from './programs.json' with { type: 'json' }
 import progress from './progress.json' with { type: 'json' }
 import roster from './roster.json' with { type: 'json' }
 import settings from './settings.json' with { type: 'json' }
+import stops from './stops.json' with { type: 'json' }
 import today from './today.json' with { type: 'json' }
 import trophies from './trophies.json' with { type: 'json' }
 
-const enAU = { about, aiData, auth, body, coach, common, consent, diabetes, food, habits, levels, medical, more, nav, onboarding, parked, points, privacy, programs, progress, roster, settings, today, trophies }
+const enAU = { about, aiData, auth, body, coach, common, consent, diabetes, food, habits, levels, medical, more, nav, onboarding, parked, points, privacy, programs, progress, roster, settings, stops, today, trophies }
 
 export default enAU
