@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "content:review": "tsx scripts/build-review-doc.ts",
+    "review-doc": "tsx scripts/build-review-doc.ts",
     "content:sync": "tsx scripts/sync-generated.ts",
     "icons": "tsx scripts/build-icons.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"

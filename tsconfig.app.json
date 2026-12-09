@@ -24,5 +24,8 @@
       "@settings": ["./app.settings.ts"]
     }
   },
-  "include": ["src", "health-content", "app.settings.ts", "supabase/functions/_shared"]
+  // tests/ui holds the tests that tap through the real screens, so they are checked with the screens.
+  "include": ["src", "tests/ui", "tests/setup.ts", "health-content", "app.settings.ts", "supabase/functions/_shared"],
+  // This test reads files from disk, so it is checked with the scripts (tsconfig.node.json) instead.
+  "exclude": ["health-content/review-doc.test.ts"]
 }
