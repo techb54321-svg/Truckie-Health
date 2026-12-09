@@ -1,6 +1,6 @@
 /** Small building blocks: on/off switch, number picker, choice chips, progress bar, text box. */
 import { Minus, Plus } from 'lucide-react'
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 
 export function Toggle({ checked, onChange, label, text, disabled }: { checked: boolean; onChange: (next: boolean) => void; label: string; text?: string; disabled?: boolean }) {
   const id = useId()
@@ -33,7 +33,9 @@ export function Toggle({ checked, onChange, label, text, disabled }: { checked: 
 export interface StepperProps {
   label: string
   unit?: string
+  /** The number in the box. NaN means the box is empty: nothing has been entered. */
   value: number
+  /** The plus and minus buttons stop at these. A typed number is passed on as typed, so the screen can say "that does not look right". */
   min: number
   max: number
   step?: number
@@ -45,15 +47,25 @@ export interface StepperProps {
 /** Big plus and minus buttons, with a number box in the middle for typing a value directly. */
 export function Stepper({ label, unit, value, min, max, step = 1, onChange, minusLabel, plusLabel }: StepperProps) {
   const id = useId()
-  const clamp = (n: number) => Math.min(max, Math.max(min, Math.round(n / step) * step))
   const decimals = step < 1 ? 1 : 0
+  const tidy = (n: number) => Number(n.toFixed(decimals))
+  const clamp = (n: number) => Math.min(max, Math.max(min, tidy(Math.round(n / step) * step)))
+  const empty = !Number.isFinite(value)
+  // What is in the box while the driver is typing, so they can wipe it and start again.
+  const [draft, setDraft] = useState<string | null>(null)
+  // The first tap on a button with an empty box starts at the lowest number.
+  const stepTo = (next: number) => {
+    setDraft(null)
+    onChange(empty ? min : clamp(next))
+  }
+  const button = 'flex size-16 shrink-0 items-center justify-center rounded-2xl border border-line bg-raised active:scale-95'
   return (
     <div>
       <label htmlFor={id} className="mb-2 block font-bold">
         {label}
       </label>
       <div className="flex items-center gap-3">
-        <button type="button" aria-label={minusLabel} onClick={() => onChange(clamp(value - step))} className="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-line bg-raised active:scale-95">
+        <button type="button" aria-label={minusLabel} onClick={() => stepTo(value - step)} className={button}>
           <Minus aria-hidden className="size-8" />
         </button>
         <div className="flex min-w-0 flex-1 items-baseline justify-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2">
@@ -64,17 +76,22 @@ export function Stepper({ label, unit, value, min, max, step = 1, onChange, minu
             min={min}
             max={max}
             step={step}
-            value={Number.isFinite(value) ? Number(value.toFixed(decimals)) : ''}
+            value={draft ?? (empty ? '' : String(tidy(value)))}
             onChange={(e) => {
-              const n = Number(e.target.value)
-              if (e.target.value !== '' && Number.isFinite(n)) onChange(n)
+              const typed = e.target.value
+              setDraft(typed)
+              const n = Number(typed)
+              onChange(typed !== '' && Number.isFinite(n) ? n : Number.NaN)
             }}
-            onBlur={() => onChange(clamp(value))}
+            onBlur={() => {
+              setDraft(null)
+              if (!empty) onChange(tidy(value))
+            }}
             className="w-full min-w-0 bg-transparent text-center text-4xl font-bold outline-none"
           />
           {unit ? <span className="shrink-0 text-muted">{unit}</span> : null}
         </div>
-        <button type="button" aria-label={plusLabel} onClick={() => onChange(clamp(value + step))} className="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-line bg-raised active:scale-95">
+        <button type="button" aria-label={plusLabel} onClick={() => stepTo(value + step)} className={button}>
           <Plus aria-hidden className="size-8" />
         </button>
       </div>

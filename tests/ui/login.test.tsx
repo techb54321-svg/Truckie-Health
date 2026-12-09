@@ -3,6 +3,9 @@
  *
  * The server here is a pretend one that lives in memory (src/data/fake-backend.ts).
  * The same rules are tested against a real database in tests/db.
+ *
+ * The words on the buttons are read from src/locales (see tests/ui/words.ts), so rewording a
+ * button does not break these tests.
  */
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
@@ -11,7 +14,9 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { App } from '../../src/app/App.tsx'
 import { TruckieDb, dbNameForUser } from '../../src/data/db.ts'
+import { DEMO_NAME } from '../../src/data/demo.ts'
 import { FakeBackend } from '../../src/data/fake-backend.ts'
+import { words, wordsAnywhere, wordsAtStart } from './words.ts'
 
 /** Made up for the tests. Not a real person or a real password. */
 const EMAIL = 'test.driver@example.test'
@@ -26,40 +31,40 @@ function Router({ children }: { children: ReactNode }) {
 async function openApp(backend: FakeBackend): Promise<UserEvent> {
   const user = userEvent.setup()
   render(<App backend={backend} Router={Router} />)
-  await user.click(await screen.findByRole('button', { name: "Yes, I'm parked" }))
+  await user.click(await screen.findByRole('button', { name: words('parked.yes') }))
   return user
 }
 
 async function fillSignUp(user: UserEvent, password = PASSWORD) {
-  await user.click(await screen.findByRole('button', { name: 'Create account' }))
-  await user.type(screen.getByLabelText('What should we call you?'), 'Testy')
-  await user.type(screen.getByLabelText('Email'), EMAIL)
-  await user.type(screen.getByLabelText('Password'), password)
+  await user.click(await screen.findByRole('button', { name: words('auth.createAccount') }))
+  await user.type(screen.getByLabelText(words('auth.name')), 'Testy')
+  await user.type(screen.getByLabelText(words('auth.email')), EMAIL)
+  await user.type(screen.getByLabelText(words('auth.password')), password)
 }
 
 async function enterCode(user: UserEvent, code: string) {
-  const box = await screen.findByLabelText('Access code')
+  const box = await screen.findByLabelText(words('auth.codeLabel'))
   await user.clear(box)
   await user.type(box, code)
-  await user.click(screen.getByRole('button', { name: 'Continue' }))
+  await user.click(screen.getByRole('button', { name: words('common.continue') }))
 }
 
 async function agreeAndSetUp(user: UserEvent) {
-  await screen.findByRole('heading', { name: 'Before you start' })
-  await user.click(screen.getByRole('switch', { name: 'I am 18 or over' }))
-  await user.click(screen.getByRole('switch', { name: /keeping my health information/ }))
-  await user.click(screen.getByRole('button', { name: 'I agree. Continue' }))
-  await user.click(await screen.findByRole('radio', { name: /Night shifts/ }))
-  await user.click(screen.getByRole('button', { name: 'Continue' }))
-  await user.click(await screen.findByRole('button', { name: 'Start' }))
-  await screen.findByRole('heading', { name: 'Today' })
+  await screen.findByRole('heading', { name: words('onboarding.consent.title') })
+  await user.click(screen.getByRole('switch', { name: words('onboarding.consent.adult') }))
+  await user.click(screen.getByRole('switch', { name: wordsAnywhere('onboarding.consent.agree') }))
+  await user.click(screen.getByRole('button', { name: words('onboarding.consent.continue') }))
+  await user.click(await screen.findByRole('radio', { name: wordsAnywhere('onboarding.roster.night') }))
+  await user.click(screen.getByRole('button', { name: words('common.continue') }))
+  await user.click(await screen.findByRole('button', { name: words('onboarding.program.start') }))
+  await screen.findByRole('heading', { name: words('today.title') })
 }
 
 /** Sign-up, access code, consent and set-up, all the way to the Today screen. */
 async function newDriver(backend: FakeBackend): Promise<UserEvent> {
   const user = await openApp(backend)
   await fillSignUp(user)
-  await user.click(screen.getByRole('button', { name: 'Create account' }))
+  await user.click(screen.getByRole('button', { name: words('auth.createAccount') }))
   await enterCode(user, 'TEST-CODE')
   await agreeAndSetUp(user)
   return user
@@ -72,20 +77,20 @@ beforeEach(() => {
 describe('Are you parked?', () => {
   it('blocks the whole app until the driver answers', async () => {
     render(<App backend={new FakeBackend()} Router={Router} />)
-    await screen.findByRole('heading', { name: 'Are you parked?' })
+    await screen.findByRole('heading', { name: words('parked.title') })
     // The app underneath cannot be reached.
-    expect(screen.queryByRole('button', { name: 'Try the demo' })).toBeNull()
+    expect(screen.queryByRole('button', { name: words('auth.tryDemo') })).toBeNull()
   })
 
   it('locks the app when the driver says they are driving, until they have parked', async () => {
     const user = userEvent.setup()
     render(<App backend={new FakeBackend()} Router={Router} />)
-    await user.click(await screen.findByRole('button', { name: "No, I'm driving" }))
-    await screen.findByRole('heading', { name: 'Eyes on the road' })
-    expect(screen.queryByRole('button', { name: 'Try the demo' })).toBeNull()
+    await user.click(await screen.findByRole('button', { name: words('parked.driving') }))
+    await screen.findByRole('heading', { name: words('parked.lockedTitle') })
+    expect(screen.queryByRole('button', { name: words('auth.tryDemo') })).toBeNull()
 
-    await user.click(screen.getByRole('button', { name: "I'm parked now" }))
-    expect(await screen.findByRole('button', { name: 'Try the demo' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: words('parked.nowParked') }))
+    expect(await screen.findByRole('button', { name: words('auth.tryDemo') })).toBeInTheDocument()
   })
 })
 
@@ -94,25 +99,25 @@ describe('Creating an account', () => {
     const backend = new FakeBackend()
     const user = await openApp(backend)
     await fillSignUp(user)
-    await user.click(screen.getByRole('button', { name: 'Create account' }))
+    await user.click(screen.getByRole('button', { name: words('auth.createAccount') }))
 
     // A wrong code does not let them in.
     await enterCode(user, 'WRONG-CODE')
-    expect(await screen.findByText('That code did not work. Check it and try again.')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Before you start' })).toBeNull()
+    expect(await screen.findByText(words('auth.codeWrong'))).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: words('onboarding.consent.title') })).toBeNull()
 
     // The right code does, and the first thing they see is the consent screen.
     await enterCode(user, 'TEST-CODE')
-    await screen.findByRole('heading', { name: 'Before you start' })
+    await screen.findByRole('heading', { name: words('onboarding.consent.title') })
 
     // They cannot go on without ticking both boxes.
-    expect(screen.getByRole('button', { name: 'I agree. Continue' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: words('onboarding.consent.continue') })).toBeDisabled()
     // Nothing about their health has gone to the server before they agree.
     expect(backend.pushes.filter((p) => HEALTH_TABLES.includes(p.table))).toEqual([])
     expect(backend.serverRows(EMAIL, 'consents')).toEqual([])
 
     await agreeAndSetUp(user)
-    expect(await screen.findByText("G'day, Testy")).toBeInTheDocument()
+    expect(await screen.findByText(words('today.greeting', { name: 'Testy' }))).toBeInTheDocument()
 
     // Their "yes" is recorded on the server, with the date.
     await waitFor(() => expect(backend.serverRows(EMAIL, 'consents').some((row) => row.kind === 'core' && row.granted === true)).toBe(true), { timeout: 10_000 })
@@ -122,7 +127,7 @@ describe('Creating an account', () => {
     const backend = new FakeBackend()
     const user = await openApp(backend)
     await fillSignUp(user, 'short')
-    expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: words('auth.createAccount') })).toBeDisabled()
     expect(await backend.getSession()).toBeNull()
   })
 
@@ -130,12 +135,12 @@ describe('Creating an account', () => {
     const backend = new FakeBackend()
     const user = await openApp(backend)
     await fillSignUp(user)
-    await user.click(screen.getByRole('button', { name: 'Create account' }))
+    await user.click(screen.getByRole('button', { name: words('auth.createAccount') }))
     await enterCode(user, 'TEST-CODE')
-    await screen.findByRole('heading', { name: 'Before you start' })
+    await screen.findByRole('heading', { name: words('onboarding.consent.title') })
 
-    await user.click(screen.getByRole('button', { name: 'No thanks' }))
-    await screen.findByRole('button', { name: 'Try the demo' })
+    await user.click(screen.getByRole('button', { name: words('onboarding.consent.decline') }))
+    await screen.findByRole('button', { name: words('auth.tryDemo') })
     expect(await backend.getSession()).toBeNull()
     expect(backend.serverRows(EMAIL, 'consents')).toEqual([])
     expect(backend.pushes.filter((p) => HEALTH_TABLES.includes(p.table))).toEqual([])
@@ -150,17 +155,17 @@ describe('Signing in', () => {
     await backend.signOut()
 
     const user = await openApp(backend)
-    await user.click(await screen.findByRole('button', { name: 'Sign in' }))
-    await user.type(screen.getByLabelText('Email'), EMAIL)
-    await user.type(screen.getByLabelText('Password'), 'not-the-password')
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('That email or password is not right.')
+    await user.click(await screen.findByRole('button', { name: words('auth.signIn') }))
+    await user.type(screen.getByLabelText(words('auth.email')), EMAIL)
+    await user.type(screen.getByLabelText(words('auth.password')), 'not-the-password')
+    await user.click(screen.getByRole('button', { name: words('auth.signIn') }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(words('auth.errors.invalid_credentials'))
     expect(await backend.getSession()).toBeNull()
 
-    await user.clear(screen.getByLabelText('Password'))
-    await user.type(screen.getByLabelText('Password'), PASSWORD)
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    await screen.findByRole('heading', { name: 'Before you start' })
+    await user.clear(screen.getByLabelText(words('auth.password')))
+    await user.type(screen.getByLabelText(words('auth.password')), PASSWORD)
+    await user.click(screen.getByRole('button', { name: words('auth.signIn') }))
+    await screen.findByRole('heading', { name: words('onboarding.consent.title') })
   })
 
   it('asks for the access code when an account has not used one yet', async () => {
@@ -169,11 +174,11 @@ describe('Signing in', () => {
     await backend.signOut()
 
     const user = await openApp(backend)
-    await user.click(await screen.findByRole('button', { name: 'Sign in' }))
-    await user.type(screen.getByLabelText('Email'), EMAIL)
-    await user.type(screen.getByLabelText('Password'), PASSWORD)
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    await screen.findByRole('heading', { name: 'Enter your access code' })
+    await user.click(await screen.findByRole('button', { name: words('auth.signIn') }))
+    await user.type(screen.getByLabelText(words('auth.email')), EMAIL)
+    await user.type(screen.getByLabelText(words('auth.password')), PASSWORD)
+    await user.click(screen.getByRole('button', { name: words('auth.signIn') }))
+    await screen.findByRole('heading', { name: words('auth.codeTitle') })
   })
 })
 
@@ -186,22 +191,22 @@ describe('Signing out', () => {
     const store = dbNameForUser(session!.userId)
     expect((await indexedDB.databases()).map((d) => d.name)).toContain(store)
 
-    await user.click(await screen.findByRole('button', { name: 'More' }))
-    await user.click(await screen.findByRole('button', { name: /^Settings/ }))
-    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
+    await user.click(await screen.findByRole('button', { name: words('nav.more') }))
+    await user.click(await screen.findByRole('button', { name: wordsAtStart('more.settings.title') }))
+    await user.click(await screen.findByRole('button', { name: words('settings.signOut') }))
 
-    await screen.findByRole('button', { name: 'Try the demo' })
+    await screen.findByRole('button', { name: words('auth.tryDemo') })
     expect(await backend.getSession()).toBeNull()
     // Nothing of theirs is left on the phone.
     expect((await indexedDB.databases()).map((d) => d.name)).not.toContain(store)
 
     // Signing in again: no consent screen and no set-up, because the server remembers.
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    await user.type(screen.getByLabelText('Email'), EMAIL)
-    await user.type(screen.getByLabelText('Password'), PASSWORD)
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    await screen.findByRole('heading', { name: 'Today' })
-    expect(await screen.findByText("G'day, Testy")).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: words('auth.signIn') }))
+    await user.type(screen.getByLabelText(words('auth.email')), EMAIL)
+    await user.type(screen.getByLabelText(words('auth.password')), PASSWORD)
+    await user.click(screen.getByRole('button', { name: words('auth.signIn') }))
+    await screen.findByRole('heading', { name: words('today.title') })
+    expect(await screen.findByText(words('today.greeting', { name: 'Testy' }))).toBeInTheDocument()
   })
 })
 
@@ -224,9 +229,9 @@ describe('When the server ends the sign-in (not the driver)', () => {
     await everythingSent(backend)
 
     backend.endSessionFromServer()
-    expect(await screen.findByText('You have been signed out. Sign in again to carry on.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Today' })).toBeNull()
+    expect(await screen.findByText(words('auth.signedOutNotice'))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: words('auth.signIn') })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: words('today.title') })).toBeNull()
     await waitFor(async () => expect(await storeNames()).not.toContain(store))
   })
 
@@ -239,18 +244,18 @@ describe('When the server ends the sign-in (not the driver)', () => {
     await tapWithNoSignal(store)
 
     backend.endSessionFromServer()
-    await screen.findByText('You have been signed out. Sign in again to carry on.')
+    await screen.findByText(words('auth.signedOutNotice'))
     expect(await storeNames()).toContain(store)
     expect(backend.serverRows(EMAIL, 'checkins')).toEqual([])
 
     backend.offline = false
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    await user.type(screen.getByLabelText('Email'), EMAIL)
-    await user.type(screen.getByLabelText('Password'), PASSWORD)
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    await screen.findByRole('heading', { name: 'Today' })
+    await user.click(screen.getByRole('button', { name: words('auth.signIn') }))
+    await user.type(screen.getByLabelText(words('auth.email')), EMAIL)
+    await user.type(screen.getByLabelText(words('auth.password')), PASSWORD)
+    await user.click(screen.getByRole('button', { name: words('auth.signIn') }))
+    await screen.findByRole('heading', { name: words('today.title') })
     // The notice has gone, and the tap made with no signal has reached the server.
-    expect(screen.queryByText('You have been signed out. Sign in again to carry on.')).toBeNull()
+    expect(screen.queryByText(words('auth.signedOutNotice'))).toBeNull()
     await waitFor(() => expect(backend.serverRows(EMAIL, 'checkins')).toHaveLength(1), { timeout: 10_000 })
   })
 
@@ -262,17 +267,17 @@ describe('When the server ends the sign-in (not the driver)', () => {
     backend.offline = true
     await tapWithNoSignal(firstStore)
     backend.endSessionFromServer()
-    await screen.findByText('You have been signed out. Sign in again to carry on.')
+    await screen.findByText(words('auth.signedOutNotice'))
     expect(await storeNames()).toContain(firstStore)
 
     // A different driver creates an account on this phone.
     backend.offline = false
-    await user.click(screen.getByRole('button', { name: 'Create account' }))
-    await user.type(screen.getByLabelText('What should we call you?'), 'Other')
-    await user.type(screen.getByLabelText('Email'), 'other.driver@example.test')
-    await user.type(screen.getByLabelText('Password'), PASSWORD)
-    await user.click(screen.getByRole('button', { name: 'Create account' }))
-    await screen.findByRole('heading', { name: 'Enter your access code' })
+    await user.click(screen.getByRole('button', { name: words('auth.createAccount') }))
+    await user.type(screen.getByLabelText(words('auth.name')), 'Other')
+    await user.type(screen.getByLabelText(words('auth.email')), 'other.driver@example.test')
+    await user.type(screen.getByLabelText(words('auth.password')), PASSWORD)
+    await user.click(screen.getByRole('button', { name: words('auth.createAccount') }))
+    await screen.findByRole('heading', { name: words('auth.codeTitle') })
 
     const names = await storeNames()
     expect(names).not.toContain(firstStore)
@@ -286,11 +291,11 @@ describe('When the server ends the sign-in (not the driver)', () => {
     const backend = new FakeBackend()
     const user = await newDriver(backend)
     await everythingSent(backend)
-    await user.click(await screen.findByRole('button', { name: 'More' }))
-    await user.click(await screen.findByRole('button', { name: /^Settings/ }))
-    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
-    await screen.findByRole('button', { name: 'Try the demo' })
-    expect(screen.queryByText('You have been signed out. Sign in again to carry on.')).toBeNull()
+    await user.click(await screen.findByRole('button', { name: words('nav.more') }))
+    await user.click(await screen.findByRole('button', { name: wordsAtStart('more.settings.title') }))
+    await user.click(await screen.findByRole('button', { name: words('settings.signOut') }))
+    await screen.findByRole('button', { name: words('auth.tryDemo') })
+    expect(screen.queryByText(words('auth.signedOutNotice'))).toBeNull()
   })
 })
 
@@ -298,9 +303,9 @@ describe('The demo', () => {
   it('opens with a made-up driver and sends nothing anywhere', async () => {
     const backend = new FakeBackend()
     const user = await openApp(backend)
-    await user.click(await screen.findByRole('button', { name: 'Try the demo' }))
-    await screen.findByRole('heading', { name: 'Today' })
-    expect(await screen.findByText("G'day, Sam")).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: words('auth.tryDemo') }))
+    await screen.findByRole('heading', { name: words('today.title') })
+    expect(await screen.findByText(words('today.greeting', { name: DEMO_NAME }))).toBeInTheDocument()
 
     expect(await backend.getSession()).toBeNull()
     expect(backend.pushes).toEqual([])

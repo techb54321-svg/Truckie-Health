@@ -57,6 +57,7 @@ export function Measure() {
   const [second, setSecond] = useState(0)
   const [height, setHeight] = useState<number>(content.weight.heightInput.start)
   const [problem, setProblem] = useState<string | null>(null)
+  const [heightProblem, setHeightProblem] = useState(false)
 
   if (!measure) return <Navigate to="/body" replace />
   const title = t(`body.measure.${measure}`)
@@ -116,6 +117,12 @@ export function Measure() {
       showAwards((await repo.addBodyEntry({ measure, value: Math.round(first * 10) / 10 })).earned)
     }
     setAdding(false)
+  }
+
+  const saveHeight = () => {
+    const ok = inRange(height, content.weight.heightInput)
+    setHeightProblem(!ok)
+    if (ok) void repo.saveSettings({ heightCm: Math.round(height) })
   }
 
   const safetyCard = now.band ? cardForAction(content.safety, now.band.action) : null
@@ -198,8 +205,13 @@ export function Measure() {
       {measure === 'weight' && now.latest && !settings.heightCm ? (
         <Card className="mt-3 flex flex-col gap-3">
           <Stepper label={t('body.heightQuestion')} unit={t('body.heightUnit')} value={height} min={content.weight.heightInput.min} max={content.weight.heightInput.max} onChange={setHeight} minusLabel={t('common.less')} plusLabel={t('common.more')} />
+          {heightProblem ? (
+            <p role="alert" className="font-bold text-stop">
+              {t('body.outOfRange')}
+            </p>
+          ) : null}
           <p className="text-sm text-muted">{t('body.heightWhy')}</p>
-          <Button variant="secondary" onClick={() => void repo.saveSettings({ heightCm: Math.round(height) })}>
+          <Button variant="secondary" onClick={saveHeight}>
             {t('common.save')}
           </Button>
         </Card>

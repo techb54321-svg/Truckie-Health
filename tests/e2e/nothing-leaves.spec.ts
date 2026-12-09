@@ -7,7 +7,7 @@
  */
 import { expect, test } from '@playwright/test'
 import { content } from '../../health-content/index.ts'
-import { enterDemo, goTo, openTab, todayTasks, words } from './helpers.ts'
+import { enterDemo, goTo, openTab, todayTasks, typeInto, words } from './helpers.ts'
 
 test.describe('Nothing leaves the phone in the demo', () => {
   // The app's own file store is switched off here so that every request shows up in the test.
@@ -39,12 +39,12 @@ test.describe('Nothing leaves the phone in the demo', () => {
     await page.getByRole('button', { name: content.aiCoach.starterQuestions[0]!.text }).click()
     await expect(page.getByText(words('coach.ai.demoReply')).first()).toBeVisible()
     for (const message of ['What is a good snack for a night shift?', 'I have chest pain']) {
-      await page.getByLabel(words('coach.ai.inputLabel')).fill(message)
+      await typeInto(page.getByLabel(words('coach.ai.inputLabel')), message)
       await page.getByRole('button', { name: words('coach.send') }).click()
     }
     await expect(page.getByRole('alert').first()).toBeVisible()
     await page.getByRole('tab', { name: words('coach.tab.human') }).click()
-    await page.getByLabel(words('coach.human.inputLabel')).fill('Thanks for the tip')
+    await typeInto(page.getByLabel(words('coach.human.inputLabel')), 'Thanks for the tip')
     await page.getByRole('button', { name: words('coach.send') }).click()
 
     // A body reading, the food guide, and the rest of the screens.
@@ -52,7 +52,7 @@ test.describe('Nothing leaves the phone in the demo', () => {
     await page.getByRole('button', { name: words('body.add.weight') }).click()
     await page.getByRole('dialog').getByRole('button', { name: words('common.save') }).click()
     await openTab(page, 'food')
-    await page.getByLabel(words('food.searchLabel')).fill('chicken')
+    await typeInto(page.getByLabel(words('food.searchLabel')), 'chicken')
     for (const screen of ['/programs', '/habits', '/progress', '/medical', '/roster', '/more', '/settings', '/settings/privacy', '/settings/ai-data', '/settings/about', '/diabetes-check']) {
       await goTo(page, screen)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

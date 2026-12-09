@@ -6,16 +6,23 @@ import { useTranslation } from 'react-i18next'
 export function Sheet({ title, open, onClose, children }: { title: string; open: boolean; onClose: () => void; children: ReactNode }) {
   const { t } = useTranslation()
   const panel = useRef<HTMLDivElement>(null)
+  // The newest "close" action, kept to one side so the effect below only runs when the sheet opens.
+  const close = useRef(onClose)
+  useEffect(() => {
+    close.current = onClose
+  }, [onClose])
 
+  // Only when the sheet opens: move focus into it. Doing this on every redraw would pull the
+  // cursor (and the phone keyboard) out of a number box after each key.
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close.current()
     }
     document.addEventListener('keydown', onKey)
     panel.current?.focus()
     return () => document.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
   return (

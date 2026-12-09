@@ -5,12 +5,12 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 import { content } from '../../health-content/index.ts'
-import { enterDemo, openTab, words } from './helpers.ts'
+import { enterDemo, openTab, typeInto, words } from './helpers.ts'
 
 const ai = content.aiCoach
 
 async function ask(page: Page, message: string): Promise<void> {
-  await page.getByLabel(words('coach.ai.inputLabel')).fill(message)
+  await typeInto(page.getByLabel(words('coach.ai.inputLabel')), message)
   await page.getByRole('button', { name: words('coach.send') }).click()
 }
 

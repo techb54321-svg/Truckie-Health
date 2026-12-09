@@ -65,6 +65,18 @@ export async function goTo(page: Page, path: string): Promise<void> {
   }, `#${path}`)
 }
 
+/**
+ * Types into an empty box one key at a time, the way a thumb does on a phone keyboard, then
+ * checks the cursor is still in the box. (Dropping the whole text in at once would hide a box
+ * that loses the cursor, and shuts the keyboard, after the first key.)
+ */
+export async function typeInto(box: Locator, text: string): Promise<void> {
+  await box.click()
+  await box.pressSequentially(text)
+  await expect(box).toBeFocused()
+  await expect(box).toHaveValue(text)
+}
+
 /** Closes the app and opens it again. The parked question comes first, as always. */
 export async function reopen(page: Page): Promise<void> {
   await page.reload()

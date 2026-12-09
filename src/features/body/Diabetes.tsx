@@ -16,7 +16,7 @@ import { useRepo } from '../../app/AppState.tsx'
 import { useContent } from '../../app/hooks.ts'
 import type { AusdriskResult, RiskBand } from '../../data/types.ts'
 import { cleanAnswers, scoreAusdrisk, waistOptions, type AusdriskAnswers } from '../../domain/ausdrisk.ts'
-import { classifyAusdriskScore } from '../../domain/body.ts'
+import { classifyAusdriskScore, inRange } from '../../domain/body.ts'
 import { pointsRules } from '../../domain/points.ts'
 import { formatDate } from '../../lib/format.ts'
 import { Button } from '../../ui/Button.tsx'
@@ -43,17 +43,21 @@ export function Diabetes() {
   const [phase, setPhase] = useState<Phase>('home')
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<AusdriskAnswers>({})
-  const [typedScore, setTypedScore] = useState(0)
+  /** The score typed in from the official tool. NaN until the driver has entered one. */
+  const [typedScore, setTypedScore] = useState(Number.NaN)
   const [deleting, setDeleting] = useState<AusdriskResult | null>(null)
   const [saved, setSaved] = useState(false)
 
   const past = (results ?? []).filter((r) => !r.deleted).sort((a, b) => b.localDate.localeCompare(a.localDate))
   const total = c.questions.length + 1
-  const score = inApp ? scoreAusdrisk(c, answers).score : typedScore
-  const band = classifyAusdriskScore(c, score)
+  // With the in-app questions off there is no score, and so no light, until a sensible number is typed in.
+  const typedOk = inRange(typedScore, c.scoreInput)
+  const score = inApp ? scoreAusdrisk(c, answers).score : typedOk ? Math.round(typedScore) : null
+  const band = score === null ? null : classifyAusdriskScore(c, score)
 
   const start = () => {
     setAnswers({})
+    setTypedScore(Number.NaN)
     setIndex(0)
     setSaved(false)
     setPhase(inApp ? 'questions' : 'result')
@@ -72,6 +76,7 @@ export function Diabetes() {
   }
 
   const save = async () => {
+    if (score === null || !band) return
     // Only the score and band are kept. The answers stay on this screen and are then forgotten.
     const { earned } = await repo.saveAusdrisk({ score, band: band.id as RiskBand, contentVersion: c.version })
     showAwards(earned)
@@ -158,10 +163,10 @@ export function Diabetes() {
   }
 
   if (phase === 'result') {
-    const card = cardForAction(content.safety, band.action)
+    const card = band ? cardForAction(content.safety, band.action) : null
     return (
       <Screen title={t('diabetes.resultTitle')} back={() => setPhase('home')}>
-        {!inApp ? (
+        {!inApp && !saved ? (
           <Card className="mb-4 flex flex-col gap-4">
             <p>{t('diabetes.officialText')}</p>
             <a href={appSettings.links.ausdriskOfficial} target="_blank" rel="noreferrer" className="flex min-h-14 items-center justify-center gap-3 rounded-2xl border border-line bg-raised px-5 text-lg font-bold">
@@ -169,17 +174,24 @@ export function Diabetes() {
               {t('diabetes.openOfficial')}
             </a>
             <Stepper label={t('diabetes.typeScore')} value={typedScore} min={c.scoreInput.min} max={c.scoreInput.max} onChange={setTypedScore} minusLabel={t('common.less')} plusLabel={t('common.more')} />
+            {Number.isFinite(typedScore) && !typedOk ? (
+              <p role="alert" className="font-bold text-stop">
+                {t('body.outOfRange')}
+              </p>
+            ) : null}
           </Card>
         ) : null}
-        <Card className="flex items-start gap-4">
-          <Lamp light={band.light} size="lg" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm text-muted">{t('diabetes.yourScore')}</p>
-            <p className="text-4xl font-bold">{score}</p>
-            <p className="mt-2 text-lg font-bold">{band.title}</p>
-            <p>{band.advice}</p>
-          </div>
-        </Card>
+        {band ? (
+          <Card className="flex items-start gap-4">
+            <Lamp light={band.light} size="lg" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-muted">{t('diabetes.yourScore')}</p>
+              <p className="text-4xl font-bold">{score}</p>
+              <p className="mt-2 text-lg font-bold">{band.title}</p>
+              <p>{band.advice}</p>
+            </div>
+          </Card>
+        ) : null}
         {card ? (
           <div className="mt-3">
             <SafetyCardView id={card} />
@@ -193,9 +205,11 @@ export function Diabetes() {
             </Button>
           ) : (
             <>
-              <Button size="xl" full onClick={() => void save()}>
-                {t('diabetes.save')}
-              </Button>
+              {band ? (
+                <Button size="xl" full onClick={() => void save()}>
+                  {t('diabetes.save')}
+                </Button>
+              ) : null}
               <Button variant="ghost" size="lg" full onClick={() => navigate('/body')}>
                 {t('diabetes.dontSave')}
               </Button>
