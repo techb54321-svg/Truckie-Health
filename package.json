@@ -17,6 +17,7 @@
     "content:sync": "tsx scripts/sync-generated.ts",
     "points:sync": "tsx scripts/gen-points-sql.ts",
     "icons": "tsx scripts/build-icons.ts",
+    "map:data": "tsx scripts/build-map-data.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
@@ -26,6 +27,7 @@
     "dexie-react-hooks": "^4.4.0",
     "i18next": "^27.2.11",
     "lucide-react": "^1.89.0",
+    "maplibre-gl": "^6.21.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",

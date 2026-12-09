@@ -17,3 +17,6 @@ supabase/functions/**/deno.lock
 # The copy of the app built for the phone-browser tests
 dist-e2e/
 dist-e2e-server/
+
+# Copies of open map data, kept by "npm run map:data" so it does not download twice
+.cache/
