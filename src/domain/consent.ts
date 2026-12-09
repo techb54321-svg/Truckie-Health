@@ -7,7 +7,7 @@ import { CONSENT_KINDS, type Consent, type ConsentKind } from '../data/types.ts'
 import { fixStamp } from './times.ts'
 
 /** Change this whenever the consent wording shown to drivers changes. It is saved with each answer. */
-export const CONSENT_WORDING_VERSION = '2026-12-1'
+export const CONSENT_WORDING_VERSION = '2026-12-2'
 
 export type ConsentState = Record<ConsentKind, boolean>
 

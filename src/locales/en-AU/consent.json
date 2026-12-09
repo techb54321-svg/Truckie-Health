@@ -13,7 +13,7 @@
   },
   "ai_basic": {
     "label": "Use the AI coach",
-    "text": "Sends your typed message, shift type and time of day to the AI service. Never your name."
+    "text": "Sends your typed message, the recent chat, your shift type and the time of day to an AI service outside Australia. Never your name."
   },
   "ai_activity": {
     "label": "Also tell the AI about my activity",

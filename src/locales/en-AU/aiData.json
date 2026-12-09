@@ -25,7 +25,7 @@
     "sleep": "Your average sleep over the last 7 days."
   },
   "whereTitle": "Where it goes",
-  "whereText": "Your question goes from our server in Sydney to the AI service Claude, run by a company called Anthropic. It is handled outside Australia. Anthropic says it does not use these messages to train its AI, and deletes them within 30 days.",
+  "whereText": "Your question goes from our server in Sydney to the AI service Claude, run by a company called Anthropic. It is handled outside Australia. Anthropic says it does not use these messages to train its AI, and deletes them within 30 days. The exception: a message it flags for breaking its rules can be kept for up to 2 years.",
   "keptText": "Your AI chat is also saved in our Australian database so you can read it later on any phone. You can delete the chat any time.",
   "checksTitle": "Safety checks",
   "checks": {
