@@ -243,8 +243,12 @@ describe('every table is locked', () => {
     const links = await db.admin.query<{ link: string; on_delete: string }>(
       `select k.conrelid::regclass::text || '.' || a.attname as link, k.confdeltype::text as on_delete
        from pg_constraint k
+       join pg_class c on c.oid = k.conrelid
+       join pg_namespace n on n.oid = c.relnamespace
        join pg_attribute a on a.attrelid = k.conrelid and a.attnum = any (k.conkey)
        where k.contype = 'f' and k.confrelid = 'auth.users'::regclass
+         -- Our own tables only. Supabase's own sign-in tables (schema "auth") are looked after by Supabase.
+         and n.nspname in ('public', 'private')
        order by 1`,
     )
     const notCascading = links.filter((l) => l.on_delete !== 'c').map((l) => l.link)

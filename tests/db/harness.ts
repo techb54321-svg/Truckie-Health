@@ -257,8 +257,8 @@ export class TestDb {
   async createUser(displayName = ''): Promise<string> {
     const id = randomUUID()
     await this.admin.run(
-      `insert into auth.users (id, email, raw_user_meta_data)
-       values ($1, $2, jsonb_build_object('display_name', $3::text))`,
+      `insert into auth.users (id, email, raw_user_meta_data, created_at)
+       values ($1, $2, jsonb_build_object('display_name', $3::text), now())`,
       [id, `${id}@example.test`, displayName],
     )
     return id

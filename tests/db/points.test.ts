@@ -106,7 +106,7 @@ async function saveAll(userId: string, steps: Step[]): Promise<void> {
 async function ledgerOf(userId: string): Promise<LedgerLine[]> {
   return db.admin.query<LedgerLine>(
     `select award_key as key, kind, points, to_char(local_date, 'YYYY-MM-DD') as "localDate"
-     from public.points_ledger where user_id = $1 order by award_key`,
+     from public.points_ledger where user_id = $1 order by award_key collate "C"`,
     [userId],
   )
 }
