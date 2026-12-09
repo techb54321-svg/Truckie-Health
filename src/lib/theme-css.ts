@@ -23,6 +23,10 @@ export function themeCss(settings: AppSettings): string {
       `--c-amber:${c.lights.amber[theme]}`,
       `--c-red:${c.lights.red[theme]}`,
       `--c-none:${c.lights.none[theme]}`,
+      // Text that sits on top of a traffic-light colour.
+      `--c-on-light:${theme === 'dark' ? c.dark.background : '#FFFFFF'}`,
+      `--c-series-1:${c.chart.series1[theme]}`,
+      `--c-series-2:${c.chart.series2[theme]}`,
       ...Object.entries(c.areas).map(([id, v]) => `--c-area-${id}:${v[theme]}`),
       `color-scheme:${theme}`,
     ]

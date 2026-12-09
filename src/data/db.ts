@@ -1,0 +1,104 @@
+/**
+ * The store on the phone (IndexedDB, via Dexie).
+ *
+ * Everything the driver enters is saved here first, so the app keeps working with no signal.
+ * Each signed-in driver gets their own private store. The demo has its own, separate store.
+ */
+import Dexie, { type Table } from 'dexie'
+import type {
+  AiMessage,
+  AusdriskResult,
+  BodyEntry,
+  Checkin,
+  CoachMessage,
+  Consent,
+  DriverSettings,
+  Habit,
+  HabitLog,
+  LedgerEntry,
+  Profile,
+  RoutineDone,
+  ShiftDay,
+  TaskDone,
+  Unsynced,
+} from './types.ts'
+
+/** Tables with a single row use this fixed id. */
+export const ME = 'me'
+
+export type Row<T> = T & Unsynced
+export type SingleRow<T> = T & Unsynced & { id: typeof ME }
+
+export interface MetaRow {
+  key: string
+  value: unknown
+}
+
+export class TruckieDb extends Dexie {
+  meta!: Table<MetaRow, string>
+  profile!: Table<SingleRow<Profile>, string>
+  settings!: Table<SingleRow<DriverSettings>, string>
+  shiftDays!: Table<Row<ShiftDay>, string>
+  checkins!: Table<Row<Checkin>, [string, string]>
+  taskDone!: Table<Row<TaskDone>, [string, number]>
+  routineDone!: Table<Row<RoutineDone>, string>
+  habits!: Table<Row<Habit>, string>
+  habitLogs!: Table<Row<HabitLog>, [string, string]>
+  bodyEntries!: Table<Row<BodyEntry>, string>
+  ausdrisk!: Table<Row<AusdriskResult>, string>
+  ledger!: Table<LedgerEntry, string>
+  consents!: Table<Row<Consent>, string>
+  coachMessages!: Table<Row<CoachMessage>, string>
+  aiMessages!: Table<AiMessage, string>
+
+  constructor(name: string) {
+    super(name)
+    this.version(1).stores({
+      meta: 'key',
+      profile: 'id, dirty',
+      settings: 'id, dirty',
+      shiftDays: 'localDate, dirty',
+      checkins: '[localDate+area], localDate, dirty',
+      taskDone: '[localDate+slot], localDate, dirty',
+      routineDone: 'id, localDate, dirty',
+      habits: 'habitKey, dirty',
+      habitLogs: '[localDate+habitKey], localDate, dirty',
+      bodyEntries: 'id, measure, localDate, dirty',
+      ausdrisk: 'id, localDate, dirty',
+      ledger: 'awardKey, localDate, confirmed',
+      consents: 'id, kind, dirty',
+      coachMessages: 'id, createdAt, dirty',
+      aiMessages: 'id, createdAt',
+    })
+  }
+}
+
+/** Storage names start with "truckie-" so they never clash with other apps on the same web address. */
+export const DEMO_DB = 'truckie-demo'
+
+export function dbNameForUser(userId: string): string {
+  return `truckie-u-${userId}`
+}
+
+export async function deleteLocalStore(name: string): Promise<void> {
+  await Dexie.delete(name)
+}
+
+/** Every table that holds the driver's own data (everything except bookkeeping). */
+export const DATA_TABLES = [
+  'profile',
+  'settings',
+  'shiftDays',
+  'checkins',
+  'taskDone',
+  'routineDone',
+  'habits',
+  'habitLogs',
+  'bodyEntries',
+  'ausdrisk',
+  'ledger',
+  'consents',
+  'coachMessages',
+  'aiMessages',
+] as const
+export type DataTableName = (typeof DATA_TABLES)[number]
