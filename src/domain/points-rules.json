@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "principle": "Points are for taking part. Never for results such as weight, waist, blood pressure or a risk score.",
+  "awards": {
+    "checkin": 5,
+    "checkinAll": 10,
+    "task": 10,
+    "routine": 15,
+    "habit": 5,
+    "body": 10,
+    "ausdrisk": 20
+  },
+  "caps": {
+    "taskSlots": 3,
+    "routinesPerDay": 2,
+    "habitsPerDay": 5
+  },
+  "window": {
+    "maxDaysOld": 14,
+    "maxDaysAhead": 1
+  },
+  "streak": {
+    "forgivenGapDays": 1,
+    "forgiveOncePerDays": 7,
+    "milestones": [
+      { "days": 3, "points": 10 },
+      { "days": 7, "points": 25 },
+      { "days": 14, "points": 50 },
+      { "days": 30, "points": 100 },
+      { "days": 60, "points": 200 },
+      { "days": 100, "points": 300 }
+    ]
+  },
+  "levels": [
+    { "id": "ute", "from": 0 },
+    { "id": "rigid", "from": 300 },
+    { "id": "semi", "from": 1000 },
+    { "id": "bdouble", "from": 2500 },
+    { "id": "roadtrain", "from": 5000 }
+  ]
+}
