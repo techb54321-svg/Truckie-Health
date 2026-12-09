@@ -16,3 +16,4 @@ supabase/functions/**/deno.lock
 
 # The copy of the app built for the phone-browser tests
 dist-e2e/
+dist-e2e-server/

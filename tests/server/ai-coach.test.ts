@@ -9,6 +9,7 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { describe, expect, it } from 'vitest'
 import { content } from '../../health-content/index.ts'
 import { AI_SERVICE, buildAiRequest, type AiAnswer, type AiRequest } from '../../src/domain/ai-payload.ts'
+import { corsHeaders as libraryCors } from '@supabase/supabase-js/cors'
 import { corsHeaders, handleCoachMessage, MAX_REQUEST_CHARS, readKey, type ChatRow, type CoachPorts, type CoachSettings, type NewChatRow } from '../../supabase/functions/_shared/ai-coach.ts'
 
 const USER_ID = '11111111-2222-4333-8444-555555555555'
@@ -340,7 +341,13 @@ describe('AI coach on the server: plumbing', () => {
     const headers = corsHeaders('https://example.org', undefined)
     expect(headers['Access-Control-Allow-Origin']).toBe('*')
     // The app's code library sends these headers; a browser refuses the call if one is not allowed.
-    for (const name of ['authorization', 'apikey', 'content-type', 'x-client-info', 'x-region']) expect(headers['Access-Control-Allow-Headers']).toContain(name)
+    const allowed = headers['Access-Control-Allow-Headers']!.split(',').map((name) => name.trim())
+    for (const name of ['authorization', 'apikey', 'content-type', 'x-client-info', 'x-region']) expect(allowed).toContain(name)
+    // The library publishes its own list of what it sends. If an update adds a header, this fails
+    // here instead of the AI coach quietly breaking in people's browsers.
+    const fromLibrary = (libraryCors['Access-Control-Allow-Headers'] ?? '').split(',').map((n) => n.trim()).filter(Boolean)
+    expect(fromLibrary.length).toBeGreaterThan(3)
+    for (const name of fromLibrary) expect(allowed, name).toContain(name)
   })
 
   it('lets only the listed addresses call when a list is set', () => {

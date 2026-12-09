@@ -100,6 +100,12 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Privacy, points, syncing and AI coach tests against it
         run: npx vitest run tests/db
+      # A made-up driver's first day in a real phone-sized browser: sign up, access code,
+      # consent, saving, a second phone, the AI coach function, download and delete.
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: A driver's first day in a real browser, against this Supabase
+        run: npx playwright test --config playwright.server.config.ts
       - name: What the services said (only shown if something failed)
         if: failure()
         run: |

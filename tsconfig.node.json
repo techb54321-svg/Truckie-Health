@@ -22,7 +22,7 @@
       "@settings": ["./app.settings.ts"]
     }
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "scripts", "tests", "app.settings.ts", "health-content", "src/domain", "src/lib"],
+  "include": ["vite.config.ts", "playwright.config.ts", "playwright.server.config.ts", "scripts", "tests", "app.settings.ts", "health-content", "src/domain", "src/lib"],
   // The screen tests are checked with the screens (tsconfig.app.json).
   "exclude": ["tests/ui"]
 }
