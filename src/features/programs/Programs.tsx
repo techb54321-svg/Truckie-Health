@@ -1,6 +1,6 @@
 /** Programs: the driver's current program, its 5-minute routines, and other programs to pick from. */
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, ChevronRight, Timer } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useRepo } from '../../app/AppState.tsx'
@@ -10,6 +10,7 @@ import { AreaIcon } from '../../ui/AreaIcon.tsx'
 import { Card, RowLink, SectionTitle } from '../../ui/Card.tsx'
 import { ProgressBar } from '../../ui/Controls.tsx'
 import { Screen } from '../../ui/Screen.tsx'
+import { StepPicture } from './StepPicture.tsx'
 
 export function Programs() {
   const { t } = useTranslation()
@@ -32,10 +33,10 @@ export function Programs() {
   const routineRow = (r: (typeof content.routines.items)[number]) => (
     <RowLink
       key={r.id}
-      icon={isDone(r.id) ? <Check aria-hidden className="size-7 text-brand" strokeWidth={3} /> : <Timer aria-hidden className="size-7 text-brand" />}
+      icon={<StepPicture picture={r.steps[0]?.picture ?? ''} decorative className="block aspect-video w-20 overflow-hidden rounded-xl bg-raised [--figure-bg:var(--c-raised)]" />}
       title={r.name}
       text={`${t(`programs.where.${r.where}`)} · ${t('programs.minutes', { count: r.minutes })}${isDone(r.id) ? ` · ${t('programs.doneToday')}` : ''}`}
-      right={<ChevronRight aria-hidden className="size-6 text-muted" />}
+      right={isDone(r.id) ? <Check aria-hidden className="size-7 shrink-0 text-brand" strokeWidth={3} /> : <ChevronRight aria-hidden className="size-6 shrink-0 text-muted" />}
       onClick={() => navigate(`/routine/${r.id}`)}
     />
   )

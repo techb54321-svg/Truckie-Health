@@ -139,6 +139,7 @@
   "list": {
     "pickTitle": "Where are you looking?",
     "pickText": "Tap Near me, or find a town in the box at the top.",
+    "pickTextTown": "Find a town in the box at the top.",
     "none": "No stops match. Take off a choice at the top to see more."
   }
 }

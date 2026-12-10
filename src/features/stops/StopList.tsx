@@ -1,6 +1,7 @@
 /** The stops closest to the driver (or to a town), as a list. Also what a phone that cannot draw the map shows. */
 import { Fuel, Toilet, Truck, Utensils, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { appSettings } from '../../../app.settings.ts'
 import { NEEDS, type NearStop, type Need } from '../../domain/stops.ts'
 import { KindBadge, useStopWords, type Origin } from './words.tsx'
 
@@ -14,7 +15,7 @@ export function StopList({ near, origin, onPick }: { near: readonly NearStop[]; 
     return (
       <div className="py-10 text-center">
         <p className="text-xl font-bold">{t('stops.list.pickTitle')}</p>
-        <p className="mt-1 text-muted">{t('stops.list.pickText')}</p>
+        <p className="mt-1 text-muted">{appSettings.features.nearMe ? t('stops.list.pickText') : t('stops.list.pickTextTown')}</p>
       </div>
     )
   }
