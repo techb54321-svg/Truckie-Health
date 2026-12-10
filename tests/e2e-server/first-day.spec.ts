@@ -12,7 +12,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { devices, expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { checkinQuestion, goTo, openTab, park, pointsFor, pointsOnToday, todayHeading, todayTasks, words } from '../e2e/helpers.ts'
+import { checkinChip, checkinQuestion, goTo, leavePitStop, openCheckin, openTab, park, pointsFor, pointsOnToday, setUp, todayHeading, todayTasks, words } from '../e2e/helpers.ts'
 
 const SERVER = process.env.TRUCKIE_TEST_SUPABASE_URL!
 const PUBLIC_KEY = process.env.TRUCKIE_TEST_SUPABASE_KEY!
@@ -109,9 +109,9 @@ test('a new driver signs up, saves to the server, sees it on a second phone, the
     await page.getByRole('switch', { name: words('onboarding.consent.adult') }).click()
     await page.getByRole('switch', { name: words('onboarding.consent.agree') }).click()
     await agreeButton.click()
-    await page.getByRole('radio').filter({ hasText: words('onboarding.roster.night') }).click()
-    await page.getByRole('button', { name: words('common.continue') }).click()
-    await page.getByRole('button', { name: words('onboarding.program.start') }).click()
+    // The rest of set-up: night shifts, the starting check skipped, and the program the app suggests.
+    // (The ordinary phone-browser tests cover the starting check's answers. Skipped, it adds no points here.)
+    await setUp(page, { roster: 'night' })
     await expect(todayHeading(page)).toBeVisible()
     await expect(page.getByText(words('today.greeting', { name: NAME }))).toBeVisible()
   })
@@ -119,12 +119,16 @@ test('a new driver signs up, saves to the server, sees it on a second phone, the
   await test.step('a ticked task and a check-in reach the server, with their points', async () => {
     await todayTasks(page).first().click()
     await expect(todayTasks(page).first()).toHaveAttribute('aria-pressed', 'true')
-    // The check-in shows one question at a time, so the helper taps the area first. It is the same
-    // helper the ordinary phone-browser tests use, so a change to the check-in is caught there too.
+    // The check-in is the pit stop's first step, and shows one question at a time, so the helpers
+    // open it and tap the area first. They are the same helpers the ordinary phone-browser tests
+    // use, so a change to the check-in is caught there too.
     const mind = content.checkins.items.find((i) => i.area === 'mind')!
     const mindName = content.areas.items.find((a) => a.id === 'mind')!.name
+    await openCheckin(page)
     const question = await checkinQuestion(page, mindName, mind.question)
     await question.getByRole('button').nth(2).click()
+    await expect(checkinChip(page, mindName)).toHaveAccessibleName(words('today.checkin.chip', { area: mindName, answer: mind.options[3] }))
+    await leavePitStop(page)
     await expect.poll(() => pointsOnToday(page)).toBe(pointsFor('task') + pointsFor('checkin'))
     await saveNow(page)
 

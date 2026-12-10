@@ -8,7 +8,7 @@
  * Which routine is offered when is health content: see health-content/pit-stop.ts.
  */
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Bed, Check, ChevronRight, Coffee, MapPinned, Play, RefreshCw, Sunrise, Timer, Utensils, X, type LucideIcon } from 'lucide-react'
+import { Bed, Check, ChevronRight, Coffee, Lightbulb, MapPinned, Moon, Play, RefreshCw, Sunrise, Timer, Utensils, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -17,7 +17,7 @@ import { Loading } from '../../app/App.tsx'
 import { useRepo } from '../../app/AppState.tsx'
 import { useContent, useProgress, useShift, useToday } from '../../app/hooks.ts'
 import { lapNow } from '../../domain/lap.ts'
-import { mealFor, routinesForPitStop, type MomentId } from '../../domain/pit-stop.ts'
+import { mealFor, routinesForPitStop, tipForPitStop, type MomentId } from '../../domain/pit-stop.ts'
 import { loadLap, useMapFile } from '../../lib/map-data.ts'
 import { Button } from '../../ui/Button.tsx'
 import { Card } from '../../ui/Card.tsx'
@@ -240,6 +240,8 @@ export function PitStop() {
   const was = lap ? lapNow(lap, startedWith.points, appSettings.lap.kmPerPoint) : null
   const sameStretch = now !== null && was !== null && now.laps === was.laps && now.last.km === was.last.km
   const meal = mealFor(content.shiftTips, shift, moment)
+  const { tip, beforeSleep } = tipForPitStop(content.shiftTips, shift, moment, today)
+  const TipIcon = beforeSleep ? Moon : Lightbulb
 
   return (
     <main className="mx-auto flex h-full w-full max-w-xl flex-col items-center gap-5 overflow-y-auto p-6 text-center">
@@ -255,6 +257,7 @@ export function PitStop() {
 
       {now ? (
         <Card className="w-full text-left">
+          <p className="text-sm font-bold text-muted">{t('lap.title')}</p>
           {earned > 0 ? <p className="font-bold">{t('pitstop.done.moved', { km: say.n(earned * appSettings.lap.kmPerPoint) })}</p> : null}
           {earned > 0 && !sameStretch ? <p className="font-bold text-brand">{t('pitstop.done.reached', { town: now.last.name })}</p> : null}
           <div className="mt-3">
@@ -262,8 +265,17 @@ export function PitStop() {
           </div>
           <p className="mt-3">{say.where(now)}</p>
           <p className="text-sm text-muted">{say.next(now)}</p>
+          <p className="mt-2 text-sm text-muted">{t('lap.howPoints', { km: say.n(appSettings.lap.kmPerPoint) })}</p>
         </Card>
       ) : null}
+
+      <Card className="flex w-full items-start gap-3 text-left">
+        <TipIcon aria-hidden className="mt-0.5 size-7 shrink-0 text-brand" />
+        <div className="min-w-0 flex-1">
+          <p className="font-bold">{beforeSleep ? t('pitstop.done.sleepTipTitle') : t('today.tipTitle')}</p>
+          <p>{tip.text}</p>
+        </div>
+      </Card>
 
       {meal ? (
         <Card className="flex w-full items-start gap-3 text-left">

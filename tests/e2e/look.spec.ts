@@ -5,7 +5,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { enterDemo, goTo, openTab, park, reopen, words } from './helpers.ts'
+import { agree, enterDemo, goTo, openTab, park, pickWeek, reopen, sleepButton, startAsNew, todayHeading, words } from './helpers.ts'
+
+const f = appSettings.features
+const door = content.frontDoor
 
 /** The smallest thing a thumb is asked to hit, in CSS pixels (about 7 mm on a phone). */
 const SMALLEST = 44
@@ -51,6 +54,97 @@ async function settled(page: Page): Promise<void> {
 async function expectBigButtons(page: Page, screen: string): Promise<void> {
   await settled(page)
   expect(await tooSmall(page), `small buttons on ${screen}`).toEqual([])
+}
+
+/**
+ * Everything on the screen that pokes out past the left or right edge of the phone.
+ * (Stricter than measuring the page: it also catches something too wide inside a part that scrolls.)
+ * A row that is made to be swiped sideways, such as the food guide's long row of choices, is left out.
+ */
+async function offTheSide(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const found: string[] = []
+    const width = document.documentElement.clientWidth
+    for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+      if (el.closest('[inert]') || el.closest('svg') || el.closest('.overflow-x-auto')) continue
+      const style = getComputedStyle(el)
+      if (style.display === 'none' || style.visibility === 'hidden' || style.position === 'fixed') continue
+      const box = el.getBoundingClientRect()
+      if (box.width === 0 || box.height === 0) continue
+      if (box.left < -1 || box.right > width + 1) {
+        const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40)
+        found.push(`${el.tagName.toLowerCase()} "${name}" runs from ${Math.round(box.left)} to ${Math.round(box.right)} on a screen ${width} wide`)
+      }
+    }
+    return found.slice(0, 5)
+  })
+}
+
+async function expectNothingOffTheSide(page: Page, screen: string): Promise<void> {
+  await settled(page)
+  expect(await offTheSide(page), `off the side of the screen on ${screen}`).toEqual([])
+}
+
+/**
+ * Walks a visitor through the first two minutes, from the welcome screen to their first Today,
+ * and runs the same check on every screen on the way.
+ */
+async function walkTheFirstTwoMinutes(page: Page, check: (page: Page, screen: string) => Promise<void>): Promise<void> {
+  const snore = content.snoreCheck
+  await startAsNew(page)
+  await check(page, 'set-up: "Before you start"')
+  await agree(page)
+  await expect(page.getByRole('heading', { level: 1, name: words('onboarding.roster.title') })).toBeVisible()
+  await check(page, 'set-up: the usual week')
+  await pickWeek(page, 'day')
+
+  if (f.startingCheck) {
+    const sleep = page.getByRole('group', { name: door.sleepTap.question })
+    await expect(sleep).toBeVisible()
+    await check(page, 'set-up: the sleep question')
+    await sleep.getByRole('button', { name: sleepButton(4), exact: true }).click()
+    if (f.snoreCheck) {
+      for (const question of snore.questions) {
+        const group = page.getByRole('radiogroup', { name: question.text })
+        await expect(group).toBeVisible()
+        await check(page, `set-up: the snore question "${question.id}"`)
+        await group.getByRole('radio', { name: snore.answers.yes, exact: true }).click()
+      }
+    }
+    // A short sleep and "yes" to everything: the fullest "Where you stand" there is, safety cards and all.
+    await expect(page.getByRole('heading', { level: 1, name: door.report.title })).toBeVisible()
+    await check(page, 'set-up: "Where you stand"')
+    if (f.snoreCheck) {
+      await page.getByRole('button', { name: snore.next.title }).click()
+      await expect(page.getByRole('dialog', { name: snore.next.title })).toBeVisible()
+      await check(page, 'set-up: the "what happens next" sheet')
+      await page.keyboard.press('Escape')
+    }
+    await page.getByRole('button', { name: words('onboarding.check.save'), exact: true }).click()
+  }
+
+  const start = page.getByRole('button', { name: words('onboarding.program.start'), exact: true })
+  await expect(start).toBeVisible()
+  await check(page, 'set-up: the program')
+  if (f.startingCheck) {
+    await page.getByRole('button', { name: words('onboarding.check.otherPrograms') }).click()
+    await check(page, 'set-up: the program, with every program showing')
+  }
+  await start.click()
+  await expect(todayHeading(page)).toBeVisible()
+  await check(page, 'a new driver\'s Today')
+
+  if (f.tiredNow) {
+    await page.getByRole('button', { name: door.tired.title }).click()
+    await expect(page.getByRole('dialog', { name: door.tired.title })).toBeVisible()
+    await check(page, 'the "Tired right now?" sheet')
+    await page.keyboard.press('Escape')
+  }
+  for (const screen of ['/body', '/body/sleep', '/more', '/gp-list', '/pitstop']) {
+    await goTo(page, screen)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await check(page, `a new driver's ${screen}`)
+  }
 }
 
 test.describe('Big buttons', () => {
@@ -108,6 +202,11 @@ test.describe('Big buttons', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expectBigButtons(page, screen)
     }
+  })
+
+  test('on every screen of a new driver\'s first two minutes', async ({ page }) => {
+    test.skip(!f.demoFreshStart, 'Starting as a new driver is switched off in app.settings.ts')
+    await walkTheFirstTwoMinutes(page, expectBigButtons)
   })
 
   test('in the chats, the pop-up sheets and the diabetes questions', async ({ page }) => {
@@ -202,12 +301,25 @@ test.describe('Colours and text size', () => {
   test('nothing runs off the side of the screen, even with the biggest text', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('truckie.textSize', 'xl'))
     await enterDemo(page)
-    for (const screen of ['/', '/pitstop', '/lap', '/programs', '/food', '/body', '/coach', '/more', '/habits', '/progress', '/medical', '/roster', '/settings', '/settings/privacy', '/snore-check', '/gp-list', '/phone-coaching', '/settings/evidence']) {
+    const screens = ['/', '/pitstop', '/lap', '/programs', '/food', '/body', '/body/blood-pressure', '/body/waist', '/body/weight', '/body/sleep', '/diabetes-check', '/coach', '/more', '/habits', '/progress', '/medical', '/roster', '/settings', '/settings/privacy', '/snore-check', '/gp-list', '/phone-coaching', '/settings/evidence']
+    for (const screen of screens) {
       await goTo(page, screen)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       expect(overflow, `sideways overflow on ${screen}`).toBeLessThanOrEqual(1)
+      // And nothing is hidden off the edge inside a part of the screen that scrolls.
+      await expectNothingOffTheSide(page, screen)
     }
     await reopen(page)
+  })
+
+  test('nothing runs off the side in a new driver\'s first two minutes, even with the biggest text', async ({ page }) => {
+    test.skip(!f.demoFreshStart, 'Starting as a new driver is switched off in app.settings.ts')
+    await page.addInitScript(() => localStorage.setItem('truckie.textSize', 'xl'))
+    await page.goto('./')
+    await expect(page.locator('html')).toHaveAttribute('data-text', 'xl')
+    await park(page)
+    await expectNothingOffTheSide(page, 'welcome')
+    await walkTheFirstTwoMinutes(page, expectNothingOffTheSide)
   })
 })

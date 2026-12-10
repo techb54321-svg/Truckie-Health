@@ -1,12 +1,17 @@
 {
   "title": "More",
+  "groups": {
+    "daily": "Day to day",
+    "care": "Checks and care",
+    "you": "You and this app"
+  },
   "programs": {
     "title": "Programs",
-    "text": "5-minute routines to do in or beside the truck."
+    "text": "Your program, and 5-minute routines for in or beside the truck."
   },
   "food": {
     "title": "Food guide",
-    "text": "The best pick at roadhouses, servos and fast food."
+    "text": "Meal times for your shift, and the best pick at roadhouses, servos and fast food."
   },
   "habits": {
     "title": "Habits",

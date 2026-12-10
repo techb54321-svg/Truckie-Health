@@ -9,6 +9,7 @@ import { checkins } from './checkins.ts'
 import { evidence } from './evidence.ts'
 import { followUp } from './follow-up.ts'
 import { foodGuide } from './food-guide.ts'
+import { frontDoor } from './front-door.ts'
 import { habits } from './habits.ts'
 import { localise } from './localise.ts'
 import { longHaul } from './long-haul.ts'
@@ -56,6 +57,8 @@ export const content = {
   longHaul,
   phoneCoaching,
   evidence,
+  // Added with the new front door (December 2026): one goal, two lights, one first-time path.
+  frontDoor,
 }
 
 export type Content = typeof content

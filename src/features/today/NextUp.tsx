@@ -6,25 +6,32 @@
  * the monthly service. A GP reminder and a welcome back sit at the top of the screen. The
  * others sit under the pit stop.
  *
+ * While the starting-checks card is offering a check (see StartingChecks.tsx), this card leaves
+ * the checks alone: the yearly checks and the monthly service wait their turn. A check the
+ * driver has put off there with "Not now" is not asked for again here.
+ *
  * The wording and the timing live in health-content (follow-up.ts and long-haul.ts).
  */
 import { Droplets, Flag, Gauge, Hand, Moon, Plus, Stethoscope, type LucideIcon } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { appSettings } from '../../../app.settings.ts'
 import { useRepo } from '../../app/AppState.tsx'
-import { useContent, useLedger, useToday } from '../../app/hooks.ts'
+import { useContent, useLedger, useNotNow, useToday } from '../../app/hooks.ts'
 import { addDays } from '../../domain/dates.ts'
 import { askAgainOn, type FollowUpCard } from '../../domain/follow-up.ts'
+import { startingDone, startingHidden, startingNow } from '../../domain/front-door.ts'
 import { firstWeek, nextUp, serviceDue, showedUpDates, welcomeBack, type NextUp as NextUpCard, type NextUpKind } from '../../domain/long-haul.ts'
 import { checkDue, latestSnoreCheck } from '../../domain/snore-check.ts'
-import { getNotNow, setNotNow } from '../../lib/prefs.ts'
+import { setNotNow } from '../../lib/prefs.ts'
 import { Button } from '../../ui/Button.tsx'
 import { ProgressBar } from '../../ui/Controls.tsx'
 import { useToast } from '../../ui/PointsToast.tsx'
 import { cardForAction } from '../../ui/SafetyCard.tsx'
 import { MEASURE_ROUTES } from '../body/summary.ts'
+import { partAvailable } from '../body/use-stand.ts'
+import { FROM_TODAY } from '../body/way-back.ts'
 import { latestRisk } from '../gp/picture.ts'
 import { useGp } from '../gp/use-gp.ts'
 
@@ -32,7 +39,7 @@ import { useGp } from '../gp/use-gp.ts'
 const ON_TOP: readonly NextUpKind[] = ['gp', 'welcome-back']
 
 /** Works out the one card to show. undefined while the phone's store is still being read. */
-function useNextUp(hidden: Record<string, string>): NextUpCard | null | undefined {
+function useNextUp(hidden: Readonly<Record<string, string>>): NextUpCard | null | undefined {
   const content = useContent()
   const today = useToday()
   const ledger = useLedger()
@@ -43,13 +50,22 @@ function useNextUp(hidden: Record<string, string>): NextUpCard | null | undefine
     const rules = content.longHaul
     const dates = showedUpDates(ledger)
     const week = firstWeek(rules, dates, today)
+    const starting = f.startingCheck ? startingNow(content.frontDoor.starting, { done: startingDone(gp), available: partAvailable, hiddenUntil: startingHidden(content.frontDoor.starting, hidden), today }) : null
+    // While the starting-checks card is offering a check, the yearly checks and the monthly service wait their turn.
+    const laterChecks = f.longHaul && !starting?.next
+    // A check the driver has just put off on that card is not asked for again on this one.
+    const putOff = (check: string) => starting?.putOff.some((id) => id === check) ?? false
+    // With the starting check and the pit stop both on, the first-week goal shows on the pit stop card.
+    // The cards that come after it in the order still wait for the week to finish, as they always have.
+    const weekElsewhere = f.startingCheck && f.pitStop
+    const afterWeek = laterChecks && !(weekElsewhere && week.running)
     return nextUp({
       gp: f.gpList ? gp.card : null,
       welcomeBack: f.longHaul ? welcomeBack(rules, dates, today) : null,
-      firstWeek: f.longHaul ? week : { ...week, running: false },
-      snoreCheckDue: f.longHaul && f.snoreCheck && checkDue(latestSnoreCheck(gp.snoreChecks)?.localDate ?? null, content.snoreCheck.repeatAfterMonths, today),
-      diabetesCheckDue: f.longHaul && checkDue(latestRisk(gp.risks)?.localDate ?? null, content.ausdrisk.repeatAfterMonths, today),
-      serviceDue: f.longHaul ? serviceDue(rules, gp.entries, today) : [],
+      firstWeek: f.longHaul && !weekElsewhere ? week : { ...week, running: false },
+      snoreCheckDue: laterChecks && f.snoreCheck && !putOff('snore') && checkDue(latestSnoreCheck(gp.snoreChecks)?.localDate ?? null, content.snoreCheck.repeatAfterMonths, today),
+      diabetesCheckDue: afterWeek && !putOff('diabetes') && checkDue(latestRisk(gp.risks)?.localDate ?? null, content.ausdrisk.repeatAfterMonths, today),
+      serviceDue: afterWeek ? serviceDue(rules, gp.entries, today).filter((measure) => !putOff(measure)) : [],
       hiddenUntil: hidden,
       today,
     })
@@ -151,20 +167,12 @@ export function NextUp({ top = false }: { top?: boolean }) {
   const navigate = useNavigate()
   const content = useContent()
   const today = useToday()
-  const [hidden, setHidden] = useState(getNotNow)
-  const next = useNextUp(hidden)
+  const next = useNextUp(useNotNow())
   if (!next || ON_TOP.includes(next.kind) !== top) return null
 
   const c = content.longHaul
   const notNow = (
-    <Button
-      size="md"
-      variant="secondary"
-      onClick={() => {
-        setNotNow(next.kind, addDays(today, c.notNowDays))
-        setHidden(getNotNow())
-      }}
-    >
+    <Button size="md" variant="secondary" onClick={() => setNotNow(next.kind, addDays(today, c.notNowDays))}>
       {t('common.notNow')}
     </Button>
   )
@@ -201,7 +209,7 @@ export function NextUp({ top = false }: { top?: boolean }) {
         actions={
           <>
             {next.due.map((measure) => (
-              <Button key={measure} size="md" icon={<Plus aria-hidden className="size-5" />} onClick={() => navigate(`/body/${MEASURE_ROUTES[measure]}`)}>
+              <Button key={measure} size="md" icon={<Plus aria-hidden className="size-5" />} onClick={() => navigate(`/body/${MEASURE_ROUTES[measure]}`, FROM_TODAY)}>
                 {t(`body.add.${measure}`)}
               </Button>
             ))}
@@ -222,7 +230,7 @@ export function NextUp({ top = false }: { top?: boolean }) {
       title={check.words.title}
       actions={
         <>
-          <Button size="md" onClick={() => navigate(check.to)}>
+          <Button size="md" onClick={() => navigate(check.to, FROM_TODAY)}>
             {t('common.start')}
           </Button>
           {notNow}

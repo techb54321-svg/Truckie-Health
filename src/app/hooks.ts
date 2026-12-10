@@ -1,6 +1,6 @@
 /** Small helpers the screens share: today's date, health content, and live data from the phone's store. */
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getContent, type Content } from '../../health-content/index.ts'
 import type { SingleRow } from '../data/db.ts'
@@ -10,12 +10,18 @@ import { currentConsents, type ConsentState } from '../domain/consent.ts'
 import { toLocalDate, type LocalDate } from '../domain/dates.ts'
 import { activeDatesFromLedger, levelFor, streakNow, totalPoints, type Award, type LevelNow, type StreakNow } from '../domain/points.ts'
 import { shiftFor } from '../domain/shift.ts'
+import { getNotNow, watchNotNow } from '../lib/prefs.ts'
 import { useRepo } from './AppState.tsx'
 
 /** Health content in the driver's language. */
 export function useContent(): Content {
   const { i18n } = useTranslation()
   return useMemo(() => getContent(i18n.language), [i18n.language])
+}
+
+/** What the driver has put off with "Not now", and until when. Every card that reads it sees a new "Not now" straight away. */
+export function useNotNow(): Readonly<Record<string, string>> {
+  return useSyncExternalStore(watchNotNow, getNotNow)
 }
 
 /** Today's date on this phone. Updates at midnight and whenever the app is opened again. */

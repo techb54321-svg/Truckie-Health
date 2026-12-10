@@ -847,6 +847,63 @@ function evidenceLayout(f: Content['evidence']): string[] {
   ]
 }
 
+function frontDoorLayout(f: Content['frontDoor'], c: Content): string[] {
+  const partName = (id: string): string =>
+    id === 'sleep' ? 'Sleep hours' : id === 'snore' ? c.snoreCheck.name : id === 'waist' ? 'Waist' : id === 'bp' ? 'Blood pressure' : id === 'weight' ? 'Weight' : id === 'diabetes' ? 'Diabetes risk check' : id
+  const programName = (id: string): string => c.programs.items.find((p) => p.id === id)?.name ?? id
+  const WHEN: Record<string, string> = {
+    'night-roster': 'The driver said their usual week is night shifts',
+    'sleep-red': 'The sleep light from their last sleep is red',
+    always: 'Everyone else',
+  }
+  const tap = f.sleepTap
+  const buttons = tap.hours.map((h, i) => (i === 0 ? `"${tap.lowestLabel}" (saved as ${h})` : i === tap.hours.length - 1 ? `"${tap.highestLabel}" (saved as ${h})` : String(h)))
+  return [
+    ...para('This file adds no numbers of its own. It groups the lights the other files work out, and says what the app offers next.'),
+    '#### The two goals',
+    '',
+    ...para('Each goal is one light at the top of the Today screen and one group on Body check. The light is the worst light of the numbers in the group.'),
+    ...table(
+      ['Goal', 'In the group', 'Not counted as "not checked yet" when missing', 'Programs offered, best fit first'],
+      f.goals.map((g) => [g.name, g.members.map(partName).join('; '), g.optional.length > 0 ? g.optional.map(partName).join('; ') : 'None', g.programs.map(programName).join('; ')]),
+    ),
+    ...para(`On Body check each group has a row headed "${f.plan.forGoal}", or "${f.plan.onIt}" when the driver is already on one of its programs.`),
+    '#### The starting checks',
+    '',
+    ...para(`A card headed "${f.starting.title}" sits under the two lights until every check has been done once. It offers one check at a time, after the words "${f.starting.nextLead}", in this order:`),
+    ...numbered(f.starting.order.map(partName)),
+    ...para(`"Not now" puts off the one check on show for ${c.longHaul.notNowDays} days, and the card moves on to the next. While the card is offering a check, the yearly checks and the monthly service do not ask for anything. A check put off here is not asked for there either.`),
+    '#### Logging sleep with one tap',
+    '',
+    ...para(`The first check asks: "${tap.question}" with the line "${tap.hint}". The daily check-in asks "${tap.followUp}" straight after the Sleep question, once a day. When today's sleep is already logged it shows "${tap.logged}" and does not ask.`),
+    ...para(`The buttons: ${buttons.join(', ')}.`),
+    `#### The "${f.report.title}" screen`,
+    '',
+    ...para(`Shown at the end of the first check. The sleep light comes from the one sleep the driver tapped, with the heading for that light from the sleep section. Under ${c.sleep.shortNight.belowHours} hours it adds the "${cardTitle(c, c.sleep.shortNight.card)}" card. The snore check result, its advice and its safety cards are the ones in the snore check section.`),
+    ...table(
+      ['When', 'Words shown'],
+      [
+        ['Under the sleep light', f.report.oneSleep],
+        ['The driver skipped the sleep question', f.report.noSleep],
+        ['The driver skipped the snore questions', f.report.noSnore],
+        ['Above the three checks still to do', f.report.heartLead],
+        ['Under the Save button', f.report.saveNote],
+      ],
+    ),
+    ...para('"Save and carry on" saves the sleep hours and the snore check result. "Don\'t save" drops both.'),
+    '#### The first program',
+    '',
+    ...shown(`${f.plan.title}\n${f.plan.text}`),
+    ...para('The rules are checked from the top and the first one that fits is used. The driver can pick any other program.'),
+    ...table(['If', 'Program suggested', 'Reason shown'], f.plan.suggest.map((rule) => [WHEN[rule.when] ?? rule.when, programName(rule.programId), rule.reason])),
+    `#### ${f.tired.title}`,
+    '',
+    ...para(`A row on the Today screen. It opens the "${cardTitle(c, f.tired.card)}" safety card, then these lines:`),
+    ...bullets(f.tired.points.map((p) => p.text)),
+    ...para('Under them are two buttons: one to the Stops map, and one to the snore check.'),
+  ]
+}
+
 function areasLayout(f: Content['areas']): string[] {
   return table(['Area', 'One-line description'], f.items.map((area) => [area.name, area.blurb]))
 }
@@ -920,6 +977,8 @@ const SECTIONS: readonly Section[] = [
   section('longHaul', 'health-content/long-haul.ts', longHaulLayout),
   section('phoneCoaching', 'health-content/phone-coaching.ts', phoneCoachingLayout),
   section('evidence', 'health-content/evidence.ts', evidenceLayout),
+  // Added with the new front door. It stays at the end so the numbers above never move.
+  section('frontDoor', 'health-content/front-door.ts', frontDoorLayout),
 ]
 
 /** Every content file, in sheet order. A file added later with no entry above still gets a plain section at the end. */

@@ -4,7 +4,7 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
-import { enterDemo, park, parkedCheck, todayHeading, words } from './helpers.ts'
+import { enterDemo, park, parkedCheck, todayHeading, welcomeMainButton, words } from './helpers.ts'
 
 /** Pretends the app was put away (screen off, or another app on top) for some minutes, then brought back. */
 async function putAwayFor(page: Page, minutes: number): Promise<void> {
@@ -31,12 +31,14 @@ test.describe('Road safety: "Are you parked?"', () => {
     // typed in, or read out by a screen reader until the driver answers.
     const behind = page.locator('[inert]')
     await expect(behind).toHaveCount(1)
-    const demoButton = behind.locator('button', { hasText: words('auth.tryDemo') })
+    const demoButton = behind.locator('button', { hasText: welcomeMainButton() })
     await expect(demoButton).toHaveCount(1)
+    await expect(page.getByRole('button', { name: welcomeMainButton() })).toHaveCount(0)
     await expect(page.getByRole('button', { name: words('auth.tryDemo') })).toHaveCount(0)
 
-    // A thumb on the spot where the demo button sits touches the question, not the button.
+    // A thumb on the spot where the welcome screen's big button sits touches the question, not the button.
     const spot = (await demoButton.boundingBox())!
+    expect(spot.y + spot.height, 'the big button is on the screen without scrolling').toBeLessThanOrEqual(page.viewportSize()!.height)
     const touched = await page.evaluate(({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest('[role="dialog"]')), { x: spot.x + spot.width / 2, y: spot.y + spot.height / 2 })
     expect(touched).toBe(true)
 

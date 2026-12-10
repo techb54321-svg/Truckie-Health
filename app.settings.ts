@@ -14,8 +14,8 @@ export const appSettings = {
   /** The short name shown under the icon on the phone's home screen. Keep it under 12 letters. */
   shortName: 'Truckie',
 
-  /** One line shown under the name on the welcome screen. */
-  tagline: 'Small wins for the long haul.',
+  /** One line shown under the name on the welcome screen. It says what the app is for. */
+  tagline: 'Sleep better. Feel better. Stay on the road.',
 
   /**
    * true  = this is a demo. A "Demo: fake data only" strip shows on every screen.
@@ -122,7 +122,7 @@ export const appSettings = {
      */
     ausdriskInApp: true,
 
-    /** Show the "Try the demo" button on the welcome screen. */
+    /** Show the demo on the welcome screen: the made-up driver ("See a driver one month in") and, with demoFreshStart below, a fresh start. */
     demoMode: true,
 
     /** The Stops tab: a map of real rest areas, service centres and fuel stops. */
@@ -177,6 +177,30 @@ export const appSettings = {
      * already pay for. The app only lists them. It has no arrangement with any of them.
      */
     phoneCoaching: true,
+
+    /**
+     * The starting check: when a driver first opens the app it asks about their last sleep and
+     * the snore check questions, shows "Where you stand", and suggests a program. After that a
+     * "Your starting checks" card on Today leads to the other three (diabetes risk, waist and
+     * blood pressure). false = set-up is only consent, the usual week and picking a program.
+     */
+    startingCheck: true,
+
+    /**
+     * "Where you stand" at the top of Today: one light for Sleep and one for Waist and heart.
+     * Each shows the worst light of the numbers in its group. Body check is grouped the same way.
+     */
+    whereYouStand: true,
+
+    /** The "Tired right now?" button on Today: stop and rest, a short nap, and the way to the snore check. */
+    tiredNow: true,
+
+    /**
+     * In a demo, lets a visitor start as a brand-new driver ("Start my 2-minute check") as well
+     * as looking at the made-up driver. What they enter stays on their own phone and is never sent.
+     * false = the demo only shows the made-up driver.
+     */
+    demoFreshStart: true,
   },
 
   /** The lap of Australia. */

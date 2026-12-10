@@ -310,6 +310,11 @@ describe('The launch checklist keeps up with the review sheet and the map', () =
       'longHaul',
       'evidencePage',
       'phoneCoaching',
+      // Added with the new front door.
+      'startingCheck',
+      'whereYouStand',
+      'tiredNow',
+      'demoFreshStart',
     ]
     for (const name of switches) {
       expect(appSettings.features, name).toHaveProperty(name)

@@ -157,6 +157,7 @@ export const coachContent = {
     "night-shift-reset": "Night shift reset",
     "move-more": "Move more",
     "eat-well-on-the-road": "Eat well on the road",
-    "know-your-numbers": "Know your numbers"
+    "know-your-numbers": "Know your numbers",
+    "sleep-first": "Sleep first"
   }
 } as const

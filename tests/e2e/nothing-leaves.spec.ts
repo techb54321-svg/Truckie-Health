@@ -8,7 +8,7 @@
 import { expect, test } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { checkinQuestion, enterDemo, goTo, openTab, startPitStop, todayTasks, typeInto, words } from './helpers.ts'
+import { agree, checkinQuestion, enterDemo, goTo, keptRows, openCheckin, openTab, setUp, startAsNew, startPitStop, todayTasks, typeInto, words } from './helpers.ts'
 
 test.describe('Nothing leaves the phone in the demo', () => {
   // The app's own file store is switched off here so that every request shows up in the test.
@@ -32,12 +32,12 @@ test.describe('Nothing leaves the phone in the demo', () => {
 
     await enterDemo(page)
     await todayTasks(page).nth(1).click()
-    const mind = content.checkins.items.find((i) => i.area === 'mind')!
-    const mindName = content.areas.items.find((a) => a.id === 'mind')!.name
-    await (await checkinQuestion(page, mindName, mind.question)).getByRole('button').nth(1).click()
 
     // A whole pit stop: check-in, a routine and the tasks. The lap picture at the end is the app's own file.
     await startPitStop(page, content.pitStop.moments[1].name)
+    const mind = content.checkins.items.find((i) => i.area === 'mind')!
+    const mindName = content.areas.items.find((a) => a.id === 'mind')!.name
+    await (await checkinQuestion(page, mindName, mind.question)).getByRole('button').nth(1).click()
     await page.getByRole('button', { name: words('pitstop.checkin.skip') }).click()
     await page.getByRole('button', { name: words('pitstop.move.start') }).click()
     await expect(page.getByRole('timer')).toBeVisible()
@@ -111,6 +111,43 @@ test.describe('Nothing leaves the phone in the demo', () => {
     expect(elsewhere, 'requests to somewhere other than the app itself').toEqual([])
     expect(sent, 'requests that send something').toEqual([])
     // Nothing is tucked away in cookies either.
+    expect(await page.context().cookies()).toEqual([])
+  })
+
+  test('a visitor who goes through it as a new driver sends nothing either', async ({ page, baseURL }) => {
+    test.skip(!appSettings.features.demoFreshStart, 'Starting as a new driver is switched off in app.settings.ts')
+    const home = new URL(baseURL!).origin
+    const elsewhere: string[] = []
+    const sent: string[] = []
+    page.on('request', (request) => {
+      const url = new URL(request.url())
+      if (url.protocol === 'data:' || url.protocol === 'blob:') return
+      if (url.origin !== home) elsewhere.push(request.url())
+      if (request.method() !== 'GET') sent.push(`${request.method()} ${request.url()}`)
+    })
+    page.on('websocket', (socket) => elsewhere.push(socket.url()))
+
+    // Their own answers: a short sleep, and "yes" to every snore question.
+    await startAsNew(page)
+    await agree(page)
+    await setUp(page, { roster: 'day', sleepHours: 5, snoreYesTo: content.snoreCheck.questions.map((q) => q.id) })
+
+    // Then a check-in at the first pit stop, and a waist measurement.
+    await openCheckin(page)
+    const sleep = content.checkins.items.find((i) => i.area === 'sleep')!
+    const sleepName = content.areas.items.find((a) => a.id === 'sleep')!.name
+    await (await checkinQuestion(page, sleepName, sleep.question)).getByRole('button').nth(1).click()
+    await goTo(page, '/body/waist')
+    await page.getByRole('button', { name: words('body.add.waist') }).click()
+    await page.getByRole('dialog').getByRole('button', { name: words('common.save') }).click()
+    await goTo(page, '/gp-list')
+    await expect(page.getByRole('heading', { level: 1, name: words('gp.title') })).toBeVisible()
+    await page.waitForLoadState('networkidle')
+
+    // It was all kept, on the phone.
+    expect((await keptRows(page, 'bodyEntries')).length).toBeGreaterThan(0)
+    expect(elsewhere, 'requests to somewhere other than the app itself').toEqual([])
+    expect(sent, 'requests that send something').toEqual([])
     expect(await page.context().cookies()).toEqual([])
   })
 

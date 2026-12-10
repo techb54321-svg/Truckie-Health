@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { content } from '../../health-content/index.ts'
 import { addDays } from './dates.ts'
-import { mealFor, routinesForPitStop, type MomentId } from './pit-stop.ts'
+import { mealFor, routinesForPitStop, tipForPitStop, type MomentId } from './pit-stop.ts'
+import { tipOfTheDay } from './shift.ts'
 
 const DAY = '2026-03-02'
 const offer = (moment: MomentId | null, extra: Partial<Parameters<typeof routinesForPitStop>[2]> = {}) =>
@@ -70,5 +71,42 @@ describe('the meal line for a pit stop', () => {
 
   it('has no line when the question was not asked', () => {
     expect(mealFor(content.shiftTips, 'off', null)).toBeNull()
+  })
+})
+
+describe('the tip at the end of a pit stop', () => {
+  const tips = content.shiftTips
+  const SHIFTS = ['day', 'night', 'longhaul', 'off'] as const
+
+  it('is a sleep tip for the shift after "Done for the day"', () => {
+    for (const shift of SHIFTS) {
+      const block = tips.shifts.find((s) => s.shift === shift)!
+      for (let i = 0; i < 10; i++) {
+        const shown = tipForPitStop(tips, shift, 'end', addDays(DAY, i))
+        expect(shown.beforeSleep).toBe(true)
+        expect(shown.tip.area).toBe('sleep')
+        expect(block.tips).toContain(shown.tip)
+      }
+    }
+  })
+
+  it('takes turns, so every sleep tip for a shift comes up', () => {
+    for (const shift of SHIFTS) {
+      const sleepTips = tips.shifts.find((s) => s.shift === shift)!.tips.filter((t) => t.area === 'sleep')
+      const shown = sleepTips.map((_, i) => tipForPitStop(tips, shift, 'end', addDays(DAY, i)).tip.id)
+      expect(new Set(shown).size).toBe(sleepTips.length)
+    }
+  })
+
+  it('is the tip of the day at any other time, and on a day off', () => {
+    for (const moment of ['start', 'break', null] as const) {
+      const shown = tipForPitStop(tips, 'night', moment, DAY)
+      expect(shown.beforeSleep).toBe(false)
+      expect(shown.tip).toBe(tipOfTheDay(tips, 'night', DAY).tip)
+    }
+  })
+
+  it('has a sleep tip to give for every kind of shift', () => {
+    for (const block of tips.shifts) expect(block.tips.some((t) => t.area === 'sleep'), block.shift).toBe(true)
   })
 })

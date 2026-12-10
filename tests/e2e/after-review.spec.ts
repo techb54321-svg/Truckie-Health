@@ -6,42 +6,12 @@
 import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { enterDemo, goTo, openTab, reopen, todayHeading, todayTasks, words, wordsPattern } from './helpers.ts'
+import { enterDemo, goTo, keptRows, openTab, reopen, SNORE_ROW_FIELDS, todayHeading, todayTasks, words, wordsPattern } from './helpers.ts'
 
 const snore = content.snoreCheck
 const gpList = content.followUp
 const longHaul = content.longHaul
 const f = appSettings.features
-
-/** Everything the phone has kept in one of its stores. */
-async function keptRows(page: Page, store: string): Promise<Record<string, unknown>[]> {
-  const rows = await page.evaluate(async (storeName) => {
-    const names = (await indexedDB.databases()).map((d) => d.name ?? '').filter((n) => n.startsWith('truckie-'))
-    const found: unknown[] = []
-    for (const name of names) {
-      const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const open = indexedDB.open(name)
-        open.onsuccess = () => resolve(open.result)
-        open.onerror = () => reject(open.error)
-      })
-      if (db.objectStoreNames.contains(storeName)) {
-        found.push(
-          ...(await new Promise<unknown[]>((resolve, reject) => {
-            const all = db.transaction(storeName).objectStore(storeName).getAll()
-            all.onsuccess = () => resolve(all.result)
-            all.onerror = () => reject(all.error)
-          })),
-        )
-      }
-      db.close()
-    }
-    return found
-  }, store)
-  return rows as Record<string, unknown>[]
-}
-
-/** The only things a saved snore check may hold: which of the three results it was, never an answer. */
-const SNORE_ROW_FIELDS = ['id', 'localDate', 'outcome', 'contentVersion', 'deleted', 'updatedAt', 'dirty']
 
 function safetyCard(action: string) {
   const id = (content.safety.actionCards as Record<string, string>)[action]
@@ -113,18 +83,30 @@ test.describe('After the evidence review', () => {
     await expect(page.getByText(words('gp.bookedTag'), { exact: true })).toHaveCount(0)
   })
 
-  test('Today shows one "next up" card, and "Not now" is remembered', async ({ page }) => {
-    const title = longHaul.yearly.snoreCheck.title
-    await expect(nextUp(page)).toHaveCount(1)
-    await expect(nextUp(page).getByRole('heading', { name: title })).toBeVisible()
+  test('Today asks for one check at a time, and "Not now" is remembered', async ({ page }) => {
+    // The made-up driver has one check left to do: the snore check. The "Your starting checks" card
+    // offers it. (With the starting checks switched off, the yearly "next up" card does.)
+    const starting = page.getByRole('region', { name: content.frontDoor.starting.title })
+    const yearlyTitle = page.getByRole('heading', { name: longHaul.yearly.snoreCheck.title })
+    const card = f.startingCheck ? starting : nextUp(page)
+    await expect(card).toHaveCount(1)
+    if (f.startingCheck) {
+      await expect(card.getByText(snore.name, { exact: true })).toBeVisible()
+      // Only one card asks for it.
+      await expect(yearlyTitle).toHaveCount(0)
+    } else {
+      await expect(card.locator(yearlyTitle)).toBeVisible()
+    }
 
-    await nextUp(page).getByRole('button', { name: words('common.notNow') }).click()
-    await expect(page.getByRole('heading', { name: title })).toHaveCount(0)
+    await card.getByRole('button', { name: words('common.notNow') }).click()
+    await expect(starting).toHaveCount(0)
+    await expect(yearlyTitle).toHaveCount(0)
 
     await reopen(page)
     await expect(todayHeading(page)).toBeVisible()
     await expect(todayTasks(page)).toHaveCount(3)
-    await expect(page.getByRole('heading', { name: title })).toHaveCount(0)
+    await expect(starting).toHaveCount(0)
+    await expect(yearlyTitle).toHaveCount(0)
     expect(await nextUp(page).count()).toBeLessThanOrEqual(1)
   })
 

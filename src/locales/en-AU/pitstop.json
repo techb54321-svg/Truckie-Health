@@ -28,6 +28,7 @@
     "noPoints": "No new points this time. Still good for you.",
     "moved": "Your truck moved {{km}} km.",
     "reached": "You reached {{town}}.",
+    "sleepTipTitle": "Before you sleep",
     "mealTitle": "Eating now?",
     "food": "Food guide",
     "backToToday": "Back to Today",

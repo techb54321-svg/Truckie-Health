@@ -35,5 +35,17 @@
     "title": "Pick a program",
     "text": "A program gives you three small tasks each day. You can swap programs any time.",
     "start": "Start"
+  },
+  "check": {
+    "skip": "Skip",
+    "skipQuestions": "Skip these",
+    "stepAndQuestion": "{{step}} · {{question}}",
+    "aboutHours_one": "About {{count}} hour",
+    "aboutHours_other": "About {{count}} hours",
+    "save": "Save and carry on",
+    "dontSave": "Don't save",
+    "saved": "Saved.",
+    "suggested": "Suggested for you",
+    "otherPrograms": "See other programs"
   }
 }

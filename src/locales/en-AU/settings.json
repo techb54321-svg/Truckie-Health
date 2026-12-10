@@ -37,7 +37,9 @@
   "unsavedLeave": "Sign out anyway",
   "demoTitle": "Demo",
   "demoText": "You are using a made-up driver. Nothing leaves this phone.",
+  "demoFreshText": "You are trying the app as a new driver. What you enter stays on this phone. Starting again, opening the made-up driver or leaving the demo wipes it.",
   "demoReset": "Start the demo again",
+  "demoAsNew": "Try it as a new driver",
   "demoResetDone": "Demo started again",
   "demoLeave": "Leave the demo",
   "installHelp": "To install: in Chrome, tap the three dots at the top, then \"Add to Home screen\"."

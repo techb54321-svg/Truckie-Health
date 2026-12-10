@@ -16,7 +16,8 @@ import { App } from '../../src/app/App.tsx'
 import { TruckieDb, dbNameForUser } from '../../src/data/db.ts'
 import { DEMO_NAME } from '../../src/data/demo.ts'
 import { FakeBackend } from '../../src/data/fake-backend.ts'
-import { words, wordsAnywhere, wordsAtStart } from './words.ts'
+import { agreeAndSetUp } from './set-up.ts'
+import { words, wordsAtStart } from './words.ts'
 
 /** Made up for the tests. Not a real person or a real password. */
 const EMAIL = 'test.driver@example.test'
@@ -47,17 +48,6 @@ async function enterCode(user: UserEvent, code: string) {
   await user.clear(box)
   await user.type(box, code)
   await user.click(screen.getByRole('button', { name: words('common.continue') }))
-}
-
-async function agreeAndSetUp(user: UserEvent) {
-  await screen.findByRole('heading', { name: words('onboarding.consent.title') })
-  await user.click(screen.getByRole('switch', { name: words('onboarding.consent.adult') }))
-  await user.click(screen.getByRole('switch', { name: wordsAnywhere('onboarding.consent.agree') }))
-  await user.click(screen.getByRole('button', { name: words('onboarding.consent.continue') }))
-  await user.click(await screen.findByRole('radio', { name: wordsAnywhere('onboarding.roster.night') }))
-  await user.click(screen.getByRole('button', { name: words('common.continue') }))
-  await user.click(await screen.findByRole('button', { name: words('onboarding.program.start') }))
-  await screen.findByRole('heading', { name: words('today.title') })
 }
 
 /** Sign-up, access code, consent and set-up, all the way to the Today screen. */

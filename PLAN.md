@@ -1,7 +1,7 @@
 # Truckie Health: the plan
 
-**Status: plan approved. Phase 1 (the driver app) is built. So is the upgrade you asked for on top of it ([section 11](#11-the-upgrade-health-happens-at-stops)), and the changes that came out of the evidence review ([section 12](#12-after-the-evidence-review-from-red-light-to-gp)). All three are waiting for your review. Phases 2 and 3 are not started.** What was built, and what is still placeholder, is in [README.md](README.md).
-Written 9 December 2026. Sections 11 and 12 added 10 December 2026.
+**Status: plan approved. Phase 1 (the driver app) is built. So is the upgrade you asked for on top of it ([section 11](#11-the-upgrade-health-happens-at-stops)), the changes that came out of the evidence review ([section 12](#12-after-the-evidence-review-from-red-light-to-gp)), and the new front door you asked for when you said it was still confusing ([section 13](#13-the-front-door-one-goal-and-a-first-two-minutes-that-says-so)). All four are waiting for your review. Phases 2 and 3 are not started.** What was built, and what is still placeholder, is in [README.md](README.md).
+Written 9 December 2026. Sections 11, 12 and 13 added 10 December 2026.
 
 ## 1. What I will build
 
@@ -66,7 +66,7 @@ After each phase I stop and tell you how to open it on your phone, what is real 
 
 ## 6. One extra idea: demo mode
 
-Because your first use is a demo, the login screen will have a "Try the demo" button. It loads a made-up driver with a few weeks of history. Nothing leaves the phone, and it needs no login and no signal. Handy for showing people in a shed or a truck yard.
+Because your first use is a demo, the login screen will have a "Try the demo" button. It loads a made-up driver with a few weeks of history. Nothing leaves the phone, and it needs no login and no signal. Handy for showing people in a shed or a truck yard. (That button is now called "See a driver one month in", and section 13 added a second one.)
 
 ## 7. Things I have assumed. Tell me if any are wrong.
 
@@ -205,7 +205,7 @@ While testing, I also found and fixed a fault from Phase 1: on the diabetes risk
 4. **The GP list follows the lights.** Something goes on when its light says "see your GP", and comes off when the light no longer does. Short sleep does not go on the list, because one bad week on the road is common. After "I've been", the same thing stays quiet for 90 days. After "Stop reminding me", 180 days. A newer and more serious reading always gets through.
 5. **"See a doctor today" cannot be put off.** "See your GP" can be hidden for 14 days, and "see your GP soon" for 3. These numbers are my own choices. They are in `health-content/follow-up.ts` for review.
 6. **Nothing about a GP visit earns points.** Seeing a GP is not a game, and points for it would reward a health result by the back door.
-7. **One card at a time on Today.** The order is: GP reminder, welcome back, snore check, first-week goal, diabetes risk check, monthly service. There are still no phone notifications.
+7. **One card at a time on Today.** The order is: GP reminder, welcome back, snore check, first-week goal, diabetes risk check, monthly service. There are still no phone notifications. (Section 13 changed this a little: the first snore check and diabetes risk check are now offered by the "Your starting checks" card, and the first-week goal sits in the pit stop card.)
 8. **The app does not say who is eligible** for a Heart Health Check, a Medicare-funded sleep study or a coaching service. It suggests asking. The rules I found are in the review sheet for the clinician.
 9. **The AI coach does not give the coaching lines' phone numbers,** in case it gets one wrong. It says a GP can point the driver to one. The numbers are on the Free phone coaching screen, and a test pins each one to the health-content folder.
 10. **No "used my CPAP" habit.** Treatment is between the driver and their doctor. This is a question for the clinical reviewer.
@@ -221,3 +221,82 @@ While testing, I also found and fixed a fault from Phase 1: on the diabetes risk
 - **Measuring whether the app works.** This is the honest gap. Planning a proper evaluation is on the launch checklist.
 
 The checks for these parts, and everything to settle before launch, are in [README.md](README.md) and [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md), Part 11.
+
+## 13. The front door: one goal, and a first two minutes that says so
+
+Written 10 December 2026. You said: "I still find it confusing." You asked me to open the app the way a truck driver would for the first time, walk through it, say what the goal of the app is, and make it an unbeatable tool for metabolic and sleep health.
+
+This round added almost nothing new. It put what was already there in order, behind one goal. As before, every new part has its own off switch in `app.settings.ts`.
+
+### What a first-time driver met
+
+I opened the published app on a phone-sized screen with nothing saved, and wrote down what was on each screen.
+
+- **The welcome screen made no promise.** It had a slogan, three privacy lines and one button: "Try the demo". It did not say what the app would do for the driver, or what would happen next.
+- **There was no first-time path.** "Try the demo" dropped the visitor into the made-up driver's account, a month in. Nobody could try the app as themselves.
+- **Today had 12 blocks, 25 things to tap and 17 numbers.** A flame with "17" and a star with "2,785" had no words beside them. The check-in showed twice, and so did the tasks. Below them sat a lap of Australia, a tip, meal times, habits and the driver medical.
+- **Four to-do lists overlapped** (the check-in, the tasks, the habits and the routines), with five ways of keeping score (points, a streak, levels, trophies and the lap).
+- **The parts most likely to change a driver's health were the hardest to find.** The snore check sat behind one small card. Waist, blood pressure and the diabetes risk check were on a second tab, as five lights and six numbers with no "do this next".
+- **Nowhere did the app say what it was for,** or show the driver whether it was working.
+
+### The goal
+
+**One job: help a driver sleep better, and look after their waist, blood pressure and diabetes risk. One small change at a time, around their shifts. And get them to a GP when a light says so.**
+
+Those are the two things the evidence review points to for drivers: sleep (too little of it, and sleep apnoea that nobody has picked up), and what doctors call metabolic health. The app calls the second one "Waist and heart", because a tired driver should not have to learn a new word. Every part of the app now has to serve one of the two, or step back.
+
+The welcome screen says it in a line: "Helps you sleep better and look after your waist, blood pressure and diabetes risk." The new slogan is "Sleep better. Feel better. Stay on the road." Both are yours to change.
+
+### What changed
+
+| Part | What it is now | Off switch |
+|---|---|---|
+| **The welcome screen** | One line on what the app is for. Three steps on how it works. Three lines on who can see what. Two buttons: "Start my 2-minute check" and "See a driver one month in". The buttons stay at the bottom of the screen on any phone. The words above them scroll. | `demoFreshStart` (the first button, while the app is a demo) |
+| **A 2-minute first check** | After the consent screen and the usual week, the driver taps how long their last sleep was, then answers the five snore check questions. "Where you stand" then shows a sleep light, the snore check result, and the three checks still to do. Last, the app suggests one program and says why. Six steps. Every health question can be skipped. | `startingCheck` |
+| **Five starting checks** | Sleep hours, the snore check, the diabetes risk check, waist and blood pressure. The first two are in the 2-minute check. The other three need a tape measure, a blood pressure machine or three quiet minutes, so a card on Today offers them one at a time. | `startingCheck` |
+| **Two lights on Today** | "Sleep" (sleep hours and the snore check) and "Waist and heart" (waist, blood pressure, weight and the diabetes risk check). Each shows the worst light in its group, in words: "Good", "Keep an eye on it" or "Act on this". It also says how many are not checked yet. A tap opens Body check. | `whereYouStand` |
+| **One pit stop a day** | The check-in now lives inside the pit stop, one tap from Today, so it is no longer on the screen twice. After the Sleep question, one more tap logs the hours slept. That keeps the sleep light up to date with no typing. | `pitStop` (from section 11) |
+| **"Tired right now?"** | One row on Today. It says to stop and rest, and that a short nap and a walk help. It leads to the nearest place to stop and to the snore check. | `tiredNow` |
+| **Body check, in the same two groups** | Each group has its light and a program that suits it. A number with nothing logged yet is one short row. On a small phone, or with bigger text, the row of lights at the top breaks into the same two groups. Once waist, blood pressure or weight has readings on more than one day, it shows where it started. | `whereYouStand` |
+| **More, in three short groups** | "Day to day", "Checks and care" and "You and this app". | |
+| **One new program** | "Sleep first": 21 days of small sleep tasks. It is placeholder content, like the other programs. | |
+
+**What moved off Today.** Nothing was removed from the app.
+
+| Was on Today | Where it is now |
+|---|---|
+| The flame and the star with bare numbers | One row at the bottom of Today, in words: "Your progress. 17 days in a row. 2,785 points." |
+| The quick check-in | Inside the pit stop. |
+| The lap of Australia card | The pit stop's end screen, with a line saying how it works, and Progress. |
+| The tip for today | The pit stop's end screen. After the last stop of the day it is a sleep tip. |
+| Meal times for the shift | The top of the Food guide. |
+| Habits | More. |
+| The first-week goal | Inside the pit stop card. |
+
+**The honest count.** For the made-up driver, Today went from 25 things to tap to 18, and from 197 words to 168. It is still about three screens long, because three tasks in big type take room. What changed more is the order. Today now reads top to bottom as "where you stand", then "what to do today", and every number has words beside it.
+
+### Choices I made for you. Tell me if any are wrong.
+
+1. **Two lights, not one score.** A single "health score" would look like a medical verdict, and it would hide which number needs attention. Each group shows its worst light. A group with nothing checked shows no light.
+2. **The five starting checks, and their order.** The two that need no equipment come first. Weight is left out of the five, because waist says more and scales are harder to find on the road. Weight still counts toward the "Waist and heart" light once it is logged.
+3. **Sleep is logged in whole hours with one tap,** from "3 or less" to "10 or more". The app asks once in the first check, then once a day after the Sleep question in the check-in. It never asks for typing.
+4. **The first sleep light comes from one sleep, and says so.** After that it follows the average over a week, as before. For one short sleep, "Where you stand" shows the red light but not the "See your GP" card. Under 5 hours, it shows "Sleepy? Stop and rest". The Sleep screen in Body check shows the full advice, as before.
+5. **Nothing from the first check is saved until the driver taps "Save and carry on".** "Don't save" keeps none of it. The snore check still keeps only its result, never the answers.
+6. **How the first program is picked.** A night roster gets "Night shift reset". A red sleep light gets "Sleep first". Everyone else gets "Kickstart". The driver can pick any other program on the same screen.
+7. **A visitor to the demo can now type in their own answers.** Before, the public link only showed the made-up driver. "Start my 2-minute check" lets anyone try the app as themselves. What they enter stays on their own phone and is never sent anywhere, and every screen says "Demo. Saved on this phone only." **Please decide if you are comfortable with this while the health wording is still waiting for a clinician.** If not, set `demoFreshStart` to `false` and the public link goes back to the made-up driver only.
+8. **The check-in is one tap away from Today, not on it.** Your brief put the check-in on the Today screen. I moved it inside the pit stop so that Today has one main button. If you want it back on Today as well, say so.
+9. **Only one card asks for a check at a time.** While "Your starting checks" is offering a check, the yearly checks and the monthly service wait. A check the driver puts off there is not asked for by another card. A "See your GP" reminder always comes first and never waits.
+10. **A check opened from Today comes back to Today,** where the next one is offered.
+11. **The app says "program" everywhere.** Before, some screens said "plan".
+12. **Points are unchanged.** Logging sleep earns the usual 10 points, once a week, so tapping every day cannot farm points. The snore check still earns 20, once a year. Nothing is earned for what a number is.
+13. **Nothing new is sent to the AI coach.** The snore check result, the two lights, the starting checks and the GP list are not sent. If a driver has switched on "body check numbers", their average sleep was already one of those numbers, and a one-tap sleep log now feeds that average.
+
+### Not done, and why
+
+- **Reminders by notification.** The app still only speaks when the driver opens it. This is the biggest thing left for keeping drivers coming back. It is a question for you, because of the road-safety rule.
+- **Waist, blood pressure and the diabetes risk check inside the first two minutes.** They need a tape measure, a machine or more time. Asking for them at the door would lose drivers before they start.
+- **The consent screen for the AI coach.** It is still about 160 words. It has to say exactly what is sent and where, so I left it alone.
+- **Real accounts.** A driver's own account still waits on the secure Australian database (see [docs/SETUP.md](docs/SETUP.md)). Until then, the fresh start keeps everything on the phone.
+- **Proof that it works.** Nobody has shown that an app like this improves sleep or waistlines. That is still the honest gap, and it is on the launch checklist.
+
+The checks for these parts, and everything to settle before launch, are in [README.md](README.md) and [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md), Part 12.

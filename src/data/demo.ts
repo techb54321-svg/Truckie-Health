@@ -18,6 +18,28 @@ import type { CheckinValue, FollowUpTopic, Roster, TaskSlot } from './types.ts'
 export const DEMO_NAME = 'Sam'
 const DAYS = 34
 
+/**
+ * The two ways to look at the demo:
+ *   sam   = the made-up driver, about a month in
+ *   fresh = an empty store, so a visitor meets the app the way a new driver does.
+ *           Whatever they enter stays on their own phone, like the rest of the demo.
+ */
+export type DemoKind = 'sam' | 'fresh'
+
+/** Which demo is in this store. A store from before there were two kinds holds the made-up driver. */
+export async function demoKindOf(db: TruckieDb): Promise<DemoKind> {
+  return (await db.meta.get('demoKind'))?.value === 'fresh' ? 'fresh' : 'sam'
+}
+
+/** Empties the demo store and marks it as a new driver's. Nothing is put in it: set-up starts from the consent screen. */
+export async function startFreshDemo(db: TruckieDb, now: Date = new Date()): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    for (const table of db.tables) await table.clear()
+    await db.meta.put({ key: 'demoSeededOn', value: toLocalDate(now) })
+    await db.meta.put({ key: 'demoKind', value: 'fresh' })
+  })
+}
+
 /** A tiny repeatable "random" number from 0 to 1, so the demo is the same every time. */
 function pick(seed: number): number {
   const x = Math.sin(seed * 12.9898) * 43758.5453
@@ -167,5 +189,6 @@ export async function seedDemo(db: TruckieDb, now: Date = new Date()): Promise<v
     }
 
     await db.meta.put({ key: 'demoSeededOn', value: today })
+    await db.meta.put({ key: 'demoKind', value: 'sam' })
   })
 }

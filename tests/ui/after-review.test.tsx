@@ -1,13 +1,14 @@
 /**
  * The parts added after the evidence review, tapped through on the real screens:
- * the snore check, the GP list, the one "next up" card on Today, the free phone coaching
- * list and the "Why it is built this way" page.
+ * the snore check, the GP list, the starting checks and the one "next up" card on Today,
+ * the free phone coaching list and the "Why it is built this way" page.
  *
  * What these tests hold the app to:
  *   - the snore check keeps its result and never its answers, and "no signs" is not an all-clear
  *   - a result that says "see your GP" goes on the GP list
  *   - nothing on the GP list earns points, and "I've been" clears it
  *   - Today shows ONE "next up" card at a time, and a GP reminder comes first
+ *   - the starting checks are offered one at a time, and nothing else asks for a check meanwhile
  *   - "see a doctor today" cannot be put off
  *   - every number on the coaching list dials the number written in health-content
  *   - the evidence page says plainly that the app has not been proven to work
@@ -24,11 +25,13 @@ import { DEMO_DB, TruckieDb } from '../../src/data/db.ts'
 import { FakeBackend } from '../../src/data/fake-backend.ts'
 import { pointsRules } from '../../src/domain/points.ts'
 import { freshPhone } from './fresh.ts'
+import { agreeAndSetUp } from './set-up.ts'
 import { words, wordsAnywhere, wordsPattern } from './words.ts'
 
 const snore = content.snoreCheck
 const gpList = content.followUp
 const longHaul = content.longHaul
+const starting = content.frontDoor.starting
 
 /** Made up for the tests. Not a real person or a real password. */
 const EMAIL = 'new.driver@example.test'
@@ -61,14 +64,7 @@ async function newDriver(backend: FakeBackend): Promise<UserEvent> {
   await user.clear(box)
   await user.type(box, 'TEST-CODE')
   await user.click(screen.getByRole('button', { name: words('common.continue') }))
-  await screen.findByRole('heading', { name: words('onboarding.consent.title') })
-  await user.click(screen.getByRole('switch', { name: words('onboarding.consent.adult') }))
-  await user.click(screen.getByRole('switch', { name: wordsAnywhere('onboarding.consent.agree') }))
-  await user.click(screen.getByRole('button', { name: words('onboarding.consent.continue') }))
-  await user.click(await screen.findByRole('radio', { name: wordsAnywhere('onboarding.roster.night') }))
-  await user.click(screen.getByRole('button', { name: words('common.continue') }))
-  await user.click(await screen.findByRole('button', { name: words('onboarding.program.start') }))
-  await screen.findByRole('heading', { name: words('today.title') })
+  await agreeAndSetUp(user)
   return user
 }
 
@@ -145,6 +141,13 @@ async function logBloodPressure(user: UserEvent, top: number, bottom: number) {
 }
 
 const nextUpCards = () => screen.queryAllByRole('region', { name: words('today.nextUp.label') })
+
+/** The "Your starting checks" card, once it is offering the check we are waiting for. */
+async function startingCard(check: string): Promise<HTMLElement> {
+  const card = await screen.findByRole('region', { name: starting.title })
+  await within(card).findByText(check)
+  return card
+}
 
 /** The one "next up" card, once it has the heading we are waiting for. */
 async function nextUpCard(title: string): Promise<HTMLElement> {
@@ -357,31 +360,54 @@ describe('My GP list', () => {
   })
 })
 
-describe('The "next up" card on Today', () => {
-  it('shows one card at a time: in the demo, the snore check', async () => {
+describe('The starting checks and the "next up" card on Today', () => {
+  it('offers the one starting check the demo driver has left, and does not ask for it twice', async () => {
     const user = await openDemo()
-    const card = await nextUpCard(longHaul.yearly.snoreCheck.title)
+    const card = await startingCard(snore.name)
+    expect(within(card).getByText(words('today.starting.count', { done: 4, total: starting.order.length }))).toBeInTheDocument()
     expect(within(card).getByText(longHaul.yearly.snoreCheck.text)).toBeInTheDocument()
+    // The yearly card for the same check waits its turn, so the screen asks once.
+    expect(nextUpCards()).toHaveLength(0)
 
     await user.click(within(card).getByRole('button', { name: words('common.start') }))
     await screen.findByRole('heading', { level: 1, name: snore.name })
   })
 
-  it('"Not now" puts a card away, and it stays away', async () => {
+  it('"Not now" puts a starting check away, and it stays away', async () => {
     const user = await openDemo()
-    const card = await nextUpCard(longHaul.yearly.snoreCheck.title)
+    const card = await startingCard(snore.name)
     await user.click(within(card).getByRole('button', { name: words('common.notNow') }))
-    await waitFor(() => expect(screen.queryByRole('heading', { name: longHaul.yearly.snoreCheck.title })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('region', { name: starting.title })).toBeNull())
+    // The yearly card for the check that was just put off does not pop up in its place.
+    expect(screen.queryByRole('heading', { name: longHaul.yearly.snoreCheck.title })).toBeNull()
     expect(nextUpCards().length).toBeLessThanOrEqual(1)
 
     await openTab(user, 'body')
     await openTab(user, 'today')
+    expect(screen.queryByRole('region', { name: starting.title })).toBeNull()
     expect(screen.queryByRole('heading', { name: longHaul.yearly.snoreCheck.title })).toBeNull()
   })
 
-  it('puts a GP reminder first after a high reading, and "Not now" lets the next card through', async () => {
+  it('lets the monthly service through once the last starting check is put off', async () => {
     const user = await openDemo()
-    await nextUpCard(longHaul.yearly.snoreCheck.title)
+    // Make the demo driver's waist reading old enough to be due for its monthly check.
+    await inDemoStore(async (db) => {
+      const waist = (await db.bodyEntries.toArray()).filter((e) => e.measure === 'waist')
+      expect(waist.length).toBeGreaterThan(0)
+      await db.bodyEntries.bulkPut(waist.map((e) => ({ ...e, localDate: '2026-01-05' })))
+    })
+    const card = await startingCard(snore.name)
+    // While the starting check is on offer, the monthly service waits.
+    expect(screen.queryByRole('heading', { name: longHaul.service.title })).toBeNull()
+
+    await user.click(within(card).getByRole('button', { name: words('common.notNow') }))
+    const service = await nextUpCard(longHaul.service.title)
+    expect(within(service).getByRole('button', { name: words('body.add.waist') })).toBeInTheDocument()
+  })
+
+  it('puts a GP reminder first after a high reading, and "Not now" takes nothing off the GP list', async () => {
+    const user = await openDemo()
+    await startingCard(snore.name)
     const high = content.bloodPressure.bands.find((b) => b.id === 'bp-high')!
     expect(high.action).toBe('gp')
     await logBloodPressure(user, 152, 94)
@@ -391,9 +417,11 @@ describe('The "next up" card on Today', () => {
     expect(within(card).getByText(gpList.reminder.listLead)).toBeInTheDocument()
     expect(within(card).getByText(topic('bp').name)).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: words('gp.open') })).toBeInTheDocument()
+    // The reminder does not hide the starting checks. They stay on the screen under it.
+    await startingCard(snore.name)
 
     await user.click(within(card).getByRole('button', { name: words('common.notNow') }))
-    await nextUpCard(longHaul.yearly.snoreCheck.title)
+    await waitFor(() => expect(nextUpCards()).toHaveLength(0))
     // Putting the reminder off takes nothing off the list itself.
     await openFromMore(user, 'gpList')
     expect(await screen.findByText(topic('bp').ask)).toBeInTheDocument()
@@ -415,18 +443,46 @@ describe('The "next up" card on Today', () => {
     expect(within(await screen.findByRole('alert')).getByRole('heading', { name: safetyCard('urgent').title })).toBeInTheDocument()
   })
 
-  it('gives a brand-new driver the snore check first, then the first-week goal', async () => {
+  it('gives a brand-new driver the starting checks one at a time, and the first-week goal on the pit stop card', async () => {
+    const backend = new FakeBackend()
+    // This driver skipped the 2-minute check in set-up, so all five are still to do.
+    const user = await newDriver(backend)
+    const first = await startingCard(words('body.measure.sleep'))
+    expect(within(first).getByText(words('today.starting.count', { done: 0, total: starting.order.length }))).toBeInTheDocument()
+    expect(within(first).getByRole('button', { name: words('body.add.sleep') })).toBeInTheDocument()
+
+    // "Not now" puts off that one check only. The card moves on to the next.
+    await user.click(within(first).getByRole('button', { name: words('common.notNow') }))
+    const second = await startingCard(snore.name)
+    expect(within(second).getByRole('button', { name: words('common.start') })).toBeInTheDocument()
+    // Nothing else asks for a check while the card is offering one.
+    expect(nextUpCards()).toHaveLength(0)
+
+    // The first-week goal sits on the pit stop card, because the pit stop is how a day gets counted.
+    const pitStop = within(screen.getByRole('region', { name: words('today.pitStop.title') }))
+    expect(pitStop.getByText(wordsAnywhere('today.nextUp.firstWeekCount', { done: 0, goal: longHaul.firstWeek.goalDays }))).toBeInTheDocument()
+    expect(pitStop.getByText(longHaul.firstWeek.text)).toBeInTheDocument()
+    expect(pitStop.getByRole('progressbar', { name: words('today.nextUp.firstWeekProgress') })).toBeInTheDocument()
+  })
+
+  it('takes a starting check off the card once it is done, and comes back to Today for the next one', async () => {
     const backend = new FakeBackend()
     const user = await newDriver(backend)
-    const first = await nextUpCard(longHaul.yearly.snoreCheck.title)
+    const first = await startingCard(words('body.measure.sleep'))
+    // Put sleep off, and the card moves on to the snore check.
     await user.click(within(first).getByRole('button', { name: words('common.notNow') }))
+    const second = await startingCard(snore.name)
+    await user.click(within(second).getByRole('button', { name: words('common.start') }))
+    await screen.findByRole('heading', { level: 1, name: snore.name })
+    await answerSnoreCheck(user, [])
+    await user.click(screen.getByRole('button', { name: words('snore.save') }))
+    await screen.findByText(words('snore.savedNote'))
 
-    const week = await nextUpCard(longHaul.firstWeek.title)
-    expect(within(week).getByText(longHaul.firstWeek.text)).toBeInTheDocument()
-    expect(within(week).getByText(wordsAnywhere('today.nextUp.firstWeekDay', { day: 1, days: longHaul.firstWeek.days }))).toBeInTheDocument()
-    expect(within(week).getByRole('progressbar', { name: words('today.nextUp.firstWeekProgress') })).toBeInTheDocument()
-    // The first-week card is a goal, not a job: there is nothing on it to put off.
-    expect(within(week).queryByRole('button')).toBeNull()
+    // A check opened from the Today screen goes back to it, where the next one is waiting.
+    await user.click(screen.getByRole('button', { name: words('common.backToToday') }))
+    await screen.findByRole('heading', { level: 1, name: words('today.title') })
+    const third = await startingCard(words('body.measure.diabetes'))
+    expect(within(third).getByText(words('today.starting.count', { done: 1, total: starting.order.length }))).toBeInTheDocument()
   })
 })
 

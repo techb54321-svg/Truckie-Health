@@ -24,6 +24,11 @@ export interface MeasureNow {
   bmi: number | null
   /** Sleep only: how many days the average covers. */
   sleepAverage: number | null
+  /**
+   * The driver's first reading, tidied like valueText, so the screen can say "Started at 108".
+   * null until there are readings on two different days. Not used for sleep, which is an average.
+   */
+  startedAt: string | null
 }
 
 const tidy = (n: number) => String(Math.round(n * 10) / 10)
@@ -31,14 +36,17 @@ const tidy = (n: number) => String(Math.round(n * 10) / 10)
 export function measureNow(content: Content, measure: BodyMeasure, all: readonly BodyEntry[], settings: Pick<DriverSettings, 'sex' | 'heightCm'>, today: LocalDate): MeasureNow {
   const entries = all.filter((e) => e.measure === measure && !e.deleted).sort((a, b) => a.takenAt.localeCompare(b.takenAt))
   const latest = latestEntry(entries, measure)
-  const base: MeasureNow = { measure, latest, band: null, valueText: null, needs: null, trend: [], bmi: null, sleepAverage: null }
+  const base: MeasureNow = { measure, latest, band: null, valueText: null, needs: null, trend: [], bmi: null, sleepAverage: null, startedAt: null }
   if (!latest) return base
   const recent = entries.slice(-12)
+  const first = entries[0]
+  const earlier = first && first.localDate !== latest.localDate ? first : null
 
   if (measure === 'bp') {
     if (latest.systolic === null || latest.diastolic === null) return base
     return {
       ...base,
+      startedAt: earlier && earlier.systolic !== null && earlier.diastolic !== null ? `${earlier.systolic}/${earlier.diastolic}` : null,
       band: classifyBp(content.bloodPressure, latest.systolic, latest.diastolic),
       valueText: `${latest.systolic}/${latest.diastolic}`,
       trend: recent.map((e) => e.systolic).filter((v) => v !== null),
@@ -46,13 +54,15 @@ export function measureNow(content: Content, measure: BodyMeasure, all: readonly
   }
   if (latest.value === null) return base
   const trend = recent.map((e) => e.value).filter((v) => v !== null)
+  const startedAt = earlier && earlier.value !== null ? tidy(earlier.value) : null
 
   if (measure === 'waist') {
-    return { ...base, band: classifyWaist(content.waist, latest.value, settings.sex), valueText: tidy(latest.value), needs: settings.sex ? null : 'sex', trend }
+    return { ...base, startedAt, band: classifyWaist(content.waist, latest.value, settings.sex), valueText: tidy(latest.value), needs: settings.sex ? null : 'sex', trend }
   }
   if (measure === 'weight') {
     return {
       ...base,
+      startedAt,
       band: classifyWeight(content.weight, latest.value, settings.heightCm),
       valueText: tidy(latest.value),
       needs: settings.heightCm ? null : 'height',

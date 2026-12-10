@@ -2,13 +2,13 @@
 
 Everything to settle before real drivers use Truckie Health, and the questions that are still open.
 
-Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 10 December 2026 for the upgrade: the Stops map, the pit stop, the lap of Australia and the moving pictures. The new items are in [Part 10](#part-10-the-upgrade-map-pit-stop-lap-and-pictures). Updated again on 10 December 2026 after the evidence review: the snore check, the GP list, the "next up" card, free phone coaching and the "Why it is built this way" page. Those items are in [Part 11](#part-11-after-the-evidence-review).
+Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 10 December 2026 for the upgrade: the Stops map, the pit stop, the lap of Australia and the moving pictures. The new items are in [Part 10](#part-10-the-upgrade-map-pit-stop-lap-and-pictures). Updated again on 10 December 2026 after the evidence review: the snore check, the GP list, the "next up" card, free phone coaching and the "Why it is built this way" page. Those items are in [Part 11](#part-11-after-the-evidence-review). Updated a third time on 10 December 2026 for the new front door: the 2-minute first check, the two lights on Today and the starting checks. Those items are in [Part 12](#part-12-the-front-door).
 
 ## Read this first
 
 - **The app is a demo.** It is built to be shown to people with made-up data. It is not ready for real health information.
 - **This is not legal advice.** The legal points below came from search summaries or from memory, because the regulators' websites could not be opened from the build machine. Each one needs a lawyer or the regulator itself.
-- **No health content has been clinically reviewed.** On 10 December 2026, 0 of 24 sections were signed off. The top of the [review sheet](health-content/REVIEW.md) always shows the current count.
+- **No health content has been clinically reviewed.** On 10 December 2026, 0 of 25 sections were signed off. The top of the [review sheet](health-content/REVIEW.md) always shows the current count.
 - Every source was looked at on 9 or 10 December 2026. Web pages change, so check again before launch.
 - Most items say what we found, what the app does now, and what you need to do.
 
@@ -21,18 +21,20 @@ Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 1
 3. If the AI coach is switched on, read a good sample of real answers first. ([item 14](#14-ai-coach))
 4. Read the credits and licences for the map. ([item 25](#25-the-map-credits-and-licences))
 5. Decide whether the snore check goes in front of people before a clinician and a regulatory adviser have seen it. It is one setting. ([item 30](#30-the-snore-check-is-it-still-general-wellbeing))
+6. Decide whether a visitor to the public demo may put in their own answers before a clinician has seen the wording. It is one setting. ([item 38](#38-the-public-demo-now-takes-a-visitors-own-answers))
 
 **Before any real driver uses it:**
 
-6. Check the AUSDRISK questions word for word against the official form. ([item 2](#2-ausdrisk-check-every-word-against-the-official-form))
-7. Get advice on whether the app is a "medical device". ([item 3](#3-is-the-app-a-medical-device-tga-rules))
-8. Get a privacy lawyer to check the app against Australian privacy law. ([item 4](#4-privacy-law))
-9. Have a clinician review all 24 sections and answer the 65 questions. ([item 5](#5-clinical-review-of-every-section))
-10. Replace or review the placeholder content. ([item 6](#6-placeholder-content))
-11. Check every phone number again. ([item 8](#8-phone-numbers-and-opening-hours))
-12. Finish the security and set-up jobs in [Part 2](#part-2-security-and-set-up-jobs).
-13. Finish the map jobs in [Part 10](#part-10-the-upgrade-map-pit-stop-lap-and-pictures): choose a map service for street detail, have the stops checked, and have the location wording checked.
-14. Finish the jobs in [Part 11](#part-11-after-the-evidence-review): have the licence wording checked, have a lawyer check the privacy promises, check the coaching lines, and plan how to measure whether the app works.
+7. Check the AUSDRISK questions word for word against the official form. ([item 2](#2-ausdrisk-check-every-word-against-the-official-form))
+8. Get advice on whether the app is a "medical device". ([item 3](#3-is-the-app-a-medical-device-tga-rules))
+9. Get a privacy lawyer to check the app against Australian privacy law. ([item 4](#4-privacy-law))
+10. Have a clinician review all 25 sections and answer the 73 questions. ([item 5](#5-clinical-review-of-every-section))
+11. Replace or review the placeholder content. ([item 6](#6-placeholder-content))
+12. Check every phone number again. ([item 8](#8-phone-numbers-and-opening-hours))
+13. Finish the security and set-up jobs in [Part 2](#part-2-security-and-set-up-jobs).
+14. Finish the map jobs in [Part 10](#part-10-the-upgrade-map-pit-stop-lap-and-pictures): choose a map service for street detail, have the stops checked, and have the location wording checked.
+15. Finish the jobs in [Part 11](#part-11-after-the-evidence-review): have the licence wording checked, have a lawyer check the privacy promises, check the coaching lines, and plan how to measure whether the app works.
+16. Finish the jobs in [Part 12](#part-12-the-front-door): have the two lights and the first check reviewed, and watch a few drivers open the app for the first time.
 
 ---
 
@@ -127,7 +129,7 @@ Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 1
 
 ### 5. Clinical review of every section
 
-- **Where things stand:** 0 of 24 sections are marked "clinically reviewed". Two sections came with the upgrade: the drawings for the routines, and the pit stop. Five more came after the evidence review: the snore check, the GP list, the long haul cards, free phone coaching, and the "Why it is built this way" page. The app is built so nothing can be marked reviewed without a named reviewer, a date and a fingerprint of the exact content checked. If the content changes afterwards, a test fails until it is reviewed again.
+- **Where things stand:** 0 of 25 sections are marked "clinically reviewed". Two sections came with the upgrade: the drawings for the routines, and the pit stop. Five more came after the evidence review: the snore check, the GP list, the long haul cards, free phone coaching, and the "Why it is built this way" page. One more came with the new front door: the two goals, the starting checks and the first program. The app is built so nothing can be marked reviewed without a named reviewer, a date and a fingerprint of the exact content checked. If the content changes afterwards, a test fails until it is reviewed again.
 - **What you need to do:** review [health-content/REVIEW.md](health-content/REVIEW.md), starting with "Questions for the reviewer". Sign each section off by following "How to mark a file as clinically reviewed" in [health-content/README.md](health-content/README.md).
 - [Part 4](#part-4-for-the-clinical-reviewer) below gathers the points that are easy to miss.
 
@@ -140,7 +142,7 @@ These were made up for the demo. They are not from a source.
 | The 5-minute routines (every movement, time and safety note) | A physio or exercise physiologist | 14. 5-minute routines |
 | The moving drawing for each routine step. They are simple stick-person drawings made for the demo | A physio or exercise physiologist, watching each one in the app. Replace them with real photos or video when you can | 15. Drawings for the 5-minute routines |
 | The pit stop: which routines it offers at each point in a shift, and when it goes gently | A clinician | 16. Pit stop |
-| The programs (names, lengths and plans) | Replace with programs designed with coaches | 17. Programs |
+| The programs (names, lengths and plans), including the new "Sleep first" | Replace with programs designed with coaches | 17. Programs |
 | The roadhouse and fast-food guide (every pick and light) | A dietitian, against current menus | 18. Roadhouse and fast-food guide |
 | The daily tasks and habits | A clinician: safe, sensible and realistic for drivers? | 12. Daily tasks<br>13. Habits |
 | The daily check-in questions and follow-up messages | A clinician, especially Mind and Check-ups | 9. Daily check-in questions |
@@ -148,6 +150,7 @@ These were made up for the demo. They are not from a source.
 | The snore check's five questions. They are our own wording of the signs on two health pages, not a tested questionnaire | A GP or sleep physician | 20. Snore check: signs of sleep apnoea |
 | The GP list: how long each reminder stays quiet, and the questions a driver could ask | A GP | 21. GP list: follow-up after a red light |
 | The first-week goal, the welcome back and the monthly service. Every number is our own | A clinician, and a few drivers | 22. Long haul: first week, welcome back and regular checks |
+| The front door: the two groups of lights, the five starting checks and their order, the rules for the first program, and the "Tired right now?" help. All our own choices | A clinician, and a few drivers | 25. Front door: the two goals, the starting checks and the first program |
 | The made-up demo driver and the sample AI replies in the demo | Nobody. They are only for the demo | |
 
 ### 7. Business names in the food guide and on the map
@@ -192,7 +195,7 @@ These were made up for the demo. They are not from a source.
 | Password reset | **Not built.** Supabase's built-in email only reaches your own team, at 2 emails an hour. | Sign up for an email sending service, connect it to Supabase, and have the reset screens built. |
 | Access code | One shared code, good for 500 people. | Phase 3 replaces it with a code for each company. |
 | Passwords | At least 10 characters. | Consider Supabase's check against leaked passwords (a paid plan). |
-| The demo strip and the "Try the demo" button | On. | Change `demoBuild` to `false` in `app.settings.ts`. The strip then only shows while someone is trying the made-up driver. Decide whether to keep the demo button. |
+| The demo strip and the demo buttons | On. Once accounts are switched on, "Create account" becomes the big button, "Start my 2-minute check" goes, and "See a driver one month in" stays as a smaller button. | Change `demoBuild` to `false` in `app.settings.ts`. The strip then only shows while someone is in the demo. Decide whether to keep the made-up driver (`demoMode`). |
 
 ### 12. Where things really run and are kept
 
@@ -258,6 +261,10 @@ Nothing has been tried by a driver yet. Before launch, watch a few drivers use i
 13. Do you want reminders? Drivers in one trial asked for more contact. My suggestion is one a day at most, switched on by the driver, at a time they pick. Today the app sends none.
 14. In Phase 2, should a coach ever see a driver's snore check result or GP list? The app now tells drivers "Only you can see this", so my plan is no. ([item 32](#32-the-privacy-promises-the-app-now-makes))
 15. How do you want to measure whether the app works, and with whom? ([item 36](#36-measuring-whether-it-works))
+16. Are the thirteen choices I made for the new front door right? They are in [PLAN.md](PLAN.md), section 13.
+17. May a visitor to the public demo put in their own answers ("Start my 2-minute check") before a clinician has reviewed the wording? What they enter stays on their own phone. One switch turns it off. ([item 38](#38-the-public-demo-now-takes-a-visitors-own-answers))
+18. Your brief put the quick check-in on the Today screen. It is now one tap away, inside the pit stop, so that Today has one main button. Is that right, or do you want it on Today as well? ([item 41](#41-today-has-less-on-it-check-that-nothing-got-lost))
+19. Are the goal and the slogan right? "Sleep better. Feel better. Stay on the road." and "Helps you sleep better and look after your waist, blood pressure and diabetes risk." ([item 39](#39-the-first-check-and-where-you-stand))
 
 ### Choices I made that are easy to change
 
@@ -290,17 +297,23 @@ Tell me if you want any of these changed.
 | The GP list: "Not now" hides a reminder for 14 days (3 days for "see your GP soon"). "Been yet?" is asked 14 days after "I've booked". The same thing stays quiet for 90 days after "I've been" and 180 days after "Stop reminding me". | `health-content/follow-up.ts` |
 | Nothing on the GP list earns points. | `src/domain/points-rules.json` has no award for it |
 | The first-week goal is 5 days out of 7. "Good to see you back" shows after 3 days away. The monthly service is every 28 days. "Not now" hides a card for 14 days. | `health-content/long-haul.ts` |
-| Today shows one "next up" card at a time, with a GP reminder always first. | `src/domain/long-haul.ts` |
+| Today shows one "next up" card at a time, with a GP reminder always first. The "Your starting checks" card is separate. While it is offering a check, the yearly checks and the monthly service wait. | `src/domain/long-haul.ts` and `src/features/today/NextUp.tsx` |
 | The new trophies count weeks, not days in a row. | `src/domain/trophies.ts` |
+| Each part of the new front door has its own off switch: `startingCheck`, `whereYouStand`, `tiredNow`, `demoFreshStart`. | `app.settings.ts` |
+| The slogan under the app's name. | `tagline` in `app.settings.ts` |
+| The line under the slogan, and the three "How it works" steps. | `src/locales/en-AU/auth.json` |
+| The two groups of lights and what is in each. The five starting checks and their order. The hours on the one-tap sleep buttons. The rules for the first program. | `health-content/front-door.ts` |
+| A starting check put off with "Not now" stays away for 14 days, like the other cards. | `health-content/long-haul.ts` |
+| Logging sleep earns 10 points once a week, however often it is logged. | `src/domain/points-rules.json` |
 | You, as admin, cannot read a driver's health entries inside the app. | The database locks |
 
-The 13 assumptions in [PLAN.md](PLAN.md) (section 7) still stand. Section 11 adds nine choices made for the upgrade, and section 12 adds eleven made after the evidence review. Tell me if any are wrong.
+The 13 assumptions in [PLAN.md](PLAN.md) (section 7) still stand. Section 11 adds nine choices made for the upgrade, section 12 adds eleven made after the evidence review, and section 13 adds thirteen made for the new front door. Tell me if any are wrong.
 
 ---
 
 ## Part 4. For the clinical reviewer
 
-The review sheet's "Questions for the reviewer" lists 65 points, each with its section. In short:
+The review sheet's "Questions for the reviewer" lists 73 points, each with its section. In short:
 
 | Topic | Questions | What they are about |
 | --- | --- | --- |
@@ -323,6 +336,7 @@ The review sheet's "Questions for the reviewer" lists 65 points, each with its s
 | Long haul | 49 to 54 | The first-week goal, the welcome back, how often to log numbers, drivers with no blood pressure machine, the order of the cards, and reminders |
 | Free phone coaching | 55 to 60 | The numbers and "who it is for" lines, three places with no service confirmed, Western Australia, whether the services suit drivers, and people living with diabetes |
 | Why it is built this way | 61 to 65 | Every "found" line against its paper, how sure to sound, the crash figure, the gaps list, and who should see the page |
+| The front door | 66 to 73 | The two groups of lights, showing the worst light in a group, the five starting checks, sleep logged in whole hours, a light from one sleep, the first program, the "Tired right now?" help, and the slogan |
 
 ### Smaller choices of our own to confirm
 
@@ -715,6 +729,49 @@ This is the honest gap. I found no trial that tested an app like this with Austr
 - **What the app does now:** one new routine, "Brisk bursts walk": five minutes of walking, with three short brisk bursts at an effort where "you can still talk". No routine in the app asks for a hard, out-of-breath effort. The others are stretches, an easy walk, slow squats and calf raises, and breathing.
 - **What we found:** a pilot study of 44 delivery drivers in Brisbane found one short, hard exercise session three times a week improved fitness. It began with supervision. The app has no supervision, so it does not copy it. Australian sources disagree on who should see a doctor before starting to exercise (row 13 under [Where sources disagree](#where-sources-disagree)).
 - **What you need to do:** have a physio or exercise physiologist answer questions 29 to 31 on the review sheet (section 14): whether to offer anything harder, and what screening should come first. A set of six screening questions exists (the Adult Pre-Exercise Screening System). It is other people's work and would need to be credited properly.
+
+---
+
+## Part 12. The front door
+
+Added on 10 December 2026. What these parts are, and the choices made for them, is in [PLAN.md](PLAN.md), section 13. Each has its own off switch in `app.settings.ts`: `startingCheck`, `whereYouStand`, `tiredNow` and `demoFreshStart`.
+
+### 38. The public demo now takes a visitor's own answers
+
+- **What the app does now:** the welcome screen has two buttons. "See a driver one month in" opens the made-up driver, as before. "Start my 2-minute check" lets a visitor go through the app as themselves: the consent screen, their usual week, their last sleep, the snore check questions, and anything they log afterwards.
+- **Where their answers go:** nowhere. The demo has no server. What a visitor enters is kept in the browser on their own phone. Every screen says "Demo. Saved on this phone only." The consent screen says: "The health information in it is still waiting for a clinical check." Starting again, opening the made-up driver or leaving the demo wipes it. So does "Delete" under Privacy.
+- **The risk:** a real person can now get a real-looking result, such as a red sleep light or "Worth raising with your GP", from wording no clinician has signed off. Before this, the public link could only show made-up numbers.
+- **Not checked:** whether a demo that keeps a visitor's answers on their own phone, and sends them nowhere, needs anything more under privacy law than the consent screen it shows now. That is a question for your privacy lawyer ([item 4](#4-privacy-law)).
+- **What you need to do:** decide whether you are comfortable with this while the clinical review is still to come (question 17 in [Part 3](#part-3-open-questions-for-you)). To turn it off, set `demoFreshStart` to `false` in `app.settings.ts`. The public link then shows the made-up driver only.
+
+### 39. The first check and "Where you stand"
+
+- **What the app does now:** a new driver gets six short steps: the consent screen, their usual week, one tap for how long their last sleep was, the five snore check questions, "Where you stand", and one suggested program. Every health question can be skipped. Nothing from the check is saved until the driver taps "Save and carry on".
+- **It adds no new numbers.** The sleep light uses the cut-offs already in the sleep section. The snore check is the one from [item 30](#30-the-snore-check-is-it-still-general-wellbeing), with the same result and the same cards. Only its result is kept, never the answers.
+- **Our own choices, all for review:** a sleep light from a single sleep, which the screen says in words. No "See your GP" card on this screen for one short sleep. Sleep in whole hours, from "3 or less" to "10 or more". Which program is suggested first. They are questions 69 to 71 on the review sheet (section 25).
+- **The slogan and the goal** are a promise of sorts: "Sleep better. Feel better. Stay on the road." Nobody has shown that this app does that ([item 35](#35-the-evidence-page-and-what-may-be-claimed)). The welcome screen says "Helps you", not "will". Question 73 on the review sheet asks whether that is fair.
+- **What you need to do:**
+  1. Have a clinician answer questions 66 to 73 on the review sheet.
+  2. Show the welcome screen and "Where you stand" to the regulatory adviser along with the other screens in [item 3](#3-is-the-app-a-medical-device-tga-rules).
+  3. Watch five drivers open the app for the first time. Does the check take about two minutes? Can each of them say, afterwards, what the app is for?
+  - To take the first check out, set `startingCheck` to `false`. Set-up goes back to consent, the usual week and picking a program.
+
+### 40. The two lights show the worst in each group
+
+- **What the app does now:** Today has two lights. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Each shows the worst light in its group, with the words "Good", "Keep an eye on it" or "Act on this", and how many in the group are not checked yet. Body check is laid out in the same two groups.
+- **It is not a score.** No number is worked out, and nothing is added up. A group with nothing checked shows "No light yet".
+- **The risk:** a green light on a group can look like an all-clear when part of the group has not been checked. The light says "1 not checked yet" underneath, but it is small. The snore check never gives a green light, so "Sleep: Good" always comes from sleep hours alone.
+- **Also for the regulatory adviser:** rolling several readings up into one light is a step closer to "interpreting" a person's health than showing each reading on its own ([item 3](#3-is-the-app-a-medical-device-tga-rules)).
+- **What you need to do:** have a clinician answer questions 66 and 67 on the review sheet. To go back to one flat list of numbers, set `whereYouStand` to `false`.
+
+### 41. Today has less on it: check that nothing got lost
+
+- **What moved:** the quick check-in is inside the pit stop. The lap of Australia and the tip for the day are on the pit stop's end screen. Meal times are at the top of the Food guide. Habits are under More. Points and the streak are one row at the bottom of Today, in words. Nothing was removed from the app.
+- **Your brief put the check-in on the Today screen.** It is now one tap away. That is question 18 in [Part 3](#part-3-open-questions-for-you).
+- **Only one card asks for a check at a time.** While "Your starting checks" is offering one, the yearly checks and the monthly service wait. A driver who taps "Not now" on a starting check is not asked for it by another card for 14 days. A "See your GP" reminder never waits.
+- **"Tired right now?" is new,** and repeats advice already in the app: stop and rest, a short nap, a walk before driving again, and the snore check if it happens a lot. Like every screen, it is behind the "Are you parked?" check. Question 72 on the review sheet asks whether anything is missing.
+- **Safety has not changed.** The safety cards still show with every red reading. The parked check, the big buttons and the text sizes are as before, and the tests for them now cover the new screens.
+- **What you need to do:** try it with drivers. Do they find the check-in? Do they miss anything that moved? To take the row out, set `tiredNow` to `false`.
 
 ---
 

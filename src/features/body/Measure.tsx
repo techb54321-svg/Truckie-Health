@@ -24,6 +24,7 @@ import { cardForAction, Disclaimer, SafetyCardView } from '../../ui/SafetyCard.t
 import { Screen } from '../../ui/Screen.tsx'
 import { Sheet } from '../../ui/Sheet.tsx'
 import { measureFromRoute, measureNow, sleepPerDay } from './summary.ts'
+import { useWayBack } from './way-back.ts'
 
 type Range = '1m' | '3m' | '1y' | 'all'
 const RANGE_DAYS: Record<Exclude<Range, 'all'>, number> = { '1m': 30, '3m': 91, '1y': 365 }
@@ -48,6 +49,7 @@ export function Measure() {
   const content = useContent()
   const today = useToday()
   const settings = useSettings()
+  const wayBack = useWayBack()
   const { showAwards } = useToast()
   const all = useLiveQuery(() => repo.db.bodyEntries.toArray(), [repo])
   const [pickedRange, setRange] = useState<Range | null>(null)
@@ -61,7 +63,7 @@ export function Measure() {
 
   if (!measure) return <Navigate to="/body" replace />
   const title = t(`body.measure.${measure}`)
-  if (!settings || !all) return <Screen title={title} back="/body">{null}</Screen>
+  if (!settings || !all) return <Screen title={title} back={wayBack.to}>{null}</Screen>
 
   const mine = all.filter((e) => e.measure === measure && !e.deleted).sort((a, b) => b.takenAt.localeCompare(a.takenAt))
   const now = measureNow(content, measure, all, settings, today)
@@ -131,7 +133,7 @@ export function Measure() {
   return (
     <Screen
       title={title}
-      back="/body"
+      back={wayBack.to}
       footer={
         <Button size="xl" full icon={<Plus aria-hidden className="size-7" />} onClick={openAdd}>
           {t(`body.add.${measure}`)}
@@ -219,6 +221,7 @@ export function Measure() {
 
       <SectionTitle>{t('body.historyTitle')}</SectionTitle>
       <Chips
+        wrap
         label={t('body.rangeLabel')}
         value={range}
         onChange={setRange}

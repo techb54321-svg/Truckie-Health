@@ -18,6 +18,7 @@ const meta: ContentMeta = {
     'Placeholder programs. The names, lengths and plans are made up for the demo.',
     'Replace with real programs designed with coaches.',
     'ADDED after the evidence review: the "Brisk bursts walk" routine joins the Move more program. In the studies, drivers who took part a lot in the first weeks did best, so every program starts small. The first-week goal is in the long haul section.',
+    'ADDED with the new front door: a "Sleep first" program, for drivers who are short on sleep on any roster. It is a placeholder like the others, and uses tasks and routines that were already in the app. Which program the app suggests first is in the front door section.',
   ].join('\n'),
   sources: [S.placeholder],
 }
@@ -95,6 +96,20 @@ export const programs = {
         ['checkups', 'move', 'eat'],
       ],
       routines: ['calm-breathing', 'walk-loop', 'seat-reset'],
+    },
+    {
+      id: 'sleep-first',
+      name: 'Sleep first',
+      summary: 'Protect your sleep, whatever the roster.',
+      days: 21,
+      focus: ['sleep', 'mind'],
+      plan: [
+        ['sleep', 'sleep', 'move'],
+        ['sleep', 'eat', 'mind'],
+        ['sleep', 'sleep', 'checkups'],
+        ['sleep', 'move', 'mind'],
+      ],
+      routines: ['wind-down', 'calm-breathing', 'wake-up'],
     },
   ],
 } as const

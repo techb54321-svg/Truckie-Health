@@ -4,7 +4,7 @@ Three jobs, in order. Stop after any of them.
 
 | Job | What you get | Time | Cost |
 | --- | --- | --- | --- |
-| [A. Put the demo on the web](#a-put-the-demo-on-the-web) | The app opens on any phone. "Try the demo" works. Nothing leaves the phone. | 2 minutes | Free |
+| [A. Put the demo on the web](#a-put-the-demo-on-the-web) | The app opens on any phone. Both demo buttons work. Nothing leaves the phone. | 2 minutes | Free |
 | [B. Switch on real accounts](#b-switch-on-real-accounts) | People can sign up with an access code. Their entries are saved in a database in Sydney. | About 20 minutes | Free at this size |
 | [C. Switch on the AI coach](#c-switch-on-the-ai-coach) | The AI coach answers for signed-in people. | About 10 minutes | About 1 to 2 US cents a message |
 
@@ -38,7 +38,7 @@ From now on it is published again by itself every time the files change.
 
 1. Open **Chrome** and go to the address above.
 2. Answer **Are you parked?** with **Yes, I'm parked**.
-3. Tap **Try the demo**. It loads a made-up driver with a few weeks of history.
+3. Tap **Start my 2-minute check** to go through the app as a new driver, or **See a driver one month in** to open a made-up driver with a few weeks of history.
 
 To put it on the home screen like an app: tap **Install the app** on the welcome screen. If that button is not there, tap Chrome's menu (the three dots, top right) and choose **Add to Home screen** or **Install app**.
 

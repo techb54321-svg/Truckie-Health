@@ -1,5 +1,6 @@
 {
   "back": "Back",
+  "backToToday": "Back to Today",
   "close": "Close",
   "save": "Save",
   "cancel": "Cancel",
@@ -14,6 +15,8 @@
   "daysAgo_one": "{{count}} day ago",
   "daysAgo_other": "{{count}} days ago",
   "demoStrip": "Demo. Fake data only.",
+  "demoStripFresh": "Demo. Saved on this phone only.",
+  "demoStripWelcome": "Demo version",
   "offlineStrip": "No signal. Changes are saved on this phone.",
   "updateReady": "New version ready. Tap to update.",
   "notNow": "Not now",

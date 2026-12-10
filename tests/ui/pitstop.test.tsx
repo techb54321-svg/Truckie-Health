@@ -1,21 +1,27 @@
 /**
- * The pit stop and the Today screen's one-at-a-time check-in, tapped through the way a driver would.
+ * The pit stop and its one-at-a-time check-in, tapped through the way a driver would.
+ *
+ * The check-in lives inside the pit stop, one tap from the Today screen, so the Today screen
+ * stays short. (With the pit stop switched off it sits on Today: see upgrade-off.test.tsx.)
  *
  * The driver is the made-up demo driver. Today they have already checked in for Sleep and Eat
- * and ticked one task, so there is something left to do. The lap here is made up for the test.
+ * and ticked one task, so there is something left to do. They have not logged last night's
+ * sleep. The lap here is made up for the test.
  */
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { content } from '../../health-content/index.ts'
 import { App } from '../../src/app/App.tsx'
+import { DEMO_DB, TruckieDb } from '../../src/data/db.ts'
 import { FakeBackend } from '../../src/data/fake-backend.ts'
 import type { LapFile } from '../../src/domain/map-files.ts'
 import { pointsRules } from '../../src/domain/points.ts'
 import type * as MapData from '../../src/lib/map-data.ts'
 import { freshPhone } from './fresh.ts'
+import { sleepButton } from './set-up.ts'
 import { words, wordsPattern } from './words.ts'
 
 const LAP: LapFile = {
@@ -76,6 +82,44 @@ async function startPitStop(user: UserEvent, at?: 'start' | 'break' | 'end') {
   if (at) await user.click(await screen.findByRole('button', { name: moment(at).name }))
 }
 
+/** Opens the pit stop on its first step, the check-in. */
+async function openCheckin(): Promise<UserEvent> {
+  const user = await openToday('day')
+  // The questions are not on the Today screen itself.
+  expect(screen.queryByRole('group', { name: checkin('move').question })).toBeNull()
+  await startPitStop(user, 'break')
+  await screen.findByRole('heading', { level: 1, name: words('pitstop.checkin.title') })
+  return user
+}
+
+/** The sleep the demo driver has logged, read from the same store the app is using. */
+async function sleepLogged(): Promise<number[]> {
+  const db = new TruckieDb(DEMO_DB)
+  try {
+    const today = (await db.checkins.toArray()).map((row) => row.localDate).sort().at(-1)!
+    return (await db.bodyEntries.toArray()).filter((e) => e.measure === 'sleep' && !e.deleted && e.localDate === today).map((e) => e.value!)
+  } finally {
+    db.close()
+  }
+}
+
+const sleepTap = content.frontDoor.sleepTap
+
+/** Brings the Sleep question back up, the way a driver would: by tapping Sleep in the row along the top. */
+async function openSleepQuestion(user: UserEvent) {
+  await user.click(await screen.findByRole('button', { name: new RegExp(`^${areaName('sleep')}: `) }))
+  await screen.findByRole('group', { name: checkin('sleep').question })
+}
+
+/** Taps a number of hours under "About how many hours?". */
+async function tapHours(user: UserEvent, hours: number) {
+  const group = await screen.findByRole('group', { name: sleepTap.followUp })
+  const button = within(group).getByRole('button', { name: sleepButton(hours) })
+  // The buttons rest for a moment after an answer, so a double tap cannot land on them.
+  await waitFor(() => expect(button).toBeEnabled())
+  await user.click(button)
+}
+
 /** Taps through a routine that is playing, to its end. */
 async function playThrough(user: UserEvent, steps: number) {
   await screen.findByRole('timer')
@@ -85,9 +129,9 @@ async function playThrough(user: UserEvent, steps: number) {
 
 beforeEach(freshPhone)
 
-describe('The check-in on Today', () => {
+describe('The check-in, in the pit stop', () => {
   it('asks one question at a time, starting with the first one not answered yet', async () => {
-    const user = await openToday()
+    const user = await openCheckin()
     // Sleep and Eat are done, so Move comes up first. No other question is on the screen.
     expect(await screen.findByRole('group', { name: checkin('move').question })).toBeInTheDocument()
     expect(screen.getAllByRole('group')).toHaveLength(1)
@@ -101,7 +145,7 @@ describe('The check-in on Today', () => {
   })
 
   it('brings a question back to change the answer', async () => {
-    const user = await openToday()
+    const user = await openCheckin()
     await user.click(await screen.findByRole('button', { name: new RegExp(`^${areaName('eat')}: `) }))
     const question = await screen.findByRole('group', { name: checkin('eat').question })
     expect(within(question).getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
@@ -110,7 +154,7 @@ describe('The check-in on Today', () => {
   })
 
   it('always shows Lifeline with the Mind question, and keeps a "struggling" answer on the screen with its support card', async () => {
-    const user = await openToday()
+    const user = await openCheckin()
     await user.click(await chip('mind', words('today.checkin.notYet')))
     const lifeline = content.safety.supportLines[0]
     expect(await screen.findByRole('link', { name: new RegExp(lifeline.number) })).toHaveAttribute('href', `tel:${lifeline.tel}`)
@@ -129,12 +173,73 @@ describe('The check-in on Today', () => {
   })
 
   it('says so when all five are done', async () => {
-    const user = await openToday()
+    const user = await openCheckin()
     await answer(user, 'move', 1)
     await answer(user, 'mind', 1)
     await answer(user, 'checkups', 2)
     expect(await screen.findByText(words('today.checkin.allDone'))).toBeInTheDocument()
     expect(screen.queryByRole('group')).toBeNull()
+  })
+})
+
+describe('Sleep hours, logged with one tap in the check-in', () => {
+  it('asks "about how many hours" straight after the Sleep question, and saves the number tapped', async () => {
+    const user = await openCheckin()
+    expect(await sleepLogged()).toEqual([])
+    // The hours question only belongs with the Sleep question. It is not up for any other.
+    expect(screen.queryByRole('group', { name: sleepTap.followUp })).toBeNull()
+
+    // Answering the Sleep question keeps it on the screen, with the hours question under it.
+    await openSleepQuestion(user)
+    await answer(user, 'sleep', 1)
+    const hours = await screen.findByRole('group', { name: sleepTap.followUp })
+    expect(within(hours).getAllByRole('button')).toHaveLength(sleepTap.hours.length)
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    expect(screen.getByRole('group', { name: sleepTap.followUp })).toBeInTheDocument()
+
+    // One tap logs it and moves on. (Points for a body check number come once a week for each
+    // number, and this driver has logged sleep this week already, so no points pop up here.)
+    await tapHours(user, 6)
+    expect(await screen.findByRole('group', { name: checkin('move').question })).toBeInTheDocument()
+    expect(await sleepLogged()).toEqual([6])
+  })
+
+  it('never asks twice in a day: once sleep is logged it says so instead', async () => {
+    const user = await openCheckin()
+    await openSleepQuestion(user)
+    await answer(user, 'sleep', 2)
+    await tapHours(user, 3)
+    await screen.findByRole('group', { name: checkin('move').question })
+
+    await openSleepQuestion(user)
+    expect(await screen.findByText(sleepTap.logged)).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: sleepTap.followUp })).toBeNull()
+    // "3 or less" is saved as 3, and only once.
+    expect(await sleepLogged()).toEqual([3])
+  })
+
+  it('can be skipped with "Next", and then nothing is logged', async () => {
+    const user = await openCheckin()
+    await openSleepQuestion(user)
+    await screen.findByRole('group', { name: sleepTap.followUp })
+    await user.click(screen.getByRole('button', { name: words('today.checkin.next') }))
+    expect(await screen.findByRole('group', { name: checkin('move').question })).toBeInTheDocument()
+    expect(await sleepLogged()).toEqual([])
+  })
+
+  it('keeps a rough night on the screen with its message after the hours are tapped', async () => {
+    const user = await openCheckin()
+    await openSleepQuestion(user)
+    await answer(user, 'sleep', 0)
+    expect(await screen.findByText(checkin('sleep').afterRough)).toBeInTheDocument()
+    await tapHours(user, 4)
+    // The message does not vanish with the tap. The driver moves on when ready.
+    expect(await screen.findByText(sleepTap.logged)).toBeInTheDocument()
+    expect(screen.getByText(checkin('sleep').afterRough)).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: checkin('sleep').question })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: words('today.checkin.next') }))
+    expect(await screen.findByRole('group', { name: checkin('move').question })).toBeInTheDocument()
+    expect(await sleepLogged()).toEqual([4])
   })
 })
 
@@ -268,6 +373,8 @@ describe('The pit stop', () => {
     await user.click(screen.getByRole('button', { name: words('pitstop.leave') }))
     await screen.findByRole('heading', { name: words('today.title') })
     expect(await pointsOnToday()).toBe(before + pointsRules.awards.checkin)
-    expect(await chip('move', checkin('move').options[3])).toBeInTheDocument()
+    // Sleep and Eat were done before. Move makes three.
+    const card = screen.getByRole('region', { name: words('today.pitStop.title') })
+    expect(within(card).getByText(words('today.pitStop.count', { done: 3, total: content.checkins.items.length }))).toBeInTheDocument()
   })
 })

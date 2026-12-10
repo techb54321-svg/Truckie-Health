@@ -60,6 +60,7 @@ If you forget one of the first two, a test fails and tells you which command to 
 | `long-haul.ts` | The "next up" card on Today: the first-week goal, the welcome back, the monthly service and the yearly checks. |
 | `phone-coaching.ts` | The free phone coaching services: names, phone numbers and who each is for. |
 | `evidence.ts` | The "Why it is built this way" page: what the studies found and what the app does about it. |
+| `front-door.ts` | The front door: the two groups of lights ("Sleep", and "Waist and heart"), the five starting checks and their order, the one-tap sleep question, the "Where you stand" screen, the rules for the first program, and the "Tired right now?" help. |
 | `areas.ts` | The names of the five health areas. |
 | `sources.ts` | Every source used, with its link, the date it was looked at, and how well it was checked. |
 | `translations/` | Other languages, when they are added. |

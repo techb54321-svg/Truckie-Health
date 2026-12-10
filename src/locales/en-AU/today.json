@@ -3,11 +3,28 @@
   "greeting": "G'day, {{name}}",
   "greetingNoName": "G'day",
   "progressChip": "Streak: {{days}} days. Points: {{points}}. See your progress.",
+  "progressTitle": "Your progress",
+  "streakDays_one": "{{count}} day in a row",
+  "streakDays_other": "{{count}} days in a row",
+  "pointsLine_one": "{{points}} point",
+  "pointsLine_other": "{{points}} points",
   "shiftLabel": "Today's shift",
   "changeShift": "Change",
   "shiftSheetTitle": "What is today?",
   "shiftSheetText": "This changes today only. Your usual week stays the same.",
   "editRoster": "Change my usual week",
+  "stand": {
+    "averaging_one": "Averaging {{hours}} hour",
+    "averaging_other": "Averaging {{hours}} hours",
+    "missing_one": "{{count}} not checked yet",
+    "missing_other": "{{count}} not checked yet"
+  },
+  "starting": {
+    "count": "{{done}} of {{total}} done"
+  },
+  "tired": {
+    "findStop": "Find a place to stop"
+  },
   "pitStop": {
     "title": "Pit stop",
     "text": "Check in. Stretch. Tick your tasks.",
@@ -18,7 +35,6 @@
     "allDone": "All done for today. Nice work.",
     "checkin": "Check-in",
     "stretch": "Stretch",
-    "tasks": "Tasks",
     "count": "{{done}} of {{total}}",
     "done": "Done",
     "toDo": "To do"
@@ -26,6 +42,7 @@
   "tasksTitle": "Today's three",
   "tasksCount": "{{done}} of {{total}} done",
   "allTasksDone": "All three done. Nice work.",
+  "programLine": "From your program: {{program}}",
   "when": {
     "start": "Start of shift",
     "break": "At a stop",
@@ -43,8 +60,6 @@
   },
   "tipTitle": "Tip for today",
   "mealsTitle": "Meal times: {{shift}}",
-  "habitsText": "{{done}} of {{total}} ticked today",
-  "habitsNone": "Pick a few small habits to tick off each day.",
   "nextUp": {
     "label": "Next up",
     "firstWeekDay": "Day {{day}} of {{days}}",

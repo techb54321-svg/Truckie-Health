@@ -74,15 +74,20 @@ export function App({ backend, now, Router = HashRouter }: AppProps) {
 function Shell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const online = useOnline()
-  const { mode } = useAppState()
+  const { mode, demoKind, backend } = useAppState()
+  const f = appSettings.features
   // On a demo build every screen says so. On the real thing, the made-up driver's screens still do.
   const demo = appSettings.demoBuild || mode === 'demo'
+  // A visitor who started as a new driver is looking at their own taps, not made-up numbers.
+  const ownTaps = mode === 'demo' && demoKind === 'fresh'
+  // The welcome screen of a demo that offers "start as a new driver": "fake data only" would be wrong there.
+  const mayStartFresh = mode === 'none' && f.demoMode && f.demoFreshStart && !backend.configured
   return (
     <div className="safe-top safe-bottom flex h-full flex-col bg-bg text-ink">
       {demo ? (
         <p className="relative z-[70] flex items-center justify-center gap-2 border-b border-line bg-raised px-3 py-1 text-center text-sm font-bold text-muted">
           <FlaskConical aria-hidden className="size-4 shrink-0" />
-          {t('common.demoStrip')}
+          {ownTaps ? t('common.demoStripFresh') : mayStartFresh ? t('common.demoStripWelcome') : t('common.demoStrip')}
         </p>
       ) : null}
       {online ? null : (

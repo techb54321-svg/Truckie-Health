@@ -27,6 +27,7 @@ import { useToast } from '../../ui/PointsToast.tsx'
 import { cardForAction, Disclaimer, SafetyCardView } from '../../ui/SafetyCard.tsx'
 import { Screen } from '../../ui/Screen.tsx'
 import { Sheet } from '../../ui/Sheet.tsx'
+import { useWayBack } from './way-back.ts'
 
 type Phase = 'home' | 'questions' | 'result'
 
@@ -34,6 +35,7 @@ export function Diabetes() {
   const { t, i18n } = useTranslation()
   const repo = useRepo()
   const navigate = useNavigate()
+  const wayBack = useWayBack()
   const content = useContent()
   const { showAwards } = useToast()
   const c = content.ausdrisk
@@ -202,8 +204,8 @@ export function Diabetes() {
         <p className="mt-4 text-muted">{t('diabetes.notDiagnosis')}</p>
         <div className="mt-5 flex flex-col gap-3">
           {saved ? (
-            <Button size="xl" full onClick={() => navigate('/body')}>
-              {t('diabetes.backToBody')}
+            <Button size="xl" full onClick={() => navigate(wayBack.to)}>
+              {wayBack.toToday ? t('common.backToToday') : t('diabetes.backToBody')}
             </Button>
           ) : (
             <>
@@ -212,7 +214,7 @@ export function Diabetes() {
                   {t('diabetes.save')}
                 </Button>
               ) : null}
-              <Button variant="ghost" size="lg" full onClick={() => navigate('/body')}>
+              <Button variant="ghost" size="lg" full onClick={() => navigate(wayBack.to)}>
                 {t('diabetes.dontSave')}
               </Button>
             </>
@@ -227,7 +229,7 @@ export function Diabetes() {
   return (
     <Screen
       title={t('body.measure.diabetes')}
-      back="/body"
+      back={wayBack.to}
       footer={
         <Button size="xl" full onClick={start}>
           {past.length > 0 ? t('diabetes.startAgain') : t('diabetes.start')}

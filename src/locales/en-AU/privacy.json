@@ -39,5 +39,6 @@
   "deleteYes": "Yes, delete everything",
   "deleteFailed": "That did not work. You need signal to delete your account. Try again when you are back in range.",
   "deleteDemo": "Delete the demo data",
-  "deleteDemoText": "Wipes the made-up demo driver from this phone."
+  "deleteDemoText": "Wipes the made-up demo driver from this phone.",
+  "deleteFreshText": "Wipes everything you entered in this demo from this phone."
 }

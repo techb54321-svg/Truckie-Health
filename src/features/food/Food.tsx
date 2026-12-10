@@ -17,6 +17,7 @@ import { Chips } from '../../ui/Controls.tsx'
 import { Dot } from '../../ui/Lamp.tsx'
 import { Disclaimer } from '../../ui/SafetyCard.tsx'
 import { Screen } from '../../ui/Screen.tsx'
+import { MealTimes } from './MealTimes.tsx'
 
 const LIGHTS: Light[] = ['green', 'amber', 'red']
 
@@ -42,6 +43,7 @@ export function Food() {
 
   return (
     <Screen title={t('food.title')} subtitle={t('food.subtitle')} back={cameFromInside ? () => void navigate(-1) : '/more'}>
+      <MealTimes />
       <div className="relative">
         <label htmlFor="food-search" className="sr-only">
           {t('food.searchLabel')}

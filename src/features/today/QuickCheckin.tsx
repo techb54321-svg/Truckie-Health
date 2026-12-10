@@ -3,13 +3,17 @@
  *
  * One question shows at a time, so the screen stays short. The row of five buttons along the
  * top shows which areas are done, and brings a question back to change the answer.
- * The Today screen and the pit stop both use it.
+ * The pit stop uses it (and the Today screen, when the pit stop is switched off).
+ *
+ * Straight after the Sleep question it asks "About how many hours?", answered with one tap.
+ * That number is what the Sleep light is worked out from, so it is asked once a day and
+ * never twice: if today's sleep is already logged, the question does not come up.
  */
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Check, ChevronRight, CircleCheckBig, Frown, Meh, Smile, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AreaId } from '../../../app.settings.ts'
+import { appSettings, type AreaId } from '../../../app.settings.ts'
 import { useRepo } from '../../app/AppState.tsx'
 import { useContent, useToday } from '../../app/hooks.ts'
 import type { CheckinValue } from '../../data/types.ts'
@@ -17,6 +21,7 @@ import { AreaIcon } from '../../ui/AreaIcon.tsx'
 import { Button } from '../../ui/Button.tsx'
 import { useToast } from '../../ui/PointsToast.tsx'
 import { LifelineLine, SafetyCardView } from '../../ui/SafetyCard.tsx'
+import { SleepTap } from '../../ui/SleepTap.tsx'
 
 const FACES: Record<CheckinValue, LucideIcon> = { 1: Frown, 2: Meh, 3: Smile }
 const VALUES: CheckinValue[] = [1, 2, 3]
@@ -30,6 +35,7 @@ export function QuickCheckin() {
   const today = useToday()
   const { showAwards } = useToast()
   const rows = useLiveQuery(() => repo.db.checkins.where('localDate').equals(today).toArray(), [repo, today])
+  const sleepToday = useLiveQuery(async () => (await repo.db.bodyEntries.where('localDate').equals(today).toArray()).filter((e) => e.measure === 'sleep' && !e.deleted), [repo, today])
   // The area the driver asked to see. With none chosen, the next one not answered yet is shown.
   const [picked, setPicked] = useState<AreaId | undefined>(undefined)
   const [holding, setHolding] = useState(false)
@@ -42,7 +48,7 @@ export function QuickCheckin() {
     [],
   )
 
-  if (!rows) {
+  if (!rows || !sleepToday) {
     return (
       <p role="status" className="text-muted">
         {t('common.loading')}
@@ -55,6 +61,11 @@ export function QuickCheckin() {
   const current: AreaId | undefined = picked ?? items.find((i) => valueOf(i.area) === undefined)?.area
   const item = items.find((i) => i.area === current)
   const value = current ? valueOf(current) : undefined
+  // The hours question belongs to the Sleep light, so it follows that switch.
+  const sleepLogged = sleepToday.length > 0
+  const hoursWanted = appSettings.features.whereYouStand && !sleepLogged
+  const askHours = hoursWanted && current === 'sleep' && value !== undefined
+  const sleepTap = content.frontDoor.sleepTap
 
   const show = (area: AreaId | undefined) => {
     if (timer.current) clearTimeout(timer.current)
@@ -68,12 +79,20 @@ export function QuickCheckin() {
     setPicked(area)
     setHolding(true)
     void repo.checkIn(area, v).then(showAwards)
+    // After the Sleep question, stay put for "About how many hours?".
+    const stay = v === 1 || (area === 'sleep' && hoursWanted)
     if (timer.current) clearTimeout(timer.current)
     timer.current = setTimeout(() => {
       setHolding(false)
       // A rough answer stays up, with its message, until the driver moves on.
-      if (v !== 1) setPicked(undefined)
+      if (!stay) setPicked(undefined)
     }, HOLD_MS)
+  }
+
+  const logSleep = (hours: number) => {
+    void repo.addBodyEntry({ measure: 'sleep', value: hours }).then(({ earned }) => showAwards(earned))
+    // Move on, unless a rough answer's message is still up.
+    if (value !== 1) show(undefined)
   }
 
   return (
@@ -127,10 +146,26 @@ export function QuickCheckin() {
                 )
               })}
             </div>
-            {value === 1 ? (
+            {askHours ? (
+              <div className="mt-4">
+                <p className="mb-2 text-lg font-bold">{sleepTap.followUp}</p>
+                <SleepTap label={sleepTap.followUp} value={null} onPick={logSleep} disabled={holding} />
+              </div>
+            ) : null}
+            {current === 'sleep' && sleepLogged && appSettings.features.whereYouStand ? (
+              <p className="mt-3 flex items-center gap-2 text-sm text-muted">
+                <Check aria-hidden className="size-4 shrink-0 text-brand" strokeWidth={3} />
+                {sleepTap.logged}
+              </p>
+            ) : null}
+            {value === 1 || askHours ? (
               <div className="mt-3 flex flex-col gap-3">
-                <p>{item.afterRough}</p>
-                {item.showCard ? <SafetyCardView id={item.showCard} /> : null}
+                {value === 1 ? (
+                  <>
+                    <p>{item.afterRough}</p>
+                    {item.showCard ? <SafetyCardView id={item.showCard} /> : null}
+                  </>
+                ) : null}
                 <Button variant="secondary" size="md" className="self-end" icon={<ChevronRight aria-hidden className="size-5" />} onClick={() => show(undefined)}>
                   {t('today.checkin.next')}
                 </Button>

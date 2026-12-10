@@ -99,9 +99,14 @@ export function Stepper({ label, unit, value, min, max, step = 1, onChange, minu
   )
 }
 
-export function Chips<T extends string>({ label, options, value, onChange }: { label: string; options: readonly { id: T; label: string; icon?: ReactNode }[]; value: T; onChange: (next: T) => void }) {
+/**
+ * A row of choices where one is picked.
+ * A long row is swiped sideways. A short one ("wrap") drops onto a second line when it does not
+ * fit, so no choice is ever hidden off the edge of the screen, even with the biggest text.
+ */
+export function Chips<T extends string>({ label, options, value, onChange, wrap = false }: { label: string; options: readonly { id: T; label: string; icon?: ReactNode }[]; value: T; onChange: (next: T) => void; wrap?: boolean }) {
   return (
-    <div role="group" aria-label={label} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1">
+    <div role="group" aria-label={label} className={wrap ? 'flex flex-wrap gap-2 py-1' : 'no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1'}>
       {options.map((o) => (
         <button
           key={o.id}

@@ -1,8 +1,18 @@
 /**
- * First-time set-up, in three short steps:
+ * First-time set-up.
+ *
+ * With the starting check switched on (app.settings.ts) a new driver goes through:
  *   1. Clear consent (nothing is stored until the driver agrees)
  *   2. Their usual week of shifts
- *   3. Pick a program
+ *   3. One tap: how long was the last main sleep?
+ *   4. The snore check questions (left out when the snore check is switched off)
+ *   5. "Where you stand": what those answers show, with a choice to save them or not
+ *   6. A program, suggested from their week and their sleep
+ *
+ * With it switched off, set-up is consent, the usual week and picking a program.
+ *
+ * The sleep hours and the snore result are held on this screen only. They are saved in one
+ * go when the driver taps Save on step 5, and dropped if the driver chooses not to save.
  */
 import { Check, Database, Download, Eye, HeartPulse, MapPin, ShieldCheck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -10,13 +20,21 @@ import { useTranslation } from 'react-i18next'
 import { appSettings } from '../../../app.settings.ts'
 import { useAppState, useRepo } from '../../app/AppState.tsx'
 import { useConsents, useContent } from '../../app/hooks.ts'
-import type { ShiftType } from '../../data/types.ts'
+import type { ShiftType, SnoreOutcome } from '../../data/types.ts'
+import { classifySleep } from '../../domain/body.ts'
+import { suggestPlan } from '../../domain/front-door.ts'
+import type { Award } from '../../domain/points.ts'
 import { toStamp } from '../../domain/times.ts'
 import { Button } from '../../ui/Button.tsx'
 import { ProgressBar, Toggle } from '../../ui/Controls.tsx'
+import { useToast } from '../../ui/PointsToast.tsx'
 import { ShiftIcon } from '../../ui/ShiftIcon.tsx'
+import { SleepTap } from '../../ui/SleepTap.tsx'
+import { SnoreQuestions } from '../body/SnoreQuestions.tsx'
+import { FirstReport } from './FirstReport.tsx'
 
 type RosterChoice = 'day' | 'night' | 'longhaul' | 'mixed'
+type StepId = 'consent' | 'week' | 'sleep' | 'snore' | 'report' | 'plan'
 
 const WEEK: Record<RosterChoice, ShiftType[]> = {
   day: ['day', 'day', 'day', 'day', 'day', 'off', 'off'],
@@ -25,52 +43,99 @@ const WEEK: Record<RosterChoice, ShiftType[]> = {
   mixed: ['day', 'day', 'day', 'day', 'day', 'off', 'off'],
 }
 
+const f = appSettings.features
+/** The steps, in order. */
+const STEPS: StepId[] = f.startingCheck ? ['consent', 'week', 'sleep', ...(f.snoreCheck ? (['snore'] as const) : []), 'report', 'plan'] : ['consent', 'week', 'plan']
+
 export function Onboarding() {
   const { t } = useTranslation()
   const repo = useRepo()
   const { signOut, leaveDemo, mode } = useAppState()
   const content = useContent()
   const consents = useConsents()
-  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const { showAwards } = useToast()
+  const { frontDoor } = content
+  const [step, setStep] = useState<StepId>('consent')
   const [adult, setAdult] = useState(false)
   const [agree, setAgree] = useState(false)
   const [roster, setRoster] = useState<RosterChoice | null>(null)
+  /** The two answers of the starting check. Held here only, until the driver taps Save. */
+  const [sleepHours, setSleepHours] = useState<number | null>(null)
+  const [snore, setSnore] = useState<SnoreOutcome | null>(null)
+  const [saved, setSaved] = useState(false)
   const [programId, setProgramId] = useState<string | null>(null)
+  const [otherPlans, setOtherPlans] = useState(false)
   const [busy, setBusy] = useState(false)
 
   // Someone who has already agreed (for example on another phone) skips straight to the roster.
-  const current = step === 1 && consents?.core ? 2 : step
-  const suggested = roster === 'night' ? 'night-shift-reset' : content.programs.defaultProgramId
-  const chosenProgram = programId ?? suggested
+  const current: StepId = step === 'consent' && consents?.core ? 'week' : step
+  const index = STEPS.indexOf(current)
+  const next = () => setStep(STEPS[index + 1] ?? current)
+  const back = () => setStep(STEPS[index - 1] ?? current)
+  const stepLabel = t('onboarding.step', { step: index + 1, total: STEPS.length })
+  // A visitor trying the app as a new driver: everything stays on this phone.
+  const demoVisitor = mode === 'demo'
+
+  const sleepLight = sleepHours === null ? null : (classifySleep(content.sleep, sleepHours)?.light ?? null)
+  const suggestion = f.startingCheck ? suggestPlan(frontDoor.plan, { nightRoster: roster === 'night', sleepLight }) : null
+  const suggestedId = suggestion?.programId ?? (roster === 'night' ? 'night-shift-reset' : content.programs.defaultProgramId)
+  const chosenProgram = programId ?? suggestedId
+  const allPlans = suggestion ? [...content.programs.items.filter((p) => p.id === suggestedId), ...content.programs.items.filter((p) => p.id !== suggestedId)] : content.programs.items
+  const plansShown = suggestion && !otherPlans ? allPlans.filter((p) => p.id === chosenProgram) : allPlans
 
   const agreeAndContinue = async () => {
     setBusy(true)
     await repo.recordConsent('core', true)
     setBusy(false)
-    setStep(2)
+    setStep('week')
+  }
+
+  /** Saves the two answers of the starting check, once. */
+  const saveCheck = async () => {
+    setBusy(true)
+    const earned: Award[] = []
+    if (sleepHours !== null) {
+      // If set-up was closed half way and started again, today's sleep is already there. Two entries would add up.
+      const today = repo.today()
+      const already = (await repo.db.bodyEntries.toArray()).some((e) => e.measure === 'sleep' && !e.deleted && e.localDate === today)
+      if (!already) earned.push(...(await repo.addBodyEntry({ measure: 'sleep', value: sleepHours })).earned)
+    }
+    if (snore) earned.push(...(await repo.saveSnoreCheck({ outcome: snore, contentVersion: content.snoreCheck.version })).earned)
+    showAwards(earned)
+    setSaved(true)
+    setBusy(false)
+    next()
+  }
+
+  /** "Don't save": the answers are dropped on the spot, and the suggested program no longer leans on them. */
+  const dropCheck = () => {
+    setSleepHours(null)
+    setSnore(null)
+    next()
   }
 
   const finish = async () => {
     setBusy(true)
-    await repo.saveSettings({ roster: { pattern: [...WEEK[roster ?? 'mixed']] }, onboardedAt: toStamp(repo.now()) })
     await repo.setProgram(chosenProgram)
+    await repo.saveSettings({ roster: { pattern: [...WEEK[roster ?? 'mixed']] }, onboardedAt: toStamp(repo.now()) })
     setBusy(false)
   }
 
   return (
-    <main className="mx-auto flex h-full max-w-xl flex-col overflow-y-auto p-6">
-      <div className="mb-5">
-        <p className="mb-2 text-sm font-bold text-muted">{t('onboarding.step', { step: current, total: 3 })}</p>
-        <ProgressBar value={current / 3} label={t('onboarding.step', { step: current, total: 3 })} />
-      </div>
+    <main className="mx-auto flex h-full max-w-xl flex-col gap-5 overflow-y-auto p-6">
+      {current === 'snore' ? null : <StepHeader label={stepLabel} value={(index + 1) / STEPS.length} />}
 
-      {current === 1 ? (
+      {current === 'consent' ? (
         <div className="flex flex-1 flex-col gap-5">
           <h1 className="text-3xl font-bold">{t('onboarding.consent.title')}</h1>
-          {appSettings.demoBuild ? <p className="rounded-2xl border border-line bg-surface p-4 font-bold">{t('auth.demoBuildWarning')}</p> : null}
+          {demoVisitor ? (
+            <p className="rounded-2xl border border-line bg-surface p-4 font-bold">{t('auth.demoFreshWarning')}</p>
+          ) : appSettings.demoBuild ? (
+            <p className="rounded-2xl border border-line bg-surface p-4 font-bold">{t('auth.demoBuildWarning')}</p>
+          ) : null}
           <ul className="flex flex-col gap-4">
             <Point icon={<Database aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.whatTitle')} text={t('onboarding.consent.whatText')} />
-            <Point icon={<MapPin aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.whereTitle')} text={t('onboarding.consent.whereText')} />
+            <Point icon={<MapPin aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.whereTitle')} text={demoVisitor ? t('privacy.whereDemo') : t('onboarding.consent.whereText')} />
             <Point icon={<Eye aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.whoTitle')} text={t('onboarding.consent.whoText')} />
             <Point icon={<ShieldCheck aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.medicalTitle')} text={t('onboarding.consent.medicalText')} />
             <Point icon={<Download aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.choiceTitle')} text={t('onboarding.consent.choiceText')} />
@@ -91,7 +156,7 @@ export function Onboarding() {
         </div>
       ) : null}
 
-      {current === 2 ? (
+      {current === 'week' ? (
         <div className="flex flex-1 flex-col gap-5">
           <div>
             <h1 className="text-3xl font-bold">{t('onboarding.roster.title')}</h1>
@@ -103,35 +168,148 @@ export function Onboarding() {
             ))}
           </div>
           <div className="mt-auto pt-2">
-            <Button size="xl" full disabled={!roster} onClick={() => setStep(3)}>
+            <Button size="xl" full disabled={!roster} onClick={next}>
               {t('common.continue')}
             </Button>
           </div>
         </div>
       ) : null}
 
-      {current === 3 ? (
+      {current === 'sleep' ? (
         <div className="flex flex-1 flex-col gap-5">
           <div>
-            <h1 className="text-3xl font-bold">{t('onboarding.program.title')}</h1>
-            <p className="mt-2 text-lg text-muted">{t('onboarding.program.text')}</p>
+            <h1 className="text-3xl font-bold">{frontDoor.sleepTap.question}</h1>
+            <p className="mt-2 text-lg text-muted">{frontDoor.sleepTap.hint}</p>
           </div>
-          <div role="radiogroup" aria-label={t('onboarding.program.title')} className="flex flex-col gap-3">
-            {content.programs.items.map((p) => (
-              <Choice key={p.id} selected={chosenProgram === p.id} onSelect={() => setProgramId(p.id)} title={p.name} text={`${p.summary} ${t('programs.daysLong', { count: p.days })}`} />
+          <SleepTap
+            label={frontDoor.sleepTap.question}
+            value={sleepHours}
+            onPick={(hours) => {
+              setSleepHours(hours)
+              next()
+            }}
+          />
+          <div className="mt-auto grid grid-cols-2 gap-3 pt-2">
+            <Button variant="secondary" size="lg" onClick={back}>
+              {t('common.back')}
+            </Button>
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={() => {
+                setSleepHours(null)
+                next()
+              }}
+            >
+              {t('onboarding.check.skip')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {current === 'snore' ? (
+        <SnoreQuestions
+          lead={content.snoreCheck.intro}
+          header={({ index: question, total, label }) => <StepHeader label={t('onboarding.check.stepAndQuestion', { step: stepLabel, question: label })} value={(index + (question + 1) / total) / STEPS.length} />}
+          onDone={(result) => {
+            setSnore(result)
+            next()
+          }}
+          onBack={back}
+          onStop={() => {
+            setSnore(null)
+            next()
+          }}
+          stopLabel={t('onboarding.check.skipQuestions')}
+        />
+      ) : null}
+
+      {current === 'report' ? (
+        <div className="flex flex-1 flex-col gap-5">
+          <FirstReport sleepHours={sleepHours} snore={snore} snoreOffered={f.snoreCheck} />
+          <div className="mt-auto flex flex-col gap-3 pt-2">
+            {saved ? (
+              <>
+                <p role="status" className="text-center font-bold">
+                  {t('onboarding.check.saved')}
+                </p>
+                <Button size="xl" full onClick={next}>
+                  {t('common.continue')}
+                </Button>
+              </>
+            ) : sleepHours !== null || snore ? (
+              <>
+                <Button size="xl" full disabled={busy} onClick={() => void saveCheck()}>
+                  {t('onboarding.check.save')}
+                </Button>
+                <div className="grid grid-cols-2 gap-3">
+                  <Button variant="secondary" size="lg" disabled={busy} onClick={back}>
+                    {t('common.back')}
+                  </Button>
+                  <Button variant="ghost" size="lg" disabled={busy} onClick={dropCheck}>
+                    {t('onboarding.check.dontSave')}
+                  </Button>
+                </div>
+                <p className="text-center text-sm text-muted">{frontDoor.report.saveNote}</p>
+              </>
+            ) : (
+              <>
+                <Button size="xl" full onClick={next}>
+                  {t('common.continue')}
+                </Button>
+                <Button variant="ghost" full onClick={back}>
+                  {t('common.back')}
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {current === 'plan' ? (
+        <div className="flex flex-1 flex-col gap-5">
+          <div>
+            <h1 className="text-3xl font-bold">{suggestion ? frontDoor.plan.title : t('onboarding.program.title')}</h1>
+            <p className="mt-2 text-lg text-muted">{suggestion ? frontDoor.plan.text : t('onboarding.program.text')}</p>
+          </div>
+          <div role="radiogroup" aria-label={suggestion ? frontDoor.plan.title : t('onboarding.program.title')} className="flex flex-col gap-3">
+            {plansShown.map((p) => (
+              <Choice
+                key={p.id}
+                selected={chosenProgram === p.id}
+                onSelect={() => setProgramId(p.id)}
+                tag={suggestion && p.id === suggestedId ? t('onboarding.check.suggested') : undefined}
+                title={p.name}
+                text={`${p.summary} ${t('programs.daysLong', { count: p.days })}`}
+                note={suggestion && p.id === suggestedId ? suggestion.reason : undefined}
+              />
             ))}
           </div>
+          {suggestion && !otherPlans ? (
+            <Button variant="ghost" full onClick={() => setOtherPlans(true)}>
+              {t('onboarding.check.otherPrograms')}
+            </Button>
+          ) : null}
           <div className="mt-auto flex flex-col gap-3 pt-2">
             <Button size="xl" full disabled={busy} onClick={() => void finish()}>
               {t('onboarding.program.start')}
             </Button>
-            <Button variant="ghost" full onClick={() => setStep(2)}>
+            <Button variant="ghost" full disabled={busy} onClick={back}>
               {t('common.back')}
             </Button>
           </div>
         </div>
       ) : null}
     </main>
+  )
+}
+
+function StepHeader({ label, value }: { label: string; value: number }) {
+  return (
+    <div>
+      <p className="mb-2 text-sm font-bold text-muted">{label}</p>
+      <ProgressBar value={value} label={label} />
+    </div>
   )
 }
 
@@ -147,7 +325,7 @@ function Point({ icon, title, text }: { icon: ReactNode; title: string; text: st
   )
 }
 
-function Choice({ selected, onSelect, icon, title, text }: { selected: boolean; onSelect: () => void; icon?: ReactNode; title: string; text: string }) {
+function Choice({ selected, onSelect, icon, tag, title, text, note }: { selected: boolean; onSelect: () => void; icon?: ReactNode; tag?: string; title: string; text: string; note?: string }) {
   return (
     <button
       type="button"
@@ -158,8 +336,10 @@ function Choice({ selected, onSelect, icon, title, text }: { selected: boolean; 
     >
       {icon}
       <span className="min-w-0 flex-1">
+        {tag ? <span className="block text-sm font-bold text-brand">{tag}</span> : null}
         <span className="block text-lg font-bold">{title}</span>
         <span className="block text-muted">{text}</span>
+        {note ? <span className="mt-1 block">{note}</span> : null}
       </span>
       <span aria-hidden className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 ${selected ? 'border-brand bg-brand text-on-brand' : 'border-line'}`}>
         {selected ? <Check className="size-5" strokeWidth={3} /> : null}

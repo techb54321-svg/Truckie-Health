@@ -40,7 +40,7 @@ export function Privacy() {
   const { t, i18n } = useTranslation()
   const repo = useRepo()
   const today = useToday()
-  const { mode, backend, deleteEverything, leaveDemo } = useAppState()
+  const { demoKind, mode, backend, deleteEverything, leaveDemo } = useAppState()
   const consents = useConsents()
   const { showMessage } = useToast()
   const history = useLiveQuery(async () => (await repo.db.consents.toArray()).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 12), [repo])
@@ -83,6 +83,9 @@ export function Privacy() {
       setBusy(false)
     }
   }
+
+  // In the demo, "delete" wipes the demo from this phone: the made-up driver, or what a visitor entered.
+  const demoText = demoKind === 'fresh' ? t('privacy.deleteFreshText') : t('privacy.deleteDemoText')
 
   return (
     <Screen title={t('privacy.title')} back="/more">
@@ -179,11 +182,11 @@ export function Privacy() {
         <Button variant="danger" size="lg" full icon={<Trash2 aria-hidden className="size-6" />} onClick={() => setConfirming(true)}>
           {mode === 'demo' ? t('privacy.deleteDemo') : t('privacy.delete')}
         </Button>
-        <p className="text-sm text-muted">{mode === 'demo' ? t('privacy.deleteDemoText') : t('privacy.deleteText')}</p>
+        <p className="text-sm text-muted">{mode === 'demo' ? demoText : t('privacy.deleteText')}</p>
       </div>
 
       <Sheet title={mode === 'demo' ? t('privacy.deleteDemo') : t('privacy.delete')} open={confirming} onClose={() => setConfirming(false)}>
-        <p className="mb-4 text-lg">{mode === 'demo' ? t('privacy.deleteDemoText') : t('privacy.deleteConfirm')}</p>
+        <p className="mb-4 text-lg">{mode === 'demo' ? demoText : t('privacy.deleteConfirm')}</p>
         {problem ? (
           <p role="alert" className="mb-3 font-bold text-stop">
             {problem}

@@ -7,6 +7,7 @@ import type { AreaId } from '../../app.settings.ts'
 import type { Content } from '../../health-content/index.ts'
 import type { ShiftType } from '../data/types.ts'
 import { daysBetween, type LocalDate } from './dates.ts'
+import { tipOfTheDay } from './shift.ts'
 
 type Recipe = Content['pitStop']
 type Routine = Content['routines']['items'][number]
@@ -47,6 +48,18 @@ export function routinesForPitStop(recipe: Recipe, routines: Content['routines']
     routines: rule.onlyThis ? [gentle] : [gentle, ...inTurn.filter((r) => r.id !== gentle.id)],
     gently: { area: rule.area, text: rule.text, showCard: rule.showCard },
   }
+}
+
+/**
+ * The one tip shown when a pit stop is finished. After "Done for the day" it is a sleep tip for
+ * the driver's shift, a different one each day. At any other time it is the shift's tip of the day.
+ */
+export function tipForPitStop(tips: Content['shiftTips'], shift: ShiftType, moment: MomentId | null, date: LocalDate) {
+  const { block, tip } = tipOfTheDay(tips, shift, date)
+  const sleepTips = block.tips.filter((t) => t.area === 'sleep')
+  if (moment !== 'end' || sleepTips.length === 0) return { tip, beforeSleep: false }
+  const day = Math.abs(daysBetween('2026-01-01', date))
+  return { tip: sleepTips[day % sleepTips.length]!, beforeSleep: true }
 }
 
 /** The line of the shift's meal plan for this part of the shift. */

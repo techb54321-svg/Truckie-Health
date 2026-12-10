@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router'
 import { appSettings } from '../../app.settings.ts'
 import type { Backend, Session } from '../data/backend.ts'
 import { DEMO_DB, TruckieDb, dbNameForUser, deleteLocalStore, deleteOtherUserStores } from '../data/db.ts'
-import { seedDemo } from '../data/demo.ts'
+import { demoKindOf, seedDemo, startFreshDemo, type DemoKind } from '../data/demo.ts'
 import { Repo } from '../data/repo.ts'
 import { SyncEngine, looksOnline, type SyncStatus } from '../data/sync.ts'
 import { clearMapChoices, clearNotNow } from '../lib/prefs.ts'
@@ -28,6 +28,8 @@ export interface SyncInfo {
 export interface AppStateValue {
   status: AppStatus
   mode: AppMode
+  /** In the demo: the made-up driver, or a visitor starting as a new driver. null outside the demo. */
+  demoKind: DemoKind | null
   /** Set when the server ended the sign-in (not the driver), so the welcome screen can say so. */
   notice: 'signedOut' | null
   session: Session | null
@@ -35,7 +37,11 @@ export interface AppStateValue {
   backend: Backend
   sync: SyncInfo
   syncNow: () => Promise<boolean>
+  /** Opens the demo with the made-up driver. */
   startDemo: () => Promise<void>
+  /** Opens the demo as a brand-new driver: an empty store on this phone, starting at set-up. */
+  startFresh: () => Promise<void>
+  /** Starts the demo that is open again from the beginning. */
   resetDemo: () => Promise<void>
   leaveDemo: () => Promise<void>
   signIn: (email: string, password: string) => Promise<void>
@@ -75,6 +81,7 @@ export interface AppStateProviderProps {
 export function AppStateProvider({ backend, children, now }: AppStateProviderProps) {
   const [status, setStatus] = useState<AppStatus>('loading')
   const [mode, setMode] = useState<AppMode>('none')
+  const [demoKind, setDemoKind] = useState<DemoKind | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [repo, setRepo] = useState<Repo | null>(null)
   const [sync, setSync] = useState<SyncInfo>({ status: 'idle', pending: 0, lastSyncedAt: null })
@@ -97,6 +104,7 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
     void navigateRef.current('/welcome', { replace: true })
     setSession(null)
     setMode('none')
+    setDemoKind(null)
     setStatus('signedOut')
   }, [])
 
@@ -163,6 +171,7 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
       await deleteOtherUserStores(s.userId)
       const next = openUserStore(s.userId)
       setSession(s)
+      setDemoKind(null)
       setMode('user')
       writeMode('user')
       // Is this account allowed in as a driver? Ask the server; if there is no signal, use what we knew last time.
@@ -184,17 +193,35 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
   )
 
   const enterDemo = useCallback(
-    async (reseed: boolean) => {
+    /**
+     * resume = carry on with whatever demo is on this phone (the made-up driver if there is none)
+     * sam    = the made-up driver, kept as it was left if it is already here
+     * fresh  = an empty store, for a visitor starting as a new driver
+     * again  = the demo that is here, from the beginning
+     */
+    async (how: 'resume' | 'sam' | 'fresh' | 'again') => {
       closeStore()
       userIdRef.current = null
       setNotice(null)
       const db = new TruckieDb(DEMO_DB)
-      const seeded = await db.meta.get('demoSeededOn')
-      if (reseed || !seeded) await seedDemo(db, now ? now() : new Date())
+      const started = (await db.meta.get('demoSeededOn')) !== undefined
+      const here = started ? await demoKindOf(db) : null
+      const clock = now ? now() : new Date()
+      let kind: DemoKind
+      if (how === 'fresh' || (how === 'again' && here === 'fresh')) {
+        await startFreshDemo(db, clock)
+        kind = 'fresh'
+      } else if (how === 'again' || !here || (how === 'sam' && here !== 'sam')) {
+        await seedDemo(db, clock)
+        kind = 'sam'
+      } else {
+        kind = here
+      }
       const next = new Repo(db, { now })
       repoRef.current = next
       setRepo(next)
       setSession(null)
+      setDemoKind(kind)
       setMode('demo')
       writeMode('demo')
       setStatus('ready')
@@ -207,7 +234,7 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
     let cancelled = false
     void (async () => {
       if (readMode() === 'demo' && appSettings.features.demoMode) {
-        await enterDemo(false)
+        await enterDemo('resume')
         return
       }
       const existing: Session | null = backend.configured ? await backend.getSession().catch(() => null) : null
@@ -269,14 +296,16 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
     () => ({
       status,
       mode,
+      demoKind,
       notice,
       session,
       repo,
       backend,
       sync,
       syncNow,
-      startDemo: () => enterDemo(false),
-      resetDemo: () => enterDemo(true),
+      startDemo: () => enterDemo('sam'),
+      startFresh: () => enterDemo('fresh'),
+      resetDemo: () => enterDemo('again'),
       leaveDemo: async () => {
         closeStore()
         await deleteLocalStore(DEMO_DB)
@@ -328,7 +357,7 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
         showWelcome()
       },
     }),
-    [status, mode, notice, session, repo, backend, sync, syncNow, enterDemo, enterAsUser, closeStore, showWelcome],
+    [status, mode, demoKind, notice, session, repo, backend, sync, syncNow, enterDemo, enterAsUser, closeStore, showWelcome],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

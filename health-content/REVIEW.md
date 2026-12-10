@@ -2,7 +2,7 @@
 
 **Do not type on this page.** A script makes it from the files in the `health-content` folder, so anything typed here is lost the next time it is made. To change the content, see [README.md](README.md).
 
-**Where things stand:** 0 of 24 sections are marked "Clinically reviewed". 24 still need clinical review.
+**Where things stand:** 0 of 25 sections are marked "Clinically reviewed". 25 still need clinical review.
 
 ## How to review
 
@@ -68,12 +68,13 @@ The sources were looked at between 9 December 2026 and 10 December 2026. Web pag
 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | `health-content/long-haul.ts` | Needs clinical review | 4 | 0 | 0 | 1 |
 | [23. Free phone coaching services](#23-free-phone-coaching-services) | `health-content/phone-coaching.ts` | Needs clinical review | 6 | 0 | 0 | 0 |
 | [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | `health-content/evidence.ts` | Needs clinical review | 17 | 0 | 0 | 0 |
+| [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | `health-content/front-door.ts` | Needs clinical review | 9 | 0 | 0 | 1 |
 
 Counting each source once, 82 sources are used. Opened and read: 72. Search summary only: 9. Not opened: 0. Placeholder: 1. The full list is at the end of this sheet.
 
 ## Questions for the reviewer
 
-65 points need a decision or a check. Each one is repeated in its own section.
+73 points need a decision or a check. Each one is repeated in its own section.
 
 | # | Section | Kind | Question |
 | --- | --- | --- | --- |
@@ -142,6 +143,14 @@ Counting each source once, 82 sources are used. Opened and read: 72. Search summ
 | 63 | [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | Decision needed | **DECIDE 2 (crash figure):** the "five times" figure comes from one United States trucking company where treatment was mandated by the employer, and drivers who did not use it left or were let go. It is a look back at records, not a trial. Is it fair to show drivers? |
 | 64 | [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | Decision needed | **DECIDE 3 (the gaps list):** "What nobody knows yet" is our own reading of the studies. Please correct it. |
 | 65 | [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | Decision needed | **DECIDE 4 (who sees this page):** it sits under Settings where any driver can read it. Should it be there, or only in material for fleets and coaches? |
+| 66 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 1 (two groups):** Today now shows two lights. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right? |
+| 67 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 2 (worst light wins):** each group shows the worst light of the numbers in it, with the words "Good", "Keep an eye on it" or "Act on this", and how many are not checked yet. It is not a score. Is a roll-up light like this safe to show? |
+| 68 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 3 (starting checks):** the five starting checks, in order, are sleep hours, the snore check, the diabetes risk check, waist and blood pressure. The ones that need no gear come first. Weight is left out because few drivers have scales on the road. Is that the right list and order? |
+| 69 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 4 (one-tap sleep):** sleep is logged in whole hours with one tap, from "3 or less" (saved as 3) to "10 or more" (saved as 10). Body check still takes half hours. Is a rough whole number good enough for the sleep light? |
+| 70 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 5 (a light from one sleep):** the first "Where you stand" screen gives a sleep light from a single sleep, using the same cut-offs as the 7-day average, and says so. Under a red light it shows the heading ("Well short on sleep") but not the "See your GP" card, because the advice for that light is to see a GP if poor sleep keeps up for a few weeks. Under 5 hours it shows the "Sleepy? Stop and rest" card. The Sleep screen under Body check shows the full advice and the "See your GP" card, as it did before, and with one-tap logging more drivers will see that on their first day. Short sleep is still not put on the GP list. Is that right, or should the app wait for more sleeps before it shows a light? |
+| 71 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 6 (first program):** the app suggests "Night shift reset" to drivers who work nights, "Sleep first" when the sleep light is red, and "Kickstart" to everyone else. The driver can pick any program. Should waist or blood pressure steer the first program too? |
+| 72 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 7 (tired right now):** the "Tired right now?" help repeats what the tips already say: stop and rest, a 15 to 20 minute nap, walk around before driving again, and the snore check if it happens a lot. It says nothing about caffeine. Is anything missing or wrong? |
+| 73 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 8 (the headline):** the welcome screen says "Sleep better. Feel better. Stay on the road." and "Helps you sleep better and look after your waist, blood pressure and diabetes risk." Are those fair for an app that gives general wellbeing information only? (The headline is in app.settings.ts.) |
 
 ### Sources that need a second look
 
@@ -154,7 +163,7 @@ These could not be opened, are about to change, disagree with another source, or
 | [Blood pressure monitoring at home](https://www.healthdirect.gov.au/procedures/diagnostic-tests-and-scans/blood-pressure-monitoring-at-home) | Opened and read | CONFLICT. This page uses 140/90 for home readings. The 2016 guideline uses 135/85 for home readings. A clinician needs to pick which one the app follows. | sections 3, 10, 22 |
 | [High blood pressure](https://healthywa.health.wa.gov.au/Articles/F_I/High-blood-pressure) | Search summary only | Reported to call a reading of 180/110 or higher very high blood pressure. Seen in a search summary only. | section 3 |
 | [Waist measurement and heart health](https://www.heartfoundation.org.au/your-heart/waist-measurement) | Opened and read | CONFLICT at the boundary. This page says "over" 94 cm (men) and 80 cm (women). healthdirect says 94 cm and 80 cm "or more". The app follows healthdirect. | section 4 |
-| [Shift Work](https://www.sleephealthfoundation.org.au/sleep-disorders/shift-work) | Opened and read | CONFLICTS. This page compares 24 hours awake to a blood alcohol level of 0.08; the same publisher's drowsy driving page says 0.10. The app uses neither figure. It also says 15 minutes is the best nap length, where other pages say 15 to 20. | sections 11, 12 |
+| [Shift Work](https://www.sleephealthfoundation.org.au/sleep-disorders/shift-work) | Opened and read | CONFLICTS. This page compares 24 hours awake to a blood alcohol level of 0.08; the same publisher's drowsy driving page says 0.10. The app uses neither figure. It also says 15 minutes is the best nap length, where other pages say 15 to 20. | sections 11, 12, 25 |
 | [Australian 24-Hour Movement Guidelines for adults (18 to 64 years) and older adults (65 years and over), March 2026](https://www.health.gov.au/topics/physical-activity/24-hour-movement-guidelines-for-all-australians/recommendations-for-adults-18-to-64-years) | Search summary only | NEW in March 2026. The official page could not be opened, so the exact wording is not confirmed. Only third-party summaries were seen. | section 12 |
 | [Exercise intensity](https://www.betterhealth.vic.gov.au/health/healthyliving/exercise-intensity) | Opened and read | CONFLICT. This page says to see a doctor for a check-up before any new exercise program if you have a medical condition, are overweight, are over 40 or have not exercised in a long time. That covers most truck drivers. The Heart Foundation says light to moderate activity is fine for most people. Also the source of the "talk test": if you can talk but not sing, the effort is about right (moderate). | section 14 |
 | [Adult Pre-Exercise Screening System (APSS), version 2 (2019): screening tool](https://sma.org.au/wp-content/uploads/2023/04/Adult-Pre-Exercise-Screening-Tool.pdf) | Opened and read | PERMISSION NEEDED if it is ever used. Stage 1 is six yes-or-no questions a person can answer alone (heart condition or stroke, chest pain, feeling faint or dizzy, a recent bad asthma attack, diabetes that has been hard to control, anything else). Any "yes" means get guidance from a health professional before exercising. The app does NOT use this tool. It is listed so the reviewer can decide whether it should. Read from the Sports Medicine Australia copy. | section 14 |
@@ -1474,13 +1483,14 @@ Each rule looks at today's check-in. Rules are checked from the top and only the
 - **File:** `health-content/programs.ts`
 - **Used for:** The list of programs a driver can pick, and which areas each program draws its daily tasks from.
 - **Status:** Needs clinical review
-- **Fingerprint:** `14885f6e` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+- **Fingerprint:** `c69e979a` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
 - Placeholder programs. The names, lengths and plans are made up for the demo.
 - Replace with real programs designed with coaches.
 - ADDED after the evidence review: the "Brisk bursts walk" routine joins the Move more program. In the studies, drivers who took part a lot in the first weeks did best, so every program starts small. The first-week goal is in the long haul section.
+- ADDED with the new front door: a "Sleep first" program, for drivers who are short on sleep on any roster. It is a placeholder like the others, and uses tasks and routines that were already in the app. Which program the app suggests first is in the front door section.
 
 ### Sources
 
@@ -1498,6 +1508,7 @@ A driver follows one program at a time. New drivers start on "Kickstart".
 | Move more | Undo the long sits with short moves at every stop. | 28 | Move, Mind | Loosen up after a long drive; Strong legs; Lower back reset; Neck and shoulders, in the seat; 5-minute walk loop; Brisk bursts walk |
 | Eat well on the road | Better picks at the roadhouse. No calorie counting. | 21 | Eat, Check-ups | 5-minute walk loop; Loosen up after a long drive |
 | Know your numbers | Get ready for your driver medical. No surprises. | 14 | Check-ups, Sleep | Calm breathing; 5-minute walk loop; Neck and shoulders, in the seat |
+| Sleep first | Protect your sleep, whatever the roster. | 21 | Sleep, Mind | Wind down for sleep; Calm breathing; Wake up before a shift |
 
 #### Which areas the three daily tasks come from
 
@@ -1510,6 +1521,7 @@ Each program has a short pattern of days that repeats.
 | Move more | Day 1: Move, Move, Eat<br>Day 2: Move, Sleep, Mind<br>Day 3: Move, Move, Check-ups<br>Day 4: Move, Eat, Mind |
 | Eat well on the road | Day 1: Eat, Eat, Move<br>Day 2: Eat, Sleep, Mind<br>Day 3: Eat, Eat, Check-ups<br>Day 4: Eat, Move, Mind |
 | Know your numbers | Day 1: Check-ups, Eat, Move<br>Day 2: Check-ups, Sleep, Mind<br>Day 3: Check-ups, Move, Eat |
+| Sleep first | Day 1: Sleep, Sleep, Move<br>Day 2: Sleep, Eat, Mind<br>Day 3: Sleep, Sleep, Check-ups<br>Day 4: Sleep, Move, Mind |
 
 ## 18. Roadhouse and fast-food guide
 
@@ -2109,13 +2121,124 @@ Each finding is shown as a card with two parts, labelled "What was found" and "W
 
 > These notes come from a review of the research done for this project in December 2026. Each study was checked against its published summary. They are not medical advice.
 
+## 25. Front door: the two goals, the starting checks and the first program
+
+- **File:** `health-content/front-door.ts`
+- **Used for:** The first-time check and its "Where you stand" screen, the two lights and the "Your starting checks" card on Today, the two groups on Body check, the first program the app suggests, and the "Tired right now?" help.
+- **Status:** Needs clinical review
+- **Fingerprint:** `c8283996` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+
+### Please check
+
+- This file adds no new numbers. Each light comes from the threshold files and the snore check. The groups, the order and the wording here are our own.
+- Why a first check: in the United Kingdom trial, about 9 in 10 drivers in the program said feedback from their health checks pushed them to change something. So the app now starts by showing a driver where they stand, and suggests the first program from that. The trial did not test a check like this one on its own.
+- **DECIDE 1 (two groups):** Today now shows two lights. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right?
+- **DECIDE 2 (worst light wins):** each group shows the worst light of the numbers in it, with the words "Good", "Keep an eye on it" or "Act on this", and how many are not checked yet. It is not a score. Is a roll-up light like this safe to show?
+- **DECIDE 3 (starting checks):** the five starting checks, in order, are sleep hours, the snore check, the diabetes risk check, waist and blood pressure. The ones that need no gear come first. Weight is left out because few drivers have scales on the road. Is that the right list and order?
+- While the starting checks card is offering a check, the yearly checks and the monthly service (see the long haul section) do not ask for anything, so the Today screen asks for one check at a time. They take over once the starting checks are done or put off.
+- **DECIDE 4 (one-tap sleep):** sleep is logged in whole hours with one tap, from "3 or less" (saved as 3) to "10 or more" (saved as 10). Body check still takes half hours. Is a rough whole number good enough for the sleep light?
+- **DECIDE 5 (a light from one sleep):** the first "Where you stand" screen gives a sleep light from a single sleep, using the same cut-offs as the 7-day average, and says so. Under a red light it shows the heading ("Well short on sleep") but not the "See your GP" card, because the advice for that light is to see a GP if poor sleep keeps up for a few weeks. Under 5 hours it shows the "Sleepy? Stop and rest" card. The Sleep screen under Body check shows the full advice and the "See your GP" card, as it did before, and with one-tap logging more drivers will see that on their first day. Short sleep is still not put on the GP list. Is that right, or should the app wait for more sleeps before it shows a light?
+- **DECIDE 6 (first program):** the app suggests "Night shift reset" to drivers who work nights, "Sleep first" when the sleep light is red, and "Kickstart" to everyone else. The driver can pick any program. Should waist or blood pressure steer the first program too?
+- **DECIDE 7 (tired right now):** the "Tired right now?" help repeats what the tips already say: stop and rest, a 15 to 20 minute nap, walk around before driving again, and the snore check if it happens a lot. It says nothing about caffeine. Is anything missing or wrong?
+- **DECIDE 8 (the headline):** the welcome screen says "Sleep better. Feel better. Stay on the road." and "Helps you sleep better and look after your waist, blood pressure and diabetes risk." Are those fair for an app that gives general wellbeing information only? (The headline is in app.settings.ts.)
+- The "Sleep first" program is a new placeholder, like the other programs. It uses tasks and routines that were already in the app.
+
+### Sources
+
+- **[The structured health intervention for truckers (SHIFT) cluster randomised controlled trial: a mixed methods process evaluation (Guest AJ and others)](https://pubmed.ncbi.nlm.nih.gov/35799298/).** International Journal of Behavioral Nutrition and Physical Activity 2022; 19: 79. Opened and read on 10 December 2026. The page's own date: 2022.
+  - Note: The free full text on PubMed Central was read. What drivers and managers said about the United Kingdom program. About 9 in 10 drivers in the program said feedback from the health checks motivated them to change something (about 7 in 10 in the comparison group). The cab workout gear was used less, long hours and irregular shifts were the main barriers, and the most suggested improvement was more frequent contact. These are what people reported, not measured effects. DOI 10.1186/s12966-022-01316-x.
+- **[Body mass index (BMI) and waist circumference](https://www.healthdirect.gov.au/procedures/health-screenings/body-mass-index-bmi-and-waist-circumference).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Dec 2024.
+- **[Sleep](https://www.healthdirect.gov.au/healthy-living/physical-wellbeing/sleep).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Nov 2023.
+- **[How much sleep do you really need?](https://www.sleephealthfoundation.org.au/sleep-topics/how-much-sleep-do-you-really-need).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 12 Jan 2024.
+  - Note: The table of hours by age is a picture and could not be read. No separate figure for people aged 65 and over was confirmed.
+- **[Shift Work](https://www.sleephealthfoundation.org.au/sleep-disorders/shift-work).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 12 Jan 2024.
+  - Note: CONFLICTS. This page compares 24 hours awake to a blood alcohol level of 0.08; the same publisher's drowsy driving page says 0.10. The app uses neither figure. It also says 15 minutes is the best nap length, where other pages say 15 to 20.
+- **[Healthy Sleep Practices for Shift Workers](https://www.sleephealthfoundation.org.au/sleep-topics/healthy-sleep-practices-for-shift-workers).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 20 Jan 2026.
+  - Note: The only Australian source found on eating during night shifts. It gives no clock times.
+- **[Drowsy Driving](https://www.sleephealthfoundation.org.au/sleep-topics/drowsy-driving).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 2 Feb 2024.
+  - Note: Its "break every 2 hours" line is general advice for car drivers. Heavy vehicle work and rest hours are set by law and are not covered in the app.
+- **[Obstructive sleep apnoea](https://www.healthdirect.gov.au/conditions/sleep-disorders/obstructive-sleep-apnoea).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Apr 2026.
+- **[Obstructive Sleep Apnoea (OSA)](https://www.sleephealthfoundation.org.au/sleep-disorders/obstructive-sleep-apnoea).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 27 Aug 2026.
+- **Placeholder written for the demo.** Truckie Health (not from a source). Placeholder. Made up for the demo.
+  - Note: Made-up demo content. Replace or check before real drivers use it.
+
+### What the app shows
+
+This file adds no numbers of its own. It groups the lights the other files work out, and says what the app offers next.
+
+#### The two goals
+
+Each goal is one light at the top of the Today screen and one group on Body check. The light is the worst light of the numbers in the group.
+
+| Goal | In the group | Not counted as "not checked yet" when missing | Programs offered, best fit first |
+| --- | --- | --- | --- |
+| Sleep | Sleep hours; Snore check | None | Sleep first; Night shift reset |
+| Waist and heart | Waist; Blood pressure; Weight; Diabetes risk check | Weight | Eat well on the road; Move more |
+
+On Body check each group has a row headed "A program for this", or "You are on this program." when the driver is already on one of its programs.
+
+#### The starting checks
+
+A card headed "Your starting checks" sits under the two lights until every check has been done once. It offers one check at a time, after the words "Next:", in this order:
+
+1. Sleep hours
+2. Snore check
+3. Diabetes risk check
+4. Waist
+5. Blood pressure
+
+"Not now" puts off the one check on show for 14 days, and the card moves on to the next. While the card is offering a check, the yearly checks and the monthly service do not ask for anything. A check put off here is not asked for there either.
+
+#### Logging sleep with one tap
+
+The first check asks: "How long was your last main sleep?" with the line "A rough number is fine.". The daily check-in asks "About how many hours?" straight after the Sleep question, once a day. When today's sleep is already logged it shows "Sleep logged for today." and does not ask.
+
+The buttons: "3 or less" (saved as 3), 4, 5, 6, 7, 8, 9, "10 or more" (saved as 10).
+
+#### The "Where you stand" screen
+
+Shown at the end of the first check. The sleep light comes from the one sleep the driver tapped, with the heading for that light from the sleep section. Under 5 hours it adds the "Sleepy? Stop and rest" card. The snore check result, its advice and its safety cards are the ones in the snore check section.
+
+| When | Words shown |
+| --- | --- |
+| Under the sleep light | This light is from one sleep. Log your sleep each day and it will follow your average over a week. |
+| The driver skipped the sleep question | No sleep logged yet. You can add it at your first pit stop. |
+| The driver skipped the snore questions | Snore check not done yet. It stays on your starting checks. |
+| Above the three checks still to do | Three more checks show where you stand here. Do them when you can. |
+| Under the Save button | Nothing from this check is saved until you tap Save. |
+
+"Save and carry on" saves the sleep hours and the snore check result. "Don't save" drops both.
+
+#### The first program
+
+> Your program
+> A program gives you three small things to do each day, picked to fit your shift. You can swap programs any time.
+
+The rules are checked from the top and the first one that fits is used. The driver can pick any other program.
+
+| If | Program suggested | Reason shown |
+| --- | --- | --- |
+| The driver said their usual week is night shifts | Night shift reset | You work nights. This program is built around night shifts. |
+| The sleep light from their last sleep is red | Sleep first | Your last sleep was short. This program puts sleep first. |
+| Everyone else | Kickstart | A gentle start, with one small win in each area. |
+
+#### Tired right now?
+
+A row on the Today screen. It opens the "Sleepy? Stop and rest" safety card, then these lines:
+
+- A 15 to 20 minute nap can sharpen you up.
+- Walk around for 5 to 10 minutes after, so you are fully awake before you drive.
+- Tired on most days? It can be a sign of sleep apnoea, which can be treated. The snore check takes about a minute.
+
+Under them are two buttons: one to the Stops map, and one to the snore check.
+
 ## Every source
 
 All the sources in `health-content/sources.ts`, with the sections that use each one.
 
 - **Placeholder written for the demo.** Truckie Health (not from a source). Placeholder. Made up for the demo.
   - Note: Made-up demo content. Replace or check before real drivers use it.
-  - Used in: sections 2, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
+  - Used in: sections 2, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25
 - **[Guideline for the diagnosis and management of hypertension in adults — 2016 (MJA 2016; 205 (2))](https://www.mja.com.au/journal/2016/205/2/guideline-diagnosis-and-management-hypertension-adults-2016).** Medical Journal of Australia. Opened and read on 9 December 2026. The page's own date: 2016.
   - Note: Summary of the Heart Foundation 2016 guideline. The category table and the thresholds for clinic and home readings were read here. It gives no numbers for a blood pressure emergency.
   - Used in: section 3
@@ -2142,28 +2265,28 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
   - Note: Reported to call a reading of 180/110 or higher very high blood pressure. Seen in a search summary only.
   - Used in: section 3
 - **[Body mass index (BMI) and waist circumference](https://www.healthdirect.gov.au/procedures/health-screenings/body-mass-index-bmi-and-waist-circumference).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Dec 2024.
-  - Used in: sections 4, 5
+  - Used in: sections 4, 5, 25
 - **[Waist measurement and heart health](https://www.heartfoundation.org.au/your-heart/waist-measurement).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
   - Note: CONFLICT at the boundary. This page says "over" 94 cm (men) and 80 cm (women). healthdirect says 94 cm and 80 cm "or more". The app follows healthdirect.
   - Used in: section 4
 - **[Sleep](https://www.healthdirect.gov.au/healthy-living/physical-wellbeing/sleep).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Nov 2023.
-  - Used in: sections 6, 8, 11, 12, 13
+  - Used in: sections 6, 8, 11, 12, 13, 25
 - **[Obstructive sleep apnoea](https://www.healthdirect.gov.au/conditions/sleep-disorders/obstructive-sleep-apnoea).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Apr 2026.
-  - Used in: sections 6, 8, 11, 20
+  - Used in: sections 6, 8, 11, 20, 25
 - **[How much sleep do you really need?](https://www.sleephealthfoundation.org.au/sleep-topics/how-much-sleep-do-you-really-need).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 12 Jan 2024.
   - Note: The table of hours by age is a picture and could not be read. No separate figure for people aged 65 and over was confirmed.
-  - Used in: section 6
+  - Used in: sections 6, 25
 - **[Shift Work](https://www.sleephealthfoundation.org.au/sleep-disorders/shift-work).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 12 Jan 2024.
   - Note: CONFLICTS. This page compares 24 hours awake to a blood alcohol level of 0.08; the same publisher's drowsy driving page says 0.10. The app uses neither figure. It also says 15 minutes is the best nap length, where other pages say 15 to 20.
-  - Used in: sections 11, 12
+  - Used in: sections 11, 12, 25
 - **[Healthy Sleep Practices for Shift Workers](https://www.sleephealthfoundation.org.au/sleep-topics/healthy-sleep-practices-for-shift-workers).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 20 Jan 2026.
   - Note: The only Australian source found on eating during night shifts. It gives no clock times.
-  - Used in: sections 6, 8, 11, 12, 24
+  - Used in: sections 6, 8, 11, 12, 24, 25
 - **[Drowsy Driving](https://www.sleephealthfoundation.org.au/sleep-topics/drowsy-driving).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 2 Feb 2024.
   - Note: Its "break every 2 hours" line is general advice for car drivers. Heavy vehicle work and rest hours are set by law and are not covered in the app.
-  - Used in: sections 1, 6, 8, 9, 11, 20
+  - Used in: sections 1, 6, 8, 9, 11, 20, 25
 - **[Obstructive Sleep Apnoea (OSA)](https://www.sleephealthfoundation.org.au/sleep-disorders/obstructive-sleep-apnoea).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 27 Aug 2026.
-  - Used in: sections 6, 8, 11, 20
+  - Used in: sections 6, 8, 11, 20, 25
 - **[Caffeine and Sleep](https://www.sleephealthfoundation.org.au/sleep-topics/caffeine-and-sleep).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 12 Jan 2024.
   - Used in: sections 8, 11, 12, 13
 - **[Sleep apnoea](https://www.betterhealth.vic.gov.au/health/conditionsandtreatments/sleep-apnoea).** Better Health Channel (Victorian Government). Opened and read on 10 December 2026. The page's own date: reviewed 27 Oct 2021.
@@ -2310,7 +2433,7 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
   - Used in: sections 22, 24
 - **[The structured health intervention for truckers (SHIFT) cluster randomised controlled trial: a mixed methods process evaluation (Guest AJ and others)](https://pubmed.ncbi.nlm.nih.gov/35799298/).** International Journal of Behavioral Nutrition and Physical Activity 2022; 19: 79. Opened and read on 10 December 2026. The page's own date: 2022.
   - Note: The free full text on PubMed Central was read. What drivers and managers said about the United Kingdom program. About 9 in 10 drivers in the program said feedback from the health checks motivated them to change something (about 7 in 10 in the comparison group). The cab workout gear was used less, long hours and irregular shifts were the main barriers, and the most suggested improvement was more frequent contact. These are what people reported, not measured effects. DOI 10.1186/s12966-022-01316-x.
-  - Used in: sections 22, 24
+  - Used in: sections 22, 24, 25
 - **[Chronic disease risks and use of a smartphone application during a physical activity and dietary intervention in Australian truck drivers (Gilson ND and others)](https://pubmed.ncbi.nlm.nih.gov/26713400/).** Australian and New Zealand Journal of Public Health 2016; 40 (1): 91-93. Opened and read on 10 December 2026. The page's own date: 2016.
   - Note: Abstract only: the PubMed record was read through a PubMed search tool. The full paper was not read. 44 Australian drivers were offered an activity tracker and a phone app for 20 weeks. 18 of them (41%) never started, mainly because of trouble with the phone technology. Those who did logged steps on most days, but logging of food dropped away to almost nothing. DOI 10.1111/1753-6405.12501.
   - Used in: section 24
@@ -2366,3 +2489,4 @@ For a printed copy. To record a review in the app itself, see [README.md](README
 | 22. Long haul: first week, welcome back and regular checks |  |  |  |
 | 23. Free phone coaching services |  |  |  |
 | 24. Why it is built this way: what the studies found |  |  |  |
+| 25. Front door: the two goals, the starting checks and the first program |  |  |  |

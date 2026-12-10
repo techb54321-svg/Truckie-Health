@@ -6,7 +6,7 @@
  * forgotten as soon as the result is worked out.
  */
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, ChevronRight, Lock, Trash2 } from 'lucide-react'
+import { ChevronRight, Lock, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -15,45 +15,31 @@ import { useRepo } from '../../app/AppState.tsx'
 import { useContent } from '../../app/hooks.ts'
 import type { SnoreCheckResult, SnoreOutcome } from '../../data/types.ts'
 import { pointsRules } from '../../domain/points.ts'
-import { outcomeInfo, snoreOutcome, type SnoreAnswers } from '../../domain/snore-check.ts'
+import { outcomeInfo } from '../../domain/snore-check.ts'
 import { formatDate } from '../../lib/format.ts'
 import { Button } from '../../ui/Button.tsx'
 import { Card, RowLink, SectionTitle } from '../../ui/Card.tsx'
-import { ProgressBar } from '../../ui/Controls.tsx'
 import { Dot, Lamp } from '../../ui/Lamp.tsx'
 import { useToast } from '../../ui/PointsToast.tsx'
 import { cardForAction, Disclaimer, SafetyCardView } from '../../ui/SafetyCard.tsx'
 import { Screen } from '../../ui/Screen.tsx'
 import { Sheet } from '../../ui/Sheet.tsx'
+import { SnoreNextSteps, SnoreQuestions } from './SnoreQuestions.tsx'
+import { useWayBack } from './way-back.ts'
 
 type Phase = 'home' | 'questions' | 'result'
-
-/** "What happens if I get checked?": the same short list on the first screen and under a result. */
-function NextSteps({ points }: { points: readonly { id: string; text: string }[] }) {
-  return (
-    <ul className="flex flex-col gap-3">
-      {points.map((point) => (
-        <li key={point.id} className="flex items-start gap-3">
-          <Check aria-hidden className="mt-1 size-5 shrink-0 text-brand" strokeWidth={3} />
-          <span>{point.text}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
 
 export function SnoreCheck() {
   const { t, i18n } = useTranslation()
   const repo = useRepo()
   const navigate = useNavigate()
+  const wayBack = useWayBack()
   const content = useContent()
   const { showAwards } = useToast()
   const c = content.snoreCheck
   const results = useLiveQuery(() => repo.db.snoreChecks.toArray(), [repo])
 
   const [phase, setPhase] = useState<Phase>('home')
-  const [index, setIndex] = useState(0)
-  const [answers, setAnswers] = useState<SnoreAnswers>({})
   /** The result on the screen. It is all that is left once the last question is answered. */
   const [outcome, setOutcome] = useState<SnoreOutcome | null>(null)
   const [saved, setSaved] = useState(false)
@@ -61,38 +47,14 @@ export function SnoreCheck() {
   const [deleting, setDeleting] = useState<SnoreCheckResult | null>(null)
 
   const past = (results ?? []).filter((r) => !r.deleted).sort((a, b) => b.localDate.localeCompare(a.localDate) || b.updatedAt.localeCompare(a.updatedAt))
-  const total = c.questions.length
 
   const start = () => {
-    setAnswers({})
     setOutcome(null)
-    setIndex(0)
     setSaved(false)
     setPhase('questions')
   }
 
-  const stop = () => {
-    setAnswers({})
-    setPhase('home')
-  }
-
-  const choose = (questionId: string, yes: boolean) => {
-    const next = { ...answers, [questionId]: yes }
-    if (index < total - 1) {
-      setAnswers(next)
-      setIndex(index + 1)
-      return
-    }
-    const result = snoreOutcome(c, next)
-    if (!result) {
-      setAnswers(next)
-      return
-    }
-    // Only the result is kept from here on. The answers are forgotten.
-    setOutcome(result)
-    setAnswers({})
-    setPhase('result')
-  }
+  const stop = () => setPhase('home')
 
   const save = async () => {
     if (!outcome) return
@@ -102,44 +64,17 @@ export function SnoreCheck() {
   }
 
   if (phase === 'questions') {
-    const question = c.questions[index] ?? c.questions[0]
-    const label = t('snore.questionOf', { number: index + 1, total })
     return (
       <main className="mx-auto flex h-full max-w-xl flex-col gap-5 overflow-y-auto p-4">
-        <div>
-          <p className="mb-2 text-sm font-bold text-muted">{label}</p>
-          <ProgressBar value={(index + 1) / total} label={label} />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold">{question.text}</h1>
-          {question.help ? <p className="mt-2 text-lg text-muted">{question.help}</p> : null}
-        </div>
-        <div role="radiogroup" aria-label={question.text} className="flex flex-col gap-3">
-          {([true, false] as const).map((yes) => {
-            const selected = answers[question.id] === yes
-            return (
-              <button
-                key={String(yes)}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => choose(question.id, yes)}
-                className={`flex min-h-20 w-full items-center gap-4 rounded-2xl border-2 p-4 text-left text-2xl font-bold ${selected ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}
-              >
-                <span className="min-w-0 flex-1">{yes ? c.answers.yes : c.answers.no}</span>
-                {selected ? <Check aria-hidden className="size-7 shrink-0 text-brand" strokeWidth={3} /> : null}
-              </button>
-            )
-          })}
-        </div>
-        <div className="mt-auto grid grid-cols-2 gap-3 pb-2">
-          <Button variant="secondary" size="lg" onClick={() => (index === 0 ? stop() : setIndex(index - 1))}>
-            {t('common.back')}
-          </Button>
-          <Button variant="ghost" size="lg" onClick={stop}>
-            {t('snore.stop')}
-          </Button>
-        </div>
+        <SnoreQuestions
+          onDone={(result) => {
+            setOutcome(result)
+            setPhase('result')
+          }}
+          onBack={stop}
+          onStop={stop}
+          stopLabel={t('snore.stop')}
+        />
       </main>
     )
   }
@@ -170,7 +105,7 @@ export function SnoreCheck() {
           <>
             <SectionTitle>{c.next.title}</SectionTitle>
             <Card>
-              <NextSteps points={c.next.points} />
+              <SnoreNextSteps />
             </Card>
           </>
         )}
@@ -183,8 +118,8 @@ export function SnoreCheck() {
                   {t('gp.open')}
                 </Button>
               ) : null}
-              <Button size={appSettings.features.gpList && outcome !== 'none' ? 'lg' : 'xl'} variant={appSettings.features.gpList && outcome !== 'none' ? 'secondary' : 'primary'} full onClick={() => navigate('/body')}>
-                {t('snore.backToBody')}
+              <Button size={appSettings.features.gpList && outcome !== 'none' ? 'lg' : 'xl'} variant={appSettings.features.gpList && outcome !== 'none' ? 'secondary' : 'primary'} full onClick={() => navigate(wayBack.to)}>
+                {wayBack.toToday ? t('common.backToToday') : t('snore.backToBody')}
               </Button>
             </>
           ) : (
@@ -192,7 +127,7 @@ export function SnoreCheck() {
               <Button size="xl" full onClick={() => void save()}>
                 {t('snore.save')}
               </Button>
-              <Button variant="ghost" size="lg" full onClick={() => navigate('/body')}>
+              <Button variant="ghost" size="lg" full onClick={() => navigate(wayBack.to)}>
                 {t('snore.dontSave')}
               </Button>
             </>
@@ -209,7 +144,7 @@ export function SnoreCheck() {
   return (
     <Screen
       title={c.name}
-      back="/body"
+      back={wayBack.to}
       footer={
         <Button size="xl" full onClick={start}>
           {past.length > 0 ? t('snore.startAgain') : t('snore.start')}
@@ -262,7 +197,7 @@ export function SnoreCheck() {
       <Disclaimer />
 
       <Sheet title={c.next.title} open={nextOpen} onClose={() => setNextOpen(false)}>
-        <NextSteps points={c.next.points} />
+        <SnoreNextSteps />
         <p className="mt-4 text-sm text-muted">{c.notDiagnosis}</p>
       </Sheet>
 

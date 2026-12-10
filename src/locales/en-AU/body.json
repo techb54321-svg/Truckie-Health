@@ -14,7 +14,8 @@
     "waist": "Waist",
     "weight": "Weight",
     "sleep": "Sleep",
-    "diabetes": "Diabetes"
+    "diabetes": "Diabetes",
+    "snore": "Snore"
   },
   "measure": {
     "bp": "Blood pressure",
@@ -29,6 +30,7 @@
   "sleepAverageLabel_one": "Average over the last day",
   "sleepAverageLabel_other": "Average over the last {{count}} days",
   "latest": "Latest reading",
+  "startedAt": "Started at {{value}} {{unit}}",
   "nothingYet": "Nothing logged yet",
   "tapToAdd": "Tap to add your first reading.",
   "noLight": "No light for this one.",

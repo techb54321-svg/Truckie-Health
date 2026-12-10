@@ -86,10 +86,9 @@ export function clearMapChoices(): void {
 
 const NOT_NOW_KEY = 'truckie.notNow'
 
-/** The cards the driver has put off, and the day (YYYY-MM-DD) each one may come back. */
-export function getNotNow(): Record<string, string> {
+function readNotNow(saved: string | null): Record<string, string> {
   try {
-    const parsed: unknown = JSON.parse(recall(NOT_NOW_KEY) ?? '{}')
+    const parsed: unknown = JSON.parse(saved ?? '{}')
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
     const out: Record<string, string> = {}
     for (const [card, until] of Object.entries(parsed)) if (typeof until === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(until)) out[card] = until
@@ -99,11 +98,37 @@ export function getNotNow(): Record<string, string> {
   }
 }
 
+// The last list read, kept so the same list is handed back until what is saved changes.
+// (Two cards on the Today screen watch it, and each must see the other's "Not now" at once.)
+let notNowSaved: string | null | undefined
+let notNowList: Readonly<Record<string, string>> = {}
+const notNowWatchers = new Set<() => void>()
+
+/** The cards the driver has put off, and the day (YYYY-MM-DD) each one may come back. */
+export function getNotNow(): Readonly<Record<string, string>> {
+  const saved = recall(NOT_NOW_KEY)
+  if (saved !== notNowSaved) {
+    notNowSaved = saved
+    notNowList = readNotNow(saved)
+  }
+  return notNowList
+}
+
+/** Tells a card whenever something is put off or the list is cleared. Returns the way to stop being told. */
+export function watchNotNow(changed: () => void): () => void {
+  notNowWatchers.add(changed)
+  return () => {
+    notNowWatchers.delete(changed)
+  }
+}
+
 export function setNotNow(card: string, until: string): void {
   remember(NOT_NOW_KEY, JSON.stringify({ ...getNotNow(), [card]: until }))
+  for (const changed of notNowWatchers) changed()
 }
 
 /** Forgets what was put off. Done when someone signs out, so the next person on this phone starts fresh. */
 export function clearNotNow(): void {
   forget(NOT_NOW_KEY)
+  for (const changed of notNowWatchers) changed()
 }

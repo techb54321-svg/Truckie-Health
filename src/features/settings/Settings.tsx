@@ -1,5 +1,5 @@
 /** Settings: name, look, text size, language, syncing, and signing out. */
-import { BookOpenCheck, ChevronRight, Download, FileText, Info, LogOut, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react'
+import { BookOpenCheck, ChevronRight, Download, FileText, Info, LogOut, Play, RefreshCw, RotateCcw, ShieldCheck, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -20,7 +20,7 @@ export function Settings() {
   const { t, i18n } = useTranslation()
   const repo = useRepo()
   const navigate = useNavigate()
-  const { mode, session, sync, syncNow, signOut, leaveDemo, resetDemo } = useAppState()
+  const { mode, demoKind, backend, session, sync, syncNow, signOut, leaveDemo, resetDemo, startDemo, startFresh } = useAppState()
   const { showMessage } = useToast()
   const { canInstall, install } = useInstallPrompt()
   const savedName = useProfileName()
@@ -43,6 +43,13 @@ export function Settings() {
     else await signOut()
   }
   const chevron = <ChevronRight aria-hidden className="size-6 text-muted" />
+  // In the demo: swap between the made-up driver and starting as a new driver. Both live in the
+  // same store on this phone, so opening one wipes the other. Each swap starts on Today.
+  const swapDemo = (open: () => Promise<void>) => {
+    void navigate('/')
+    void open().then(() => showMessage(t('settings.demoResetDone')))
+  }
+  const canStartFresh = appSettings.features.demoFreshStart && !backend.configured
 
   return (
     <Screen title={t('settings.title')} back="/more">
@@ -64,6 +71,7 @@ export function Settings() {
         <div>
           <p className="mb-1 font-bold">{t('settings.theme')}</p>
           <Chips
+            wrap
             label={t('settings.theme')}
             value={theme}
             onChange={(next) => {
@@ -79,6 +87,7 @@ export function Settings() {
         <div>
           <p className="mb-1 font-bold">{t('settings.textSize')}</p>
           <Chips
+            wrap
             label={t('settings.textSize')}
             value={textSize}
             onChange={(next) => {
@@ -94,7 +103,7 @@ export function Settings() {
         </div>
         <div>
           <p className="mb-1 font-bold">{t('settings.language')}</p>
-          <Chips label={t('settings.language')} value={i18n.language} onChange={setLocale} options={LOCALES.map((l) => ({ id: l.code as string, label: l.name as string }))} />
+          <Chips wrap label={t('settings.language')} value={i18n.language} onChange={setLocale} options={LOCALES.map((l) => ({ id: l.code as string, label: l.name as string }))} />
           <p className="mt-1 text-sm text-muted">{t('settings.languageNote')}</p>
         </div>
       </Card>
@@ -143,10 +152,19 @@ export function Settings() {
         )}
         {mode === 'demo' ? (
           <>
-            <p className="text-muted">{t('settings.demoText')}</p>
-            <Button variant="secondary" full icon={<RotateCcw aria-hidden className="size-6" />} onClick={() => void resetDemo().then(() => showMessage(t('settings.demoResetDone')))}>
+            <p className="text-muted">{demoKind === 'fresh' ? t('settings.demoFreshText') : t('settings.demoText')}</p>
+            <Button variant="secondary" full icon={<RotateCcw aria-hidden className="size-6" />} onClick={() => swapDemo(resetDemo)}>
               {t('settings.demoReset')}
             </Button>
+            {demoKind === 'fresh' ? (
+              <Button variant="secondary" full icon={<UserRound aria-hidden className="size-6" />} onClick={() => swapDemo(startDemo)}>
+                {t('auth.tryDemo')}
+              </Button>
+            ) : canStartFresh ? (
+              <Button variant="secondary" full icon={<Play aria-hidden className="size-6" />} onClick={() => swapDemo(startFresh)}>
+                {t('settings.demoAsNew')}
+              </Button>
+            ) : null}
             <Button variant="secondary" full icon={<LogOut aria-hidden className="size-6" />} onClick={() => void leaveDemo()}>
               {t('settings.demoLeave')}
             </Button>
