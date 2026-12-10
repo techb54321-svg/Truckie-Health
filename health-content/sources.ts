@@ -649,7 +649,7 @@ export const S = {
     accessed: ACCESSED_REVIEW,
     checked: 'opened',
     pageDate: '2016',
-    note: `${ABSTRACT_ONLY} 452 drivers at 22 terminals of 5 United States companies. A weight-loss competition with self-monitoring, online training and coaching calls. After 6 months the difference between the groups in body mass index was 1.00. This app does NOT copy the weight-loss competition: it never rewards a result such as weight. DOI 10.2105/AJPH.2016.303262.`,
+    note: `${ABSTRACT_ONLY} 452 drivers at 22 terminals of 5 United States companies. A weight-loss competition with self-monitoring, computer-based training and motivational interviewing (a coaching method). After 6 months the difference between the groups in the change in body mass index was 1.00 (down 0.73 in the program group, up 0.27 in the comparison group). This app does NOT copy the weight-loss competition: it never rewards a result such as weight. DOI 10.2105/AJPH.2016.303262.`,
   },
   olson2025: {
     title: 'Weight loss maintenance among truck drivers in the SHIFT randomised controlled trial, USA (Olson R and others)',
@@ -667,7 +667,7 @@ export const S = {
     accessed: ACCESSED_REVIEW,
     checked: 'opened',
     pageDate: '2022',
-    note: `${FULL_TEXT} 382 drivers at 25 sites in the United Kingdom. Education session, health coach support, a step tracker and cab workout gear. At 6 months the program group walked about 1,000 more steps a day than the comparison group, among the 55% who gave data. The difference was gone at 16 to 18 months, and nothing else measured differed. A different program from the United States one with the same short name. DOI 10.1186/s12916-022-02372-7.`,
+    note: `${FULL_TEXT} 382 drivers at 25 sites in the United Kingdom. Education session, health coach support, a step tracker and cab workout gear. At 6 months the program group walked about 1,000 more steps a day than the comparison group, sat about 24 minutes a day less and did about 6 minutes a day more moderate-to-vigorous activity, among the 55% who gave data. The gap came mostly from the comparison group doing less while the program group held steady, and the paper says it may not hold for the whole group once missing data are filled in. None of the differences lasted to 16 to 18 months, and no other outcome differed (heart and metabolic health, diet, sleep, mental wellbeing). A different program from the United States one with the same short name. DOI 10.1186/s12916-022-02372-7.`,
   },
   guest2022: {
     title: 'The structured health intervention for truckers (SHIFT) cluster randomised controlled trial: a mixed methods process evaluation (Guest AJ and others)',
@@ -676,7 +676,7 @@ export const S = {
     accessed: ACCESSED_REVIEW,
     checked: 'opened',
     pageDate: '2022',
-    note: `${FULL_TEXT} What drivers and managers said about the United Kingdom program. Drivers said feedback from the health checks motivated them, the cab workout gear was used least, long hours and irregular shifts were the main barriers, and the most suggested improvement was more frequent contact. These are what people reported, not measured effects. DOI 10.1186/s12966-022-01316-x.`,
+    note: `${FULL_TEXT} What drivers and managers said about the United Kingdom program. About 9 in 10 drivers in the program said feedback from the health checks motivated them to change something (about 7 in 10 in the comparison group). The cab workout gear was used less, long hours and irregular shifts were the main barriers, and the most suggested improvement was more frequent contact. These are what people reported, not measured effects. DOI 10.1186/s12966-022-01316-x.`,
   },
   gilson2016: {
     title: 'Chronic disease risks and use of a smartphone application during a physical activity and dietary intervention in Australian truck drivers (Gilson ND and others)',
