@@ -12,7 +12,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { devices, expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { goTo, openTab, park, pointsFor, pointsOnToday, todayHeading, todayTasks, words } from '../e2e/helpers.ts'
+import { checkinQuestion, goTo, openTab, park, pointsFor, pointsOnToday, todayHeading, todayTasks, words } from '../e2e/helpers.ts'
 
 const SERVER = process.env.TRUCKIE_TEST_SUPABASE_URL!
 const PUBLIC_KEY = process.env.TRUCKIE_TEST_SUPABASE_KEY!
@@ -119,8 +119,12 @@ test('a new driver signs up, saves to the server, sees it on a second phone, the
   await test.step('a ticked task and a check-in reach the server, with their points', async () => {
     await todayTasks(page).first().click()
     await expect(todayTasks(page).first()).toHaveAttribute('aria-pressed', 'true')
+    // The check-in shows one question at a time, so the helper taps the area first. It is the same
+    // helper the ordinary phone-browser tests use, so a change to the check-in is caught there too.
     const mind = content.checkins.items.find((i) => i.area === 'mind')!
-    await page.getByRole('group', { name: mind.question }).getByRole('button').nth(2).click()
+    const mindName = content.areas.items.find((a) => a.id === 'mind')!.name
+    const question = await checkinQuestion(page, mindName, mind.question)
+    await question.getByRole('button').nth(2).click()
     await expect.poll(() => pointsOnToday(page)).toBe(pointsFor('task') + pointsFor('checkin'))
     await saveNow(page)
 
