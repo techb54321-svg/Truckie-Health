@@ -42,9 +42,10 @@ export function useStopWords() {
       kind: (kind: StopKind) => t(`stops.kind.${kind}`),
       /** "Rest area · Hume Highway". The kind is left off when it is already the name. */
       line: (stop: Stop) => [stop.name || stop.brand ? t(`stops.kind.${stop.kind}`) : null, stop.road ?? null].filter(Boolean).join(' · '),
-      /** "9 km south of Gulgong" */
-      place: (stop: Stop) => {
+      /** "9 km south of Gulgong". Left out when the line under it measures from that same town, so nothing is said twice. */
+      place: (stop: Stop, measuredFrom?: Origin | null) => {
         if (!stop.near) return null
+        if (measuredFrom?.from === 'town' && measuredFrom.name === stop.near.town) return null
         if (stop.near.km < 1) return t('stops.inTown', { town: stop.near.town })
         return t('stops.nearTown', { distance: distance(stop.near.km), way: t(`stops.way.${stop.near.way}`), town: stop.near.town })
       },

@@ -31,7 +31,7 @@ export function StopDetails({ stop, near, origin, onClose, onShowOnMap }: StopDe
 
   const name = words.name(stop)
   const line = words.line(stop)
-  const place = words.place(stop)
+  const place = words.place(stop, near ? origin : null)
   const facts = facilityFacts(stop)
   const food = foodForStop(foodGuide, stop)
   const label = (facility: Facility) => (facility === 'trucks' && stop.truckBays ? t('stops.truckBays', { count: stop.truckBays }) : t(`stops.facility.${facility}`))

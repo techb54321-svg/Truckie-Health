@@ -83,6 +83,32 @@ test.describe('Stops map', () => {
     await expect(page.getByRole('heading', { name: words('stops.closestToTown', { town: 'Gundagai' }) })).toBeVisible()
   })
 
+  test('brings a stop picked from the list into view, clear of its card', async ({ page }) => {
+    await openStops(page)
+    await page.getByLabel(words('stops.search.label')).fill('gunda')
+    await page.getByRole('button', { name: /Gundagai/ }).click()
+    await page.getByRole('button', { name: words('stops.showList') }).click()
+    // A stop north of the town: the one that used to end up off the top of the map.
+    const northerly = `(${words('stops.way.N')}|${words('stops.way.NE')}|${words('stops.way.NW')})`
+    const north = new RegExp(words('stops.nearTown', { distance: '.+', way: northerly, town: 'Gundagai' }))
+    await page.getByRole('main').getByRole('listitem').filter({ hasText: north }).first().getByRole('button').click()
+
+    const card = stopCard(page)
+    await expect(card).toBeVisible()
+    const map = page.getByTestId('stops-map')
+    const edge = 24
+    await expect
+      .poll(async () => {
+        const [x, y] = ((await map.getAttribute('data-picked')) ?? '').split(',').map(Number)
+        const mapBox = await map.boundingBox()
+        const cardBox = await card.boundingBox()
+        if (x === undefined || y === undefined || !mapBox || !cardBox) return 'not drawn yet'
+        const clearHeight = cardBox.y - mapBox.y
+        return x > edge && x < mapBox.width - edge && y > edge && y < clearHeight - edge ? 'in view' : `at ${x},${y} of ${mapBox.width} by ${clearHeight}`
+      })
+      .toBe('in view')
+  })
+
   test('fetches street pictures only after the driver switches street detail on', async ({ page }) => {
     // No real street pictures are fetched in this test: a blank one is handed back instead.
     let streetPictures = 0

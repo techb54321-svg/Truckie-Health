@@ -229,6 +229,26 @@ describe('Stops: finding a stop', () => {
     expect(rows.map((row) => within(row).getByText(/Service Centre|Rest Area/).textContent)).toEqual(['Southside Service Centre', 'Hilltop Rest Area', 'Faraway Rest Area'])
   })
 
+  it('says where a stop is once, not twice, when the driver searched for the town it is near', async () => {
+    const user = await openStops()
+    const near = (km: string) => words('stops.nearTown', { distance: words('stops.km', { value: km }), way: words('stops.way.SW'), town: 'Goulburn' })
+
+    // With no town searched for, the card says which town the stop is near.
+    await user.click(screen.getByRole('button', { name: 'pin servo' }))
+    expect(within(await screen.findByRole('region', { name: 'Southside Service Centre' })).getByText(near('3'))).toBeInTheDocument()
+
+    // After a search for that town, the distance from it is the only line that names the town.
+    await user.type(screen.getByLabelText(words('stops.search.label')), 'goul')
+    await user.click(await screen.findByRole('button', { name: /Goulburn/ }))
+    await user.click(screen.getByRole('button', { name: 'pin servo' }))
+    const card = await screen.findByRole('region', { name: 'Southside Service Centre' })
+    expect(within(card).getAllByText(/Goulburn/).map((line) => line.textContent)).toEqual([near('2.9')])
+
+    await user.click(within(card).getByRole('button', { name: words('stops.details') }))
+    const details = await screen.findByRole('dialog', { name: 'Southside Service Centre' })
+    expect(within(details).getAllByText(/Goulburn/)).toHaveLength(1)
+  })
+
   it('shows what a tapped stop has, what it does not have, and where the facts came from', async () => {
     const user = await openStops()
     await user.click(screen.getByRole('button', { name: 'pin bay' }))

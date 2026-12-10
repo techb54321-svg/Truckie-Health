@@ -47,7 +47,7 @@ export function StopCard({ stop, near, origin, onClose, onDetails, onNext, onHei
   const words = useStopWords()
   const name = words.name(stop)
   const line = words.line(stop)
-  const place = words.place(stop)
+  const place = words.place(stop, near ? origin : null)
   const facts = facilityFacts(stop)
   // The card shows the four things drivers ask about most. The rest is under "Details".
   const has = NEEDS.filter((need) => facts.has.includes(need))

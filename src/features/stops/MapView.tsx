@@ -445,6 +445,20 @@ export default function MapView(props: MapViewProps) {
       for (const [id, from] of Object.entries(OWN_DETAIL)) map.setLayerZoomRange(id, from, on ? STREET_ZOOM : 24)
       map.setMaxZoom(on ? MAX_ZOOM.streets : MAX_ZOOM.own)
     },
+    /** Notes where the picked stop sits, in pixels from the map's top left corner. The tests read it. */
+    where() {
+      const map = engine.current
+      const el = holder.current
+      if (!map || !el) return
+      const id = now.current.selectedId
+      const stop = id ? now.current.stops.find((s) => s.id === id) : undefined
+      if (!stop) {
+        delete el.dataset.picked
+        return
+      }
+      const spot = map.project([stop.at[0], stop.at[1]])
+      el.dataset.picked = `${Math.round(spot.x)},${Math.round(spot.y)}`
+    },
     me() {
       const map = engine.current
       if (!map) return
@@ -505,6 +519,7 @@ export default function MapView(props: MapViewProps) {
       }
       show.stops()
       show.picked()
+      show.where()
       show.streets()
       show.me()
     })
@@ -533,7 +548,10 @@ export default function MapView(props: MapViewProps) {
       }
       now.current.onSelect(best ? best.id : null)
     })
-    map.on('moveend', () => now.current.onZoom(map.getZoom()))
+    map.on('moveend', () => {
+      now.current.onZoom(map.getZoom())
+      show.where()
+    })
 
     return () => {
       loaded.current = false
@@ -548,7 +566,9 @@ export default function MapView(props: MapViewProps) {
   }, [props.stops, show])
 
   useEffect(() => {
-    if (loaded.current) show.picked()
+    if (!loaded.current) return
+    show.picked()
+    show.where()
   }, [props.selectedId, show])
 
   useEffect(() => {
@@ -567,7 +587,12 @@ export default function MapView(props: MapViewProps) {
     const map = engine.current
     const move = props.moveTo
     if (!map || !move) return
-    const go = () => map.flyTo({ center: [move.at[0], move.at[1]], zoom: Math.min(move.zoom, map.getMaxZoom()), offset: [0, -now.current.coveredBottom() / 2], duration: 900 })
+    const go = () => {
+      // While the list is showing, the map is hidden and loses track of its size. It needs its real
+      // size here, or it puts the place in the middle of a screen that is not this one.
+      map.resize()
+      map.flyTo({ center: [move.at[0], move.at[1]], zoom: Math.min(move.zoom, map.getMaxZoom()), offset: [0, -now.current.coveredBottom() / 2], duration: 900 })
+    }
     if (loaded.current) go()
     else void map.once('load').then(go)
     // Only a new request moves the map: its key changes every time.
