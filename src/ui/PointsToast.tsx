@@ -1,6 +1,6 @@
 /** The little "+10 points" pop-up shown after the driver does something. */
 import { Star } from 'lucide-react'
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { totalPoints, type Award } from '../domain/points.ts'
 
@@ -17,6 +17,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<{ id: number; text: string; star: boolean } | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const counter = useRef(0)
+
+  // The pop-up clears itself after a moment. If the app is closed first, the timer goes with it.
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current)
+    },
+    [],
+  )
 
   const show = useCallback((text: string, star: boolean) => {
     if (timer.current) clearTimeout(timer.current)

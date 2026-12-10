@@ -335,15 +335,16 @@ So Today has one list, one count, and never more than one main button. Tests che
 | **The check-in and the stretch** | They carry the same numbers as Today: "Step 1 of 5" and "Step 2 of 5" at the top. The check-in asks one question at a time, and shows no button until all five are answered. Then it offers "Next: stretch". The stretch asks "Where are you at?" with one tap, so the routine fits. "Not now" there goes straight back to Today. The finish screen says "Nice work", how many of the day's steps are done, and what comes next. | `pitStop` |
 | **"One more thing"** | Under the steps, Today offers at most one other thing: a "See your GP" reminder, or the next check. "Not now" puts that one thing away for 14 days, and the next takes its place. (A "See your GP soon" reminder comes back after 3 days, as it did before.) The order is choice 4 below. | `gpList` (the GP reminder), `startingCheck` (the starting checks), `snoreCheck` (the snore check), `longHaul` (the yearly checks and the monthly service) |
 | **"See a doctor today"** | The one exception. It sits above the steps and has no "Not now". | `gpList` |
+| **"Where you stand"** | One quiet row near the bottom of Today, with a light for "Sleep" and one for "Waist and heart". It asks for nothing. A tap opens Body check. | `whereYouStand` |
 | **The GP list** | When something is on the list, the screen lays the visit out as four numbered steps: 1 "Book a visit", 2 "Take your numbers", 3 "Questions you could ask", 4 "Tell the app when you have been". The main button is on the next step: "I've booked a visit" first, then "I've been". | `gpList` |
 | **The welcome screen** | "How it works" now names the same three things the app then does: "A 2-minute check", "A few small steps each day" and "One check at a time". | |
 | **A question for people who tried an earlier demo** | The demo keeps what a visitor did on their own phone. So someone who tried an earlier version would open this one half-way through. They are asked once: "This demo has changed. It now takes you one step at a time. Want to see it from the start, as a new driver?" | `demoFreshStart` |
 
-**What moved off Today.** Nothing was removed from the app.
+**What moved.** Nothing was removed from the app.
 
 | Was on Today | Where it is now |
 |---|---|
-| The two lights, "Sleep" and "Waist and heart" | Body check, one tap away on the bottom bar. Also "Where you stand", at the end of the 2-minute check. |
+| The two lights, "Sleep" and "Waist and heart", as two tiles at the top | One quiet row near the bottom of Today. Also on Body check, and on "Where you stand" at the end of the 2-minute check. |
 | "Your starting checks", with its own count | "One more thing", as "Your next check". One check at a time, with no second count. |
 | The pit stop card, with its two small tiles | Steps 1 and 2 of the list. |
 | The first-week goal | The finish screen after a stretch. |
@@ -353,11 +354,11 @@ So Today has one list, one count, and never more than one main button. Tests che
 
 | Driver | Before | Now |
 |---|---|---|
-| New driver, 5 hours of sleep, "Yes" to snoring | 195 words, 19 things to tap, 3.1 screens long, 3 main buttons | 136 words, 16 things to tap, 2.3 screens long, 1 main button |
-| New driver, 7 hours of sleep, "No" to every snore question | 177 words, 17 things to tap, 2.9 screens long, 2 main buttons | 139 words, 16 things to tap, 2.3 screens long, 1 main button |
-| The made-up driver, a month in | 168 words, 18 things to tap, 2.8 screens long, 2 main buttons | 146 words, 17 things to tap, 2.4 screens long, 1 main button |
+| New driver, 5 hours of sleep, "Yes" to snoring | 195 words, 19 things to tap, 3.1 screens long, 3 main buttons | 151 words, 17 things to tap, 2.5 screens long, 1 main button |
+| New driver, 7 hours of sleep, "No" to every snore question | 177 words, 17 things to tap, 2.9 screens long, 2 main buttons | 152 words, 17 things to tap, 2.5 screens long, 1 main button |
+| The made-up driver, a month in | 168 words, 18 things to tap, 2.8 screens long, 2 main buttons | 164 words, 18 things to tap, 2.7 screens long, 1 main button |
 
-For a new driver that is a fifth to a third fewer words. For the made-up driver it is about an eighth fewer, because a check and his driver medical countdown are both on show. Every one of them has one main button where there were two or three. Today is still more than two screens long, because five steps in big type take room. What a driver needs first, step 1 and its button, is at the top without scrolling.
+For a new driver that is a seventh to a quarter fewer words. For the made-up driver the count is about the same, because a check, his driver medical countdown and his two lights are all on show. So the gain is in the order more than the amount: every one of them has one list, one count, and one main button where there were two or three. Today is still more than two screens long, because five steps in big type take room. What a driver needs first, step 1 and its button, is at the top without scrolling.
 
 ### Choices I made for you. Tell me if any are wrong.
 
@@ -368,8 +369,8 @@ For a new driver that is a fifth to a third fewer words. For the made-up driver 
 5. **The driver medical countdown keeps a row of its own.** Once the medical is 60 days away or less, one row near the bottom of Today shows the days left, as it did before. It is a countdown, not a job in the queue. So it is always on show, no other reminder hides it, and it cannot be put off.
 6. **A "See your GP" reminder sits under the day's steps. "See a doctor today" sits above them and cannot be put off.** Before this round, both sat at the top of Today. I moved the first one down so the screen has one clear place to start. It is still the first thing offered after the steps, in an amber box. But on a phone it is now below the first screenful, so a driver has to scroll to see it. The safety card that shows with the reading itself, the lights on Body check and the GP list have not moved. **This is a health-safety choice, so please look at it.** Putting the reminder back above the steps is a small change.
 7. **"Not now" is remembered for each check on its own, for 14 days.** It puts one check away, and the next thing in the order takes the spot. A check that was put off can still be done at any time from Body check.
-8. **The two lights and the first-week goal are off Today.** The lights are on Body check. The first-week goal shows on the finish screen after a stretch. The risk is that a driver who never opens Body check does not see their lights day to day. A red light still raises its safety card, still goes on the GP list, and still puts the GP reminder on Today.
-9. **The name "pit stop" is gone, and the parts of a routine are called "moves".** So "step" means one thing only: a step of the day. Drivers see "Check in" and "Stretch".
+8. **The two lights are one quiet row under the steps, and the first-week goal is off Today.** The lights used to be two tiles at the top of Today. Now one row near the bottom shows a light for "Sleep" and one for "Waist and heart", and a tap opens Body check. The row is there because not every red light has a reminder. By an earlier choice a red sleep light does not go on the GP list (question 43 on the review sheet). And a GP reminder goes quiet after "Not now", "I've been" or "Stop reminding me", even if the light is still red. The row keeps both lights in sight whatever is put off. It is below the first screenful, so a driver has to scroll to see it. The first-week goal shows on the finish screen after a stretch.
+9. **The name "pit stop" is gone, and the parts of a routine are called "moves".** So the day counts "Step 2 of 5" and the routine inside it counts "Move 3 of 6", and the two are not mixed up. Drivers see "Check in" and "Stretch".
 10. **The GP list is four steps, and the main button moves to the next one.** The step names are new wording. They add no advice. They are in `health-content/follow-up.ts`, marked for clinical review.
 11. **People who tried an earlier demo are asked once whether to start again.** "Start from the beginning" wipes the demo from their phone. "Keep going" changes nothing. Only the demo asks. A driver with an account never sees it.
 

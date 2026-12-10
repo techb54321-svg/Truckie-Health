@@ -8,6 +8,7 @@
  *   "Tired right now?" always there.
  *   Driver medical     one row with its countdown, once the medical is close. It is a
  *                      countdown, not a job in the queue, so it is always on show.
+ *   "Where you stand"  one quiet row: a light for Sleep and one for Waist and heart.
  *
  * There is never more than one main button on this screen. Everything else in the app is
  * one tap away, under the tabs and "More".
@@ -35,6 +36,7 @@ import { Sheet } from '../../ui/Sheet.tsx'
 import { ShiftIcon } from '../../ui/ShiftIcon.tsx'
 import { DaySteps } from './DaySteps.tsx'
 import { OneMoreCard, useOneMore } from './OneMore.tsx'
+import { StandRow } from './StandRow.tsx'
 import { TiredNow } from './TiredNow.tsx'
 import { useDay } from './use-day.ts'
 
@@ -140,6 +142,8 @@ export function Today() {
             onClick={() => navigate('/medical')}
           />
         ) : null}
+        {/* How the two goals are going: a light for each, and the way to Body check. It asks for nothing. */}
+        {f.whereYouStand ? <StandRow /> : null}
         {progress ? (
           <button
             type="button"

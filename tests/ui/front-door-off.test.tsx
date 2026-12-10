@@ -145,6 +145,7 @@ describe('With the new front door switched off', () => {
     await openDemo()
     await todayIsDrawn()
     expect(screen.queryByRole('heading', { name: door.report.title })).toBeNull()
+    expect(screen.queryByRole('button', { name: new RegExp(`^${door.report.title}`) })).toBeNull()
     expect(screen.queryByRole('button', { name: door.tired.title })).toBeNull()
     expect(within(stepOne()).getByRole('button', { name: words('today.steps.carryOn') })).toBeInTheDocument()
   })

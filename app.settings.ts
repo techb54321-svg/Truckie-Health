@@ -197,8 +197,9 @@ export const appSettings = {
     /**
      * The two goals, Sleep and Waist and heart: Body check groups its numbers under them, and
      * each group shows one light, the worst light of the numbers in it. The check-in also asks
-     * for last night's sleep hours with one tap. (The lights are on Body check, not on Today.)
-     * false = Body check is one plain list, and the check-in does not ask for hours.
+     * for last night's sleep hours with one tap. Today shows the two lights in one quiet row under
+     * the day's steps.
+     * false = Body check is one plain list, Today has no lights row, and the check-in does not ask for hours.
      */
     whereYouStand: true,
 

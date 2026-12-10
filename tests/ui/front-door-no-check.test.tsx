@@ -73,8 +73,9 @@ describe('With only the starting check switched off', () => {
     expect(await card.findByRole('heading', { level: 3, name: content.snoreCheck.name })).toBeInTheDocument()
     expect(card.getByText(door.starting.title)).toBeInTheDocument()
     expect(card.getByText(content.longHaul.yearly.snoreCheck.text)).toBeInTheDocument()
-    // No lights on Today. They are on Body check, with nothing checked yet.
-    expect(screen.queryByRole('heading', { level: 2, name: door.report.title })).toBeNull()
+    // The lights row on Today has nothing to show yet, and says so for each goal. Body check says the same.
+    const lights = await screen.findByRole('button', { name: new RegExp(`^${door.report.title}`) })
+    for (const goal of door.goals) expect(within(lights).getByText(goal.name).parentElement).toHaveTextContent(words('body.light.none'))
     await user.click(within(screen.getByRole('navigation', { name: words('nav.label') })).getByRole('link', { name: words('nav.body') }))
     await screen.findByRole('heading', { level: 1, name: words('body.title') })
     for (const goal of door.goals) {

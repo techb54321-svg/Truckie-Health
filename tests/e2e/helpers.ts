@@ -291,6 +291,11 @@ export function oneMore(page: Page): Locator {
   return page.getByRole('region', { name: words('today.oneMore.title'), exact: true })
 }
 
+/** The "Where you stand" row on the Today screen: one light for each goal. */
+export function standRow(page: Page): Locator {
+  return page.getByRole('button', { name: new RegExp(`^${content.frontDoor.report.title}`) })
+}
+
 /** Everything the phone has kept in one of its stores. */
 export async function keptRows(page: Page, store: string): Promise<Record<string, unknown>[]> {
   const rows = await page.evaluate(async (storeName) => {

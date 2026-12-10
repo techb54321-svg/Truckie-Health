@@ -3,7 +3,7 @@
  *
  * The app has ONE job: help a driver sleep better, and look after their waist, blood pressure
  * and diabetes risk. This file ties the rest of the app to that job:
- *   goals     the two groups on Body check and on the first "Where you stand" screen
+ *   goals     the two groups on Body check and on the first "Where you stand" screen, and the lights row on Today
  *   starting  the five starting checks, in the order the Today screen offers them, one at a time
  *   sleepTap  the one-tap "how long did you sleep?" question
  *   report    the "Where you stand" screen shown after the first check
@@ -19,13 +19,13 @@ import { S } from './sources.ts'
 const meta: ContentMeta = {
   id: 'front-door',
   title: 'Front door: the two goals, the starting checks and the first program',
-  usedFor: 'The first-time check and its "Where you stand" screen, the "Your next check" card on Today (one check at a time), the two groups on Body check, the first program the app suggests, and the "Tired right now?" help.',
+  usedFor: 'The first-time check and its "Where you stand" screen, the "Your next check" card on Today (one check at a time), the "Where you stand" row on Today, the two groups on Body check, the first program the app suggests, and the "Tired right now?" help.',
   review: 'needs-clinical-review',
   reviewNote: [
     'This file adds no new numbers. Each light comes from the threshold files and the snore check. The groups, the order and the wording here are our own.',
     'Why a first check: in the United Kingdom trial, about 9 in 10 drivers in the program said feedback from their health checks pushed them to change something. So the app now starts by showing a driver where they stand, and suggests the first program from that. The trial did not test a check like this one on its own.',
-    'CHANGED (step by step): the Today screen no longer shows the two lights or a "starting checks" card with its own count. Today is now one numbered list of the day\'s steps, and under it the app offers ONE other thing at a time. The lights are on Body check and on the first "Where you stand" screen.',
-    'DECIDE 1 (two groups): Body check and the first "Where you stand" screen show two groups, each with a light. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right?',
+    'CHANGED (step by step): the Today screen no longer shows the two lights as tiles at the top, or a "starting checks" card with its own count. Today is now one numbered list of the day\'s steps, and under it the app offers ONE other thing at a time. The two lights sit in one quiet row near the bottom of Today, headed "Where you stand". A tap on it opens Body check. The row is always there, so a red light stays in sight on Today even when its GP reminder has been put off, or when it has none (a red sleep light does not go on the GP list).',
+    'DECIDE 1 (two groups): Body check, the first "Where you stand" screen and one row on Today show two groups, each with a light. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right?',
     'DECIDE 2 (worst light wins): each group shows the worst light of the numbers in it, with the words "Good", "Keep an eye on it" or "Act on this", and how many are not checked yet. It is not a score. Is a roll-up light like this safe to show?',
     'DECIDE 3 (starting checks): the five starting checks, in order, are sleep hours, the snore check, the diabetes risk check, waist and blood pressure. The ones that need no gear come first. Weight is left out because few drivers have scales on the road. Is that the right list and order?',
     'One check at a time: the Today screen offers the next starting check in a card called "Your next check". "Not now" puts off that one check for 14 days and the next one takes its place. The yearly checks and the monthly service (see the long haul section) follow once the starting checks are done or put off. A GP reminder comes before any check. The driver medical countdown is not part of this: it is a row of its own on Today.',

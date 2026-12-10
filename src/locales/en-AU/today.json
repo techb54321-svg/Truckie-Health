@@ -36,6 +36,10 @@
   "oneMore": {
     "title": "One more thing"
   },
+  "stand": {
+    "missing_one": "{{count}} not checked yet",
+    "missing_other": "{{count}} not checked yet"
+  },
   "tired": {
     "findStop": "Find a place to stop"
   },

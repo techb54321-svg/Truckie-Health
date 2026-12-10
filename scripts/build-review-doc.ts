@@ -868,7 +868,7 @@ function frontDoorLayout(f: Content['frontDoor'], c: Content): string[] {
     ...para('This file adds no numbers of its own. It groups the lights the other files work out, and says what the app offers next.'),
     '#### The two goals',
     '',
-    ...para('Each goal is one group on Body check and on the first "Where you stand" screen. The group\'s light is the worst light of the numbers in it.'),
+    ...para('Each goal is one group on Body check and on the first "Where you stand" screen, and one line of the "Where you stand" row near the bottom of the Today screen. The group\'s light is the worst light of the numbers in it.'),
     ...table(
       ['Goal', 'In the group', 'Not counted as "not checked yet" when missing', 'Programs offered, best fit first'],
       f.goals.map((g) => [g.name, g.members.map(partName).join('; '), g.optional.length > 0 ? g.optional.map(partName).join('; ') : 'None', g.programs.map(programName).join('; ')]),

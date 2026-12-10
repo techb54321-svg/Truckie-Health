@@ -11,7 +11,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { agree, answerStartingCheck, dayCount, goTo, keptRows, mainButtons, nextStepCard, oneMore, openTab, park, pickWeek, reopen, setUp, SNORE_ROW_FIELDS, startAsNew, storesOnPhone, todayHeading, todayTasks, welcomeMainButton, words } from './helpers.ts'
+import { agree, answerStartingCheck, dayCount, goTo, keptRows, mainButtons, nextStepCard, oneMore, openTab, park, pickWeek, reopen, setUp, SNORE_ROW_FIELDS, standRow, startAsNew, storesOnPhone, todayHeading, todayTasks, welcomeMainButton, words } from './helpers.ts'
 
 const f = appSettings.features
 const door = content.frontDoor
@@ -124,8 +124,11 @@ test.describe('The 2-minute check, as a visitor to the demo', () => {
     expect(snoreRows).toHaveLength(f.snoreCheck ? 1 : 0)
     for (const row of snoreRows) expect(Object.keys(row).sort()).toEqual([...SNORE_ROW_FIELDS].sort())
 
-    // The lights for the two goals are on Body check, and they show what was just entered.
+    // The lights for the two goals show what was just entered: in one quiet row on Today, and on Body check.
     if (f.whereYouStand) {
+      await expect(standRow(page)).toContainText(words('body.light.red'))
+      await expect(standRow(page)).toContainText(words('body.light.none'))
+      await expect(mainButtons(page)).toHaveCount(1)
       await openTab(page, 'body')
       await expect(goalLight(page, 'sleep')).toContainText(words('body.light.red'))
       await expect(goalLight(page, 'heart')).toContainText(words('body.light.none'))

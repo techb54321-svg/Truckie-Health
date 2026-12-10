@@ -268,7 +268,7 @@ Nothing has been tried by a driver yet. Before launch, watch a few drivers use i
 19. Are the goal and the slogan right? "Sleep better. Feel better. Stay on the road." and "Helps you sleep better and look after your waist, blood pressure and diabetes risk." ([item 39](#39-the-first-check-and-where-you-stand))
 20. Are the eleven choices I made for the step-by-step layout right? They are in [PLAN.md](PLAN.md), section 14.
 21. Today offers one other thing at a time, in this order: a GP reminder, then one check at a time. Is that the right order? And a "See your GP" reminder now sits under the day's steps, where a driver has to scroll to see it. Should it sit above them? ([item 43](#43-one-other-thing-at-a-time-the-order-and-what-waits))
-22. The two goal lights and the first-week goal are no longer on Today. The lights are on Body check, and the first-week goal shows when a stretch is finished. Do you want either back on Today? ([item 44](#44-what-came-off-today))
+22. The two goal lights used to be two tiles at the top of Today. They are now one quiet row near the bottom, under the steps. The first-week goal is off Today and shows when a stretch is finished. Should the lights sit higher, and do you want the first-week goal back on Today? ([item 44](#44-what-moved-and-what-came-off-today))
 23. Someone who comes back to an older copy of the public demo is asked once: "This demo has changed. Start from the beginning?" Is that all right? ([item 46](#46-the-this-demo-has-changed-question))
 
 ### Choices I made that are easy to change
@@ -305,6 +305,7 @@ Tell me if you want any of these changed.
 | Today is one numbered list: check in, stretch, then the three small things in the order of a shift. It has one count and never more than one main button. A test checks this. | `src/domain/today-plan.ts` and `src/features/today/DaySteps.tsx` |
 | Under the steps Today offers one other thing at a time: a GP reminder first, then one check at a time. Only "see a doctor today" sits above the steps. | `src/domain/today-plan.ts` and `src/features/today/OneMore.tsx` |
 | The driver medical countdown is a row of its own near the bottom of Today, once it is amber, red or overdue. It is always on show and cannot be put off. | `src/features/today/Today.tsx` |
+| The two goal lights show in one row near the bottom of Today. A tap opens Body check. | `src/features/today/StandRow.tsx` |
 | The GP list lays a visit out as four numbered steps: book, take your numbers, questions to ask, say when you have been. | `health-content/follow-up.ts` |
 | Someone who comes back to an older copy of the demo is asked once whether to start from the beginning. | `DEMO_TOUR` in `src/lib/prefs.ts` |
 | The new trophies count weeks, not days in a row. | `src/domain/trophies.ts` |
@@ -767,9 +768,9 @@ Added on 10 December 2026. What these parts are, and the choices made for them, 
 
 ### 40. The two lights show the worst in each group
 
-- **What the app does now:** Body check is laid out in two groups, each with one light. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Each shows the worst light in its group, with the words "Good", "Keep an eye on it" or "Act on this". The same two lights show on "Where you stand" at the end of the first check. (They were at the top of Today too, until the step-by-step layout: see [item 44](#44-what-came-off-today).)
+- **What the app does now:** Body check is laid out in two groups, each with one light. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Each shows the worst light in its group, with the words "Good", "Keep an eye on it" or "Act on this". The same two lights show on "Where you stand" at the end of the first check, and in one quiet row near the bottom of Today. (They were two tiles at the top of Today until the step-by-step layout: see [item 44](#44-what-moved-and-what-came-off-today).)
 - **It is not a score.** No number is worked out, and nothing is added up. A group with nothing checked shows "No light yet".
-- **The risk:** a green light on a group can look like an all-clear when part of the group has not been checked. On Body check each number that is not checked yet shows that in its own row, right under the group's light. The snore check never gives a green light, so "Sleep: Good" always comes from sleep hours alone.
+- **The risk:** a green light on a group can look like an all-clear when part of the group has not been checked. On Body check each number that is not checked yet shows that in its own row, right under the group's light. The row on Today says how many are not checked yet, beside the light. The snore check never gives a green light, so "Sleep: Good" always comes from sleep hours alone.
 - **Also for the regulatory adviser:** rolling several readings up into one light is a step closer to "interpreting" a person's health than showing each reading on its own ([item 3](#3-is-the-app-a-medical-device-tga-rules)).
 - **What you need to do:** have a clinician answer questions 66 and 67 on the review sheet. To go back to one flat list of numbers, set `whereYouStand` to `false`.
 
@@ -793,7 +794,7 @@ Added on 10 December 2026, after you said the app was still confusing and asked 
 - **What the app does now:** Today has one list called "Today's steps", with one count ("2 of 5 done"). Step 1 is the check-in. Step 2 is the stretch. Steps 3, 4 and 5 are the day's three small things, in the order of a shift, each ticked with one tap. The next step is opened up and holds the only main button on the screen. A first-time driver sees "Welcome aboard. Start with step 1."
 - **The same numbers carry through.** The check-in and the stretch say "Step 1 of 5" and "Step 2 of 5" at the top. The finish screen says how many of the day's steps are done and what comes next.
 - **Checked by tests:** Today never has more than one main button. The count on Today matches the count inside the steps. A step that is done can still be opened.
-- **Not checked:** whether drivers find it clear. Nobody outside the build has used it. I walked through it as a first-time driver and counted: a new driver's Today screen has a fifth to a third fewer words than before, and one main button where there were two or three. The figures are in [PLAN.md](PLAN.md), section 14.
+- **Not checked:** whether drivers find it clear. Nobody outside the build has used it. I walked through it as a first-time driver and counted: a new driver's Today screen has a seventh to a quarter fewer words than before, and one main button where there were two or three. The figures are in [PLAN.md](PLAN.md), section 14.
 - **What you need to do:** watch five drivers use it for a week. Do they know what to do next without being told? Do they finish step 1? Do they tick the small things, or forget them once steps 1 and 2 are done?
 
 ### 43. One other thing at a time: the order, and what waits
@@ -806,13 +807,14 @@ Added on 10 December 2026, after you said the app was still confusing and asked 
 - **Safety has not changed.** The safety cards still show with every red reading and on the GP list, whatever is on offer or put off on Today.
 - **What you need to do:** tell me if the order is right, and where a "See your GP" reminder should sit (question 21 in [Part 3](#part-3-open-questions-for-you)). Have the clinician look at both with question 53 on the review sheet.
 
-### 44. What came off Today
+### 44. What moved, and what came off Today
 
-- **The two goal lights** ("Sleep" and "Waist and heart") are no longer at the top of Today. They are on Body check, one tap away, and on "Where you stand" at the end of the first check. A red light still raises its safety card and still goes on the GP list, and the GP reminder still shows on Today.
+- **The two goal lights** ("Sleep" and "Waist and heart") were two tiles at the top of Today. They are now one quiet row near the bottom, under the steps. A tap opens Body check. They are also on "Where you stand" at the end of the first check.
+- **Why the row is there.** Not every red light has a reminder on Today. By an earlier choice, a red sleep light does not go on the GP list (question 43 on the review sheet). And a GP reminder goes quiet after "Not now" (14 days), "I've been" (90 days) or "Stop reminding me" (180 days), even if the light is still red. The row keeps both lights in sight on Today whatever is put off.
 - **The first-week goal** ("5 days out of 7") is no longer a card on Today. It shows on the finish screen after a stretch, where a day gets counted.
 - **The words "pit stop"** are gone from what drivers see. It is "Check in" and "Stretch" now. The name lives on in the settings switch and the review sheet's section 16.
-- **The risk:** a driver who never opens Body check does not see their lights day to day. The trade is a shorter Today screen with one clear next step.
-- **What you need to do:** tell me if you want either back on Today (question 22 in [Part 3](#part-3-open-questions-for-you)).
+- **The risk:** the lights row is below the first screenful, so a driver has to scroll to see it. The trade is a Today screen with one clear next step at the top.
+- **What you need to do:** tell me if the lights should sit higher, and if you want the first-week goal back on Today (question 22 in [Part 3](#part-3-open-questions-for-you)).
 
 ### 45. The GP list as four steps
 

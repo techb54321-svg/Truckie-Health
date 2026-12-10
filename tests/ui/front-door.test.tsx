@@ -127,6 +127,14 @@ async function lightOnBody(goal: { name: string }): Promise<string | undefined> 
   return shown[0]
 }
 
+/** The light the "Where you stand" row on Today shows for a goal. */
+function lightOnToday(row: HTMLElement, goal: { name: string }): string | undefined {
+  const line = within(row).getByText(goal.name).parentElement!
+  const shown = ['green', 'amber', 'red', 'none'].filter((light) => line.textContent.includes(words(`body.light.${light}`)))
+  expect(shown).toHaveLength(1)
+  return shown[0]
+}
+
 beforeEach(freshPhone)
 
 describe('The welcome screen, with no server connected (the public demo)', () => {
@@ -386,16 +394,20 @@ describe('The 2-minute starting check', () => {
   })
 })
 
-describe('Where you stand, on Body check', () => {
-  it('keeps the lights off Today, and shows one light for each goal on Body check', async () => {
+describe('Where you stand, on Today and on Body check', () => {
+  it('shows one light for each goal in a quiet row on Today, and the same lights on Body check', async () => {
     const user = await openSam()
-    // Today is the day's steps. It has no lights and no "Where you stand" of its own.
     await screen.findByRole('heading', { level: 2, name: words('today.steps.title') })
+    // One plain row under the day's steps. It is not a block of its own: no heading, and not a main button.
     expect(screen.queryByRole('heading', { name: door.report.title })).toBeNull()
-    for (const goal of door.goals) expect(screen.queryByRole('button', { name: new RegExp(`^${goal.name}`) })).toBeNull()
+    const row = await screen.findByRole('button', { name: new RegExp(`^${door.report.title}`) })
+    expect(row.className).not.toContain('bg-brand')
+    const onToday = door.goals.map((goal) => lightOnToday(row, goal))
 
-    await openTab(user, 'body')
-    for (const goal of door.goals) expect(await lightOnBody(goal)).toBeDefined()
+    // Tapping it opens Body check, which shows the same light for each goal.
+    await user.click(row)
+    await screen.findByRole('heading', { level: 1, name: words('body.title') })
+    for (const [i, goal] of door.goals.entries()) expect(await lightOnBody(goal)).toBe(onToday[i])
   })
 
   it('groups every number on Body check under its goal, with a program for each', async () => {
