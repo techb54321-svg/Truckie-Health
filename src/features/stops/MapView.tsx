@@ -65,6 +65,15 @@ const AUSTRALIA: [[number, number], [number, number]] = [
   [108.5, -44.5],
   [158.5, -9.5],
 ]
+/**
+ * How far the map can be dragged away from Australia. It is much taller than the country on purpose:
+ * the map engine never shows past this box, so on a tall, narrow phone a shorter box would stop the
+ * whole country fitting across the screen.
+ */
+const FURTHEST: [[number, number], [number, number]] = [
+  [94, -64],
+  [173, 14],
+]
 /** The app's own font, read from the page, so place names on the map match the rest of the app. */
 function pageFont(): string[] {
   const family = getComputedStyle(document.body).fontFamily.split(',')[0]?.trim().replace(/^["']|["']$/g, '')
@@ -239,11 +248,6 @@ function buildStyle(base: BaseMapFile, c: Colours, dark: boolean): MapStyle {
       filter: ['<=', ['get', 'rank'], ['step', ['zoom'], 0, 4.2, 1, 5.8, 2, 7.2, 3, 8.6, 4]],
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 1.5, 10, 3.5], 'circle-color': c.land, 'circle-stroke-color': c.muted, 'circle-stroke-width': 1.5 },
     },
-    townNames(4, c.muted, c.land, 11, font),
-    townNames(3, c.muted, c.land, 11, font),
-    townNames(2, c.ink, c.land, 12, font),
-    townNames(1, c.ink, c.land, 13, font),
-    townNames(0, c.ink, c.land, 14, font),
     // Zoomed out, stops are small dots. Fuel stops only appear from zoom 6, so the whole-country view stays calm.
     {
       id: 'dots-fuel',
@@ -267,6 +271,12 @@ function buildStyle(base: BaseMapFile, c: Colours, dark: boolean): MapStyle {
         'circle-stroke-width': 0.6,
       },
     },
+    // Town names are drawn over the small dots, so a city's name can always be read, and under the pins.
+    townNames(4, c.muted, c.land, 11, font),
+    townNames(3, c.muted, c.land, 11, font),
+    townNames(2, c.ink, c.land, 12, font),
+    townNames(1, c.ink, c.land, 13, font),
+    townNames(0, c.ink, c.land, 14, font),
     // Zoomed in, each stop is a pin with its own shape and symbol.
     {
       id: 'pins-fuel',
@@ -464,10 +474,7 @@ export default function MapView(props: MapViewProps) {
         style: buildStyle(now.current.base, c, now.current.theme === 'dark'),
         bounds: AUSTRALIA,
         fitBoundsOptions: { padding: 12 },
-        maxBounds: [
-          [96, -53],
-          [171, -1],
-        ],
+        maxBounds: FURTHEST,
         minZoom: 2,
         maxZoom: MAX_ZOOM.own,
         // Flat, north-up and simple: no tilting or spinning the map by accident.
