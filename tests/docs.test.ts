@@ -238,6 +238,78 @@ describe('The documents', () => {
   })
 })
 
+describe('The launch checklist keeps up with the review sheet and the map', () => {
+  const checklist = read('LAUNCH-CHECKLIST.md')
+  const sheet = read('health-content/REVIEW.md')
+
+  it('counts the sections and the questions the way the review sheet does', () => {
+    const files = Object.values(content)
+    const reviewed = files.filter((file) => (file.meta.review as string) === 'clinically-reviewed').length
+    const questions = /(\d+) points need a decision or a check\./.exec(sheet)![1]!
+    const hint = 'LAUNCH-CHECKLIST.md gives an old count of review sections or questions. Update the short list at the top and item 5.'
+    expect(checklist, hint).toContain(`review all ${files.length} sections and answer the ${questions} questions`)
+    expect(checklist, hint).toContain(`${reviewed} of ${files.length} sections are marked "clinically reviewed"`)
+  })
+
+  it('points at review sheet sections by their real numbers', () => {
+    const heading = (number: string | number, title: string) => `\n## ${number}. ${title}\n`
+    // The table in item 6 names each section in its last column, as "14. 5-minute routines".
+    const table = checklist.split('### 6. Placeholder content')[1]!.split('\n### ')[0]!
+    const named = table
+      .split('\n')
+      .filter((line) => line.startsWith('| '))
+      .flatMap((line) => line.split('|').at(-2)!.split('<br>'))
+      .map((cellText) => /^(\d+)\. (.+)$/.exec(cellText.trim()))
+      .filter((found) => found !== null)
+    expect(named.length).toBeGreaterThan(8)
+    for (const [, number, title] of named) {
+      expect(sheet, `LAUNCH-CHECKLIST.md item 6 points at review sheet section "${number}. ${title}", which is not there. Section numbers move when a section is added.`).toContain(heading(number!, title!))
+    }
+    // Elsewhere the documents say "section 7 of the review sheet" and the like. These are the sections they mean.
+    // If one has moved, fix the numbers in LAUNCH-CHECKLIST.md and AI-DATA.md, then this list.
+    const meant: Record<number, string> = {
+      1: 'Safety messages and support lines',
+      2: 'Red-flag words for the coach chats',
+      3: 'Blood pressure lights',
+      7: 'AUSDRISK diabetes risk questions and scoring',
+      8: 'AI coach rules',
+      11: 'Shift tips: meal timing and sleep',
+      14: '5-minute routines',
+      15: 'Drawings for the 5-minute routines',
+      16: 'Pit stop',
+    }
+    for (const [number, title] of Object.entries(meant)) expect(sheet, `The review sheet's section ${number} is no longer "${title}".`).toContain(heading(number, title))
+  })
+
+  it('gives the real size of the map and the lap', () => {
+    const stops = (JSON.parse(read('public/map/stops.json')) as { built: string; stops: { kind: string }[] })
+    const lap = JSON.parse(read('public/map/lap.json')) as { km: number; towns: unknown[] }
+    const count = (kind: string) => stops.stops.filter((stop) => stop.kind === kind).length.toLocaleString('en-AU')
+    const [year, month, day] = stops.built.split('-').map(Number) as [number, number, number]
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    const made = `${day} ${months[month - 1]} ${year}`
+    const hint = 'The map has been made again, so LAUNCH-CHECKLIST.md (items 27 and 29) gives its old size. Update the numbers there.'
+    expect(checklist, hint).toContain(
+      `the map made on ${made} has ${stops.stops.length.toLocaleString('en-AU')} places to pull over: ${count('rest')} rest areas, ${count('services')} service centres and ${count('fuel')} fuel stops`,
+    )
+    expect(checklist, hint).toContain(`The lap is ${lap.km.toLocaleString('en-AU')} km of real highway, worked out from the road data, through ${lap.towns.length} real towns`)
+    expect(checklist).toContain(`lists all ${Object.keys(content.routinePictures.items).length}, what each is meant to show`)
+  })
+
+  it('names the switches for the new parts, and they exist', () => {
+    for (const name of ['stopsMap', 'nearMe', 'onlineStreetDetail', 'pitStop', 'lapOfAustralia', 'animatedRoutines']) {
+      expect(appSettings.features, name).toHaveProperty(name)
+      expect(checklist, name).toContain(`\`${name}\``)
+      expect(read('PLAN.md'), name).toContain(`\`${name}\``)
+    }
+    expect(appSettings.parkedCheck).toHaveProperty('movingKmh')
+    expect(checklist).toContain(`faster than ${appSettings.parkedCheck.movingKmh} km/h`)
+    expect(read('PLAN.md')).toContain(`faster than ${appSettings.parkedCheck.movingKmh} km/h`)
+    expect(appSettings.lap.kmPerPoint).toBe(1)
+    expect(checklist).toContain('1 point is 1 km')
+  })
+})
+
 describe('Secrets', () => {
   it('no key or password sits in any file (the project is public)', () => {
     const files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' })

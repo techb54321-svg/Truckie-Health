@@ -2,7 +2,7 @@
 
 This note answers one question in plain words: **when a driver uses the AI coach, what information goes to the AI company, and what never does?**
 
-Give this note to your privacy lawyer. It was written on 9 December 2026 for the Phase 1 build. An automated test (`tests/docs.test.ts`) fails if this note and the code stop agreeing, so it cannot quietly go out of date.
+Give this note to your privacy lawyer. It was written on 9 December 2026 for the Phase 1 build, and updated on 10 December 2026 when the Stops map, the pit stop and the lap of Australia were added. None of those changed what is sent to the AI. An automated test (`tests/docs.test.ts`) fails if this note and the code stop agreeing, so it cannot quietly go out of date.
 
 ## The short version
 
@@ -12,6 +12,7 @@ Give this note to your privacy lawyer. It was written on 9 December 2026 for the
 - The AI is **Claude**, made by a company called **Anthropic**. The message goes from the phone to our own server function, and from there to Anthropic. **Anthropic handles it outside Australia.** It does not offer an Australian option today.
 - A message that looks like an emergency, a mental health crisis or a medicine question is **never sent to the AI**. The driver sees a fixed safety message instead.
 - Everything else in the app (check-ins, body check history, roster, points) stays in the Australian database.
+- **Nothing about where the driver is ever goes to the AI.** Not their location, not the stops they looked at, not the town they searched for, and not how far they are around the lap of Australia.
 
 ## 1. When is anything sent at all?
 
@@ -84,6 +85,8 @@ The app never adds any of these to what goes to the AI:
 - the driver's name, email address or account number
 - their employer or company code
 - their location, or the phone's internet address (Anthropic sees our server's address, not the phone's)
+- anything from the Stops map: the stops they opened, the town they searched for, or what they chose to show
+- where they are on the lap of Australia, or their points
 - their roster, beyond today's shift type
 - the diabetes risk (AUSDRISK) answers or score
 - the driver medical due date
@@ -92,7 +95,9 @@ The app never adds any of these to what goes to the AI:
 - which tasks, habits or routines they did (only counts, and only with extra 1 on)
 - anything about the phone itself
 
-The app does not collect a phone number, a date of birth or a location at all.
+The app does not collect a phone number or a date of birth at all.
+
+**About location.** A driver can let the Stops map use the phone's location, so the closest stops come first. That is a separate yes, and it starts off. The location is worked out and used on the phone only. It is not saved, it is not sent to our server, and no part of the app can pass it to the AI. The Privacy screen has the switch to take the yes back.
 
 **How this is enforced.** One file decides what is sent: `src/domain/ai-payload.ts`. The server runs a copy of it. It keeps only known words (such as "night") and numbers inside sensible limits, and throws away everything else the phone hands it. No free text gets through except the typed message itself. Tests feed it a name, an email, an employer, a location and hidden instructions, and check that none of it comes out the other side.
 

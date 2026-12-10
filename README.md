@@ -2,20 +2,23 @@
 
 A wellbeing app for Australian truck drivers. Small daily steps for eating, moving, sleeping, feeling better and keeping up with check-ups, built around shift work and life on the road.
 
+The idea behind it: **health happens at stops.** A driver cannot use an app while driving, so the app is built around the stop. It shows where to pull over, and what to do with five minutes once you have.
+
 > **Demo build. Fake data only. General wellbeing, not medical advice.**
 > No health content has been clinically reviewed yet. Do not enter real health information.
 
 ## Where things stand
 
-Written 9 December 2026.
+Written 9 December 2026. Updated 10 December 2026.
 
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Driver app | **Built.** Waiting for your review. |
+| 1, upgraded | A real map of stops, the pit stop, the lap of Australia, moving pictures, and calmer screens | **Built.** Waiting for your review. |
 | 2 | Coach console and challenges | Not started |
 | 3 | Fleet portal and rewards | Not started |
 
-The plan you approved is in [PLAN.md](PLAN.md).
+The plan you approved is in [PLAN.md](PLAN.md). Its last section says what the upgrade added and the choices I made for you.
 
 ## Open it on your phone
 
@@ -24,6 +27,12 @@ The plan you approved is in [PLAN.md](PLAN.md).
 3. Answer **Are you parked?**, then tap **Try the demo**.
 
 The demo loads a made-up driver with a few weeks of history. Nothing leaves the phone. After the first visit it works with no signal. To put it on the home screen, tap **Install the app**.
+
+Three things to try first:
+
+- **Start pit stop** on the Today screen. It takes about five minutes, or one minute if you skip through.
+- The **Stops** tab. Tap **Near me**, or find a town.
+- **More**, then **Progress**, then the lap of Australia.
 
 ## The documents
 
@@ -38,14 +47,19 @@ The demo loads a made-up driver with a few weeks of history. Nothing leaves the 
 
 ## What the driver app does
 
+There are four big tabs along the bottom: **Today, Stops, Body and Coach.** Everything else is one tap away under **More**.
+
 - **Are you parked?** Asked every time the app opens, and again after 5 minutes away. "No, I'm driving" locks the app.
-- **Today.** Three small tasks from the driver's program, and a one-tap check-in for each of the five areas: Eat, Move, Sleep, Mind, Check-ups. No calorie counting.
-- **Roster.** The driver sets their usual week: day, night, long-haul or day off. Tasks, meal timing and sleep tips fit the shift.
-- **Programs and 5-minute routines** to do in or beside the truck, one step at a time.
-- **Habits, streaks, points, levels and trophies.** Points are for taking part, never for results.
+- **Today.** One big button, **Start pit stop**. Under it, three small tasks from the driver's program, and a check-in for the five areas: Eat, Move, Sleep, Mind, Check-ups. The check-in asks one question at a time, and one tap answers it. No calorie counting.
+- **Pit stop.** A guided five minutes for when the truck is stopped: the check-in, one stretch and the day's tasks, one thing on the screen at a time. It suits the point in the shift, and goes gently on a rough day.
+- **Stops.** A real map of Australia with about 4,800 real rest areas, service centres and fuel stops. Find a town, or tap **Near me**. Show only the stops with truck parking, toilets, food or fuel. Each stop says what it has, what it does not have, and what is not known. It works with no signal.
+- **Body.** Blood pressure, waist, weight, sleep hours and the diabetes risk (AUSDRISK) questions, shown like a truck dashboard with green, amber and red lights, and history over time.
 - **Coach.** An AI coach, and the driver's side of a chat with a human coach.
+- **Lap of Australia.** Every point moves the driver's truck 1 km around a real lap of the country, town by town.
+- **Roster.** The driver sets their usual week: day, night, long-haul or day off. Tasks, meal timing and sleep tips fit the shift.
+- **Programs and 5-minute routines** to do in or beside the truck, one step at a time. Each step has a moving picture of the move.
+- **Habits, streaks, points, levels and trophies.** Points are for taking part, never for results.
 - **Roadhouse food guide.** Best picks at common roadhouse and fast-food chains, searchable, with traffic lights.
-- **Body check.** Blood pressure, waist, weight, sleep hours and the diabetes risk (AUSDRISK) questions, shown like a truck dashboard with green, amber and red lights, and history over time.
 - **Driver medical.** A countdown to the next commercial driver medical, with a get-ready checklist.
 - **Privacy.** Clear consent, a switch for every extra use, "Download my information" and "Delete my account and information".
 - **Settings.** Day or night colours, and three text sizes.
@@ -61,7 +75,11 @@ The demo loads a made-up driver with a few weeks of history. Nothing leaves the 
 | Human coach chat | The driver's side. Red-flag words bring up the 000 or Lifeline card. | There are no coaches until Phase 2. In the demo the coach is made up. |
 | Health numbers and messages | Each one has its source and is in the review sheet. | **None has been clinically reviewed.** Some sources could not be opened. |
 | Daily tasks, habits, check-in questions | Work as designed. | The wording is a first draft for you to review. |
-| Programs and routines | The player works: steps, timer, points. | The programs and routines are samples. There are no pictures or videos yet. Each step shows "Picture coming soon". |
+| Programs and routines | The player works: steps, timer, points, and a moving picture for every step. | The programs and routines are samples. The pictures are simple drawings made for the demo, not photos or video, and no physio has checked them. |
+| The Stops map | Real places, from open data: the coast, borders, highways and towns from the Australian Government's Digital Atlas, rest areas in New South Wales from Transport for NSW, and other rest areas, service centres and fuel stops from OpenStreetMap. Search, "Near me", the choices and the list all work, with no signal too. | Outside New South Wales the stops come from a map made by volunteers, so some stops and facts are missing. Nobody has checked the stops on the road. The national list of rest areas is not in yet. "Near me" has not been tried on a real phone. |
+| Street detail on the map | The switch works, and it is off until the driver turns it on. | It uses OpenStreetMap's free service, which is fine for a demo only. No real street picture has been seen yet. |
+| Pit stop | Works from start to finish, and earns the same points as doing its parts one at a time. | Which routines it offers, and when it "goes gently", are a first draft for clinical review. |
+| Lap of Australia | The route is real: 14,910 km along real highways, through 99 real towns. | The distance is points, not driving: 1 point is 1 km. |
 | Roadhouse food guide | Search and lights work. | Every pick is our own guess, marked "needs checking". Not checked against any menu. |
 | Diabetes risk (AUSDRISK) questions | Built in, with scoring. | Needs the department's written permission and a word-for-word check. One switch turns them off. |
 | Points, streaks, levels, trophies | Real, and the phone and the database always agree. | The rewards store is Phase 3. |
@@ -74,13 +92,14 @@ The demo loads a made-up driver with a few weeks of history. Nothing leaves the 
 | --- | --- | --- |
 | Clear consent | Nothing is kept until the driver agrees. Every extra use has its own switch, off to start. Each yes and no is saved with its date. | Tests: an account cannot save health information before consent, or after withdrawing it. |
 | Download or delete | Two buttons under Privacy. Delete removes the account and every row about the person. | Tests check every table is emptied, on a real Supabase. |
-| Hosted in Australia | The database is set up for Supabase's Sydney region. The one exception is the AI coach, by the driver's choice. | You pick Sydney when you create the project. See the launch checklist, item 12. |
+| Hosted in Australia | The database is set up for Supabase's Sydney region. Two things go elsewhere, and only if the driver switches them on: AI coach messages, and requests for street pictures on the map, which carry no health information. | You pick Sydney when you create the project. See the launch checklist, items 12 and 26. |
+| Location | Off until the driver says yes. Used on the phone only, to put the closest stops first. Never saved, never sent, never shown to a coach or employer, never told to the AI. | Tests check the question is asked first and the answer can be taken back. A phone-browser test checks nothing leaves the phone, "Near me" included. |
 | Every table locked | Row locks in the database itself, not just in the screens. | 185 privacy tests try to read, change and delete other people's rows. A test fails if a new table is left unlocked. |
 | Employers see totals only | Nothing employer-facing exists yet. | Phase 3 builds it, with groups of 10 or more. |
-| Nothing to read or type while moving | The "Are you parked?" check, and no notifications at all. | Phone-browser tests check nothing behind the question can be touched. |
+| Nothing to read or type while moving | The "Are you parked?" check, and no notifications at all. If "Near me" finds the phone moving faster than 15 km/h, the question comes back. | Phone-browser tests check nothing behind the question can be touched. |
 | Big buttons, dark mode | Night colours by default. Every button is at least 44 pixels high. | A test measures every button on every main screen, at the smallest text size. |
 | General wellbeing only | No diagnosis and no medicine advice. Red-flag readings and words show "see your GP", "call 000" or Lifeline 13 11 14. | Tests on every threshold band, the safety cards and the chats. |
-| One folder to review | Everything is in `health-content/`, each file with its sources, marked "needs clinical review". | A test fails if a file has no source or no status, or changes after sign-off. |
+| One folder to review | Everything is in `health-content/`, each file with its sources, marked "needs clinical review". That includes the pit stop's rules and the drawings for the routines. | A test fails if a file has no source or no status, or changes after sign-off. |
 | AI coach | Short, plain Australian English. Says it is an AI. Same safety rules. The key is read from a server setting. | [AI-DATA.md](AI-DATA.md), and a test that checks the request item by item. |
 | Plain English, other languages later | Every word on a screen is in a language file. | A test fails if English is typed straight into a screen. |
 | Fake seed data only | The demo driver is invented. | |
@@ -102,6 +121,19 @@ Some things you can change on GitHub's website, with no tools. Others need three
 | The words on a screen or a button | The matching file in [`src/locales/en-AU/`](src/locales/en-AU/). Change the text on the right of each line, never the name on the left. Keep anything in `{{double curly brackets}}`: the app fills those in. |
 | Switch the built-in diabetes questions off | `ausdriskInApp` in [`app.settings.ts`](app.settings.ts). The screen then sends the driver to the official tool and lets them type their score in. |
 | Take the demo strip off | `demoBuild` in [`app.settings.ts`](app.settings.ts). Only after the launch checklist is done. The strip still shows while someone is trying the made-up driver. |
+
+**Switches for the upgrade.** Each new part has its own switch in [`app.settings.ts`](app.settings.ts). Change `true` to `false` and that part disappears, with nothing else affected. A test turns all six off together and checks the app still works. They have not been tried one at a time through GitHub's website.
+
+| Switch | What goes when it is `false` |
+| --- | --- |
+| `stopsMap` | The Stops tab and its map. |
+| `nearMe` | The "Near me" button. The app then never asks for location. |
+| `onlineStreetDetail` | The "street detail" switch. The map then never fetches anything from outside. |
+| `pitStop` | The pit stop button on Today. |
+| `lapOfAustralia` | The lap of Australia. |
+| `animatedRoutines` | The movement in the routine pictures. They stand still. |
+
+In the same file, `lap.kmPerPoint` sets how far one point moves the truck, `parkedCheck.movingKmh` sets the speed that brings back "Are you parked?", and `colours.map` holds the map's colours.
 
 A few lines of wording are checked on purpose. The lines that tell a driver their words go to an AI service outside Australia must keep saying so, and the names of the two extra AI switches are quoted in [AI-DATA.md](AI-DATA.md). Change those and a check will tell you.
 
@@ -127,19 +159,23 @@ A few changes always need a developer: the points rules (`src/domain/points-rule
 
 ## The checks
 
-Every change is checked before it is published. Nothing reaches the public address unless every check passes. The counts are from 9 December 2026.
+Every change is checked before it is published. Nothing reaches the public address unless every check passes. The counts are from 10 December 2026.
 
 | Check | How many | What it covers |
 | --- | --- | --- |
 | **Login** | 13 | Sign-up, sign-in, the access code, wrong and short passwords, signing out, and what happens when the server ends a sign-in. |
 | **Privacy rules** | 185 | Every table is locked. One driver cannot read, change or delete another's rows. Consent is needed first. Download and delete work. |
 | **Points** | 67 | Points only for taking part. No double pay. Daily caps. Streaks. The phone and the database always agree. |
-| Health content | 71 | Every safety rule in the `health-content` folder. |
+| Health content | 78 | Every safety rule in the `health-content` folder, and the review sheet made from it. |
 | AI coach | 105 | What is sent, what never is, the safety steps, and the server log. |
 | Saving and syncing | 64 | Working with no signal, two phones, access codes. |
-| Typing and switches | 19 | Number boxes typed one key at a time. The diabetes screen with the built-in questions switched off. The demo strip with the demo switch off. |
-| Everything else | 109 | Shifts, dates, body check lights, wording, and these documents. |
-| Phone-browser tests | 39 | The real app in a phone-sized Chrome: the parked check, the demo, no signal, installing, big buttons, and typing one key at a time. One of them only runs when the diabetes questions are switched off. |
+| Typing and switches | 25 | Number boxes typed one key at a time. The diabetes screen with the built-in questions switched off. The demo strip with the demo switch off. The app with every part of the upgrade switched off. |
+| The map and the stops | 43 | The map files hold real, sensible data. Closest stops, the choices, finding a town. Location is asked for first and can be taken back. Street detail stays off until switched on. |
+| Pit stop and Today | 19 | The pit stop from start to finish, skipping, going gently, and the points it earns. The one-at-a-time check-in. |
+| Lap of Australia | 13 | Points to kilometres, towns reached, going round again. |
+| Moving pictures | 50 | Every routine step has a drawing. No drawing ever breaks. They stand still when paused, when the phone asks for less motion, and when switched off. |
+| Everything else | 113 | Shifts, dates, body check lights, wording, and these documents. |
+| Phone-browser tests | 46 | The real app in a phone-sized Chrome: the parked check, the demo, no signal, installing, big buttons, typing one key at a time, the Stops map, the pit stop and the moving pictures. One of them only runs when the diabetes questions are switched off. |
 | Server check | 274 + 1 | The privacy, points and syncing tests again, on a real throwaway Supabase. Plus a made-up driver's whole first day in a real browser. |
 
 ## What is in each folder
@@ -149,6 +185,7 @@ Every change is checked before it is published. Nothing reaches the public addre
 | `app.settings.ts` | The name, colours and switches. |
 | `health-content/` | Every health number, message, question and tip, with sources. The review sheet. |
 | `src/locales/` | Every word shown on a screen. |
+| `public/map/` | The map's own files: the coast, roads and towns, the stops, the lap, and the credits. |
 | `src/features/` | The screens, one folder for each part of the app. |
 | `src/domain/` | The rules: points, streaks, shifts, body check lights, what the AI is told. |
 | `src/data/` | Saving on the phone, the demo driver, and syncing with the server. |
@@ -158,7 +195,7 @@ Every change is checked before it is published. Nothing reaches the public addre
 | `tests/` | The checks. |
 | `docs/` | The set-up guide. |
 | `.github/workflows/` | The two buttons on GitHub: "Check and publish" and "Set up the server". |
-| `scripts/` | Small tools that make the review sheet, the icons and the server copies. |
+| `scripts/` | Small tools that make the review sheet, the icons, the server copies and the map files. |
 
 ## Adding another language
 
@@ -186,7 +223,8 @@ npm run check        # type check, lint, tests and build
 npm run test:e2e     # the phone-browser tests
 ```
 
-- **Stack:** Vite, React, TypeScript, Tailwind, Dexie (storage on the phone), Supabase (sign-in, Postgres, one edge function), and the Anthropic API for the AI coach. It is an installable web app (PWA), published with GitHub Pages.
+- **Stack:** Vite, React, TypeScript, Tailwind, Dexie (storage on the phone), MapLibre GL JS (the map), Supabase (sign-in, Postgres, one edge function), and the Anthropic API for the AI coach. It is an installable web app (PWA), published with GitHub Pages.
+- **The map files** in `public/map/` are made by `npm run map:data`, which needs the internet. Run `npm test` afterwards. The launch checklist quotes the size of the map, and a test will ask you to update it.
 - **A real server on your own computer:** copy `.env.example` to `.env.local` and fill it in.
 - **After changing health content:** `npm run review-doc`, `npm run content:sync`, `npm test`.
 - **After changing the points rules:** raise `version` in the file, then `npm run points:sync`.

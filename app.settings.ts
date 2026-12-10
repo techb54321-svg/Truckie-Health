@@ -166,7 +166,7 @@ export const appSettings = {
     /**
      * Where street detail for the Stops map comes from, when a driver switches it on.
      * This is OpenStreetMap's own free service. It is fine for a demo, but it is not meant for
-     * a busy app: choose a paid or self-hosted map service before launch (see docs/LAUNCH-CHECKLIST.md).
+     * a busy app: choose a paid or self-hosted map service before launch (see LAUNCH-CHECKLIST.md, item 26).
      * {z}, {x} and {y} are filled in by the map.
      */
     streetTiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',

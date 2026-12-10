@@ -2,13 +2,13 @@
 
 Everything to settle before real drivers use Truckie Health, and the questions that are still open.
 
-Written on 9 December 2026, at the end of Phase 1 (the driver app).
+Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 10 December 2026 for the upgrade: the Stops map, the pit stop, the lap of Australia and the moving pictures. The new items are in [Part 10](#part-10-the-upgrade-map-pit-stop-lap-and-pictures).
 
 ## Read this first
 
 - **The app is a demo.** It is built to be shown to people with made-up data. It is not ready for real health information.
 - **This is not legal advice.** The legal points below came from search summaries or from memory, because the regulators' websites could not be opened from the build machine. Each one needs a lawyer or the regulator itself.
-- **No health content has been clinically reviewed.** On 9 December 2026, 0 of 17 sections were signed off. The top of the [review sheet](health-content/REVIEW.md) always shows the current count.
+- **No health content has been clinically reviewed.** On 10 December 2026, 0 of 19 sections were signed off. The top of the [review sheet](health-content/REVIEW.md) always shows the current count.
 - Every source was looked at on 9 December 2026. Web pages change, so check again before launch.
 - Most items say what we found, what the app does now, and what you need to do.
 
@@ -17,18 +17,20 @@ Written on 9 December 2026, at the end of Phase 1 (the driver app).
 **Before you share the demo with anyone outside the team:**
 
 1. Have the department's written permission for the diabetes risk (AUSDRISK) questions, or switch them off. It is one setting. ([item 1](#1-ausdrisk-written-permission))
-2. Decide whether the food guide may name real businesses in a public demo. ([item 7](#7-business-names-in-the-food-guide))
+2. Decide whether the food guide and the Stops map may name real businesses in a public demo. ([item 7](#7-business-names-in-the-food-guide-and-on-the-map))
 3. If the AI coach is switched on, read a good sample of real answers first. ([item 14](#14-ai-coach))
+4. Read the credits and licences for the map. ([item 25](#25-the-map-credits-and-licences))
 
 **Before any real driver uses it:**
 
-4. Check the AUSDRISK questions word for word against the official form. ([item 2](#2-ausdrisk-check-every-word-against-the-official-form))
-5. Get advice on whether the app is a "medical device". ([item 3](#3-is-the-app-a-medical-device-tga-rules))
-6. Get a privacy lawyer to check the app against Australian privacy law. ([item 4](#4-privacy-law))
-7. Have a clinician review all 17 sections and answer the 26 questions. ([item 5](#5-clinical-review-of-every-section))
-8. Replace or review the placeholder content. ([item 6](#6-placeholder-content))
-9. Check every phone number again. ([item 8](#8-phone-numbers-and-opening-hours))
-10. Finish the security and set-up jobs in [Part 2](#part-2-security-and-set-up-jobs).
+5. Check the AUSDRISK questions word for word against the official form. ([item 2](#2-ausdrisk-check-every-word-against-the-official-form))
+6. Get advice on whether the app is a "medical device". ([item 3](#3-is-the-app-a-medical-device-tga-rules))
+7. Get a privacy lawyer to check the app against Australian privacy law. ([item 4](#4-privacy-law))
+8. Have a clinician review all 19 sections and answer the 28 questions. ([item 5](#5-clinical-review-of-every-section))
+9. Replace or review the placeholder content. ([item 6](#6-placeholder-content))
+10. Check every phone number again. ([item 8](#8-phone-numbers-and-opening-hours))
+11. Finish the security and set-up jobs in [Part 2](#part-2-security-and-set-up-jobs).
+12. Finish the map jobs in [Part 10](#part-10-the-upgrade-map-pit-stop-lap-and-pictures): choose a map service for street detail, have the stops checked, and have the location wording checked.
 
 ---
 
@@ -100,6 +102,7 @@ Written on 9 December 2026, at the end of Phase 1 (the driver app).
   - Lets a driver download everything held about them, and delete their account and everything in it.
   - Keeps accounts and health entries in Sydney, with a lock on every table.
   - Has no employer access of any kind yet. The fleet portal, with its "groups of 10 or more" rule, is Phase 3.
+  - Uses the phone's location only if the driver says yes, only on the phone, and only to put the closest stops first. It is not saved and not sent. ([item 28](#28-location))
   - **There is no privacy policy yet.** The app shows short plain statements. A full policy needs writing and a lawyer's check.
 - **What you need to do:** ask a privacy lawyer to check:
   1. the consent wording and the notice shown when data is collected, and to help write the privacy policy
@@ -110,6 +113,7 @@ Written on 9 December 2026, at the end of Phase 1 (the driver app).
   6. whether 10 is a big enough group for employer reports at small sites
   7. what actually happened with the two items dated 10 December 2026
   8. how long deleted information lingers in Supabase's own logs and backups ([item 12](#12-where-things-really-run-and-are-kept))
+  9. the Stops map: the location wording ([item 28](#28-location)) and the outside map service used for street detail ([item 26](#26-street-detail-choose-a-proper-map-service))
   - Pages to give the lawyer:
     - <https://www.oaic.gov.au/privacy/australian-privacy-principles/australian-privacy-principles-guidelines/chapter-b-key-concepts>
     - <https://www.oaic.gov.au/privacy/your-privacy-rights/more-privacy-rights/statutory-tort-for-serious-invasions-of-privacy>
@@ -117,7 +121,7 @@ Written on 9 December 2026, at the end of Phase 1 (the driver app).
 
 ### 5. Clinical review of every section
 
-- **Where things stand:** 0 of 17 sections are marked "clinically reviewed". The app is built so nothing can be marked reviewed without a named reviewer, a date and a fingerprint of the exact content checked. If the content changes afterwards, a test fails until it is reviewed again.
+- **Where things stand:** 0 of 19 sections are marked "clinically reviewed". Two sections came with the upgrade: the drawings for the routines, and the pit stop. The app is built so nothing can be marked reviewed without a named reviewer, a date and a fingerprint of the exact content checked. If the content changes afterwards, a test fails until it is reviewed again.
 - **What you need to do:** review [health-content/REVIEW.md](health-content/REVIEW.md), starting with "Questions for the reviewer". Sign each section off by following "How to mark a file as clinically reviewed" in [health-content/README.md](health-content/README.md).
 - [Part 4](#part-4-for-the-clinical-reviewer) below gathers the points that are easy to miss.
 
@@ -127,18 +131,20 @@ These were made up for the demo. They are not from a source.
 
 | What | Who should check it | Review sheet section |
 | --- | --- | --- |
-| The 5-minute routines (every movement, time and safety note) | A physio or exercise physiologist | 14 |
-| The pictures for each routine step. There are none yet: each step shows "Picture coming soon" | Whoever makes the real pictures or videos | 14 |
-| The programs (names, lengths and plans) | Replace with programs designed with coaches | 15 |
-| The roadhouse and fast-food guide (every pick and light) | A dietitian, against current menus | 16 |
-| The daily tasks and habits | A clinician: safe, sensible and realistic for drivers? | 12 and 13 |
-| The daily check-in questions and follow-up messages | A clinician, especially Mind and Check-ups | 9 |
-| The red-flag words that set off a safety card in the chats | A clinician: add words a driver would really use | 2 |
+| The 5-minute routines (every movement, time and safety note) | A physio or exercise physiologist | 14. 5-minute routines |
+| The moving drawing for each routine step. They are simple stick-person drawings made for the demo | A physio or exercise physiologist, watching each one in the app. Replace them with real photos or video when you can | 15. Drawings for the 5-minute routines |
+| The pit stop: which routines it offers at each point in a shift, and when it goes gently | A clinician | 16. Pit stop |
+| The programs (names, lengths and plans) | Replace with programs designed with coaches | 17. Programs |
+| The roadhouse and fast-food guide (every pick and light) | A dietitian, against current menus | 18. Roadhouse and fast-food guide |
+| The daily tasks and habits | A clinician: safe, sensible and realistic for drivers? | 12. Daily tasks<br>13. Habits |
+| The daily check-in questions and follow-up messages | A clinician, especially Mind and Check-ups | 9. Daily check-in questions |
+| The red-flag words that set off a safety card in the chats | A clinician: add words a driver would really use | 2. Red-flag words for the coach chats |
 | The made-up demo driver and the sample AI replies in the demo | Nobody. They are only for the demo | |
 
-### 7. Business names in the food guide
+### 7. Business names in the food guide and on the map
 
 - **What the app does now:** the guide names real businesses: BP truck stops, Ampol, Shell, 7-Eleven, McDonald's, Hungry Jack's, KFC, Subway, Red Rooster, Oporto, Guzman y Gomez and Domino's. It gives their food a green, amber or red light. Every pick is our own guess, labelled "needs checking". None was checked against a menu or nutrition panel. The app is not connected to, or endorsed by, any of them.
+- **Since the upgrade:** the Stops map shows real fuel stops and service centres, with the names OpenStreetMap gives them. Where a stop's brand is in the food guide, the stop links to that brand's picks.
 - **What you need to do:** ask a lawyer whether naming and rating these businesses is acceptable. Or change the guide to general names only, such as "any servo" or "burger chains". Decide before the demo goes to a wide audience.
 
 ### 8. Phone numbers and opening hours
@@ -212,8 +218,10 @@ After moving, set `ALLOWED_ORIGINS` so only your address can call the AI coach (
 ### 15. Road safety
 
 - **What the app does now:** asks "Are you parked?" every time it opens, and again after 5 minutes away. Answering "No, I'm driving" locks the app. Buttons are large, the night colours are the default, and the app sends no notifications at all.
-- **Limits:** the check relies on an honest answer. The app does not sense movement, because it collects no location. A passenger can use the app by saying so.
-- **What you need to do:** ask a road safety adviser, and a few drivers, whether this is enough. Test the wording with tired readers. The time before it asks again is `askAgainAfterMinutes` in `app.settings.ts`.
+- **Limits:** the check relies on an honest answer. The app does not follow the phone's movement. A passenger can use the app by saying so.
+- **One backstop, added with the Stops map:** when a driver taps "Near me", the phone says where it is and, on some phones, how fast it is moving. If that is faster than 15 km/h, the parked question comes back. Many phones give no speed for a single reading, so do not rely on it.
+- **The Stops map is the part most tempting to use on the move.** It sits behind the same parked check as everything else. Ask your road safety adviser about it by name.
+- **What you need to do:** ask a road safety adviser, and a few drivers, whether this is enough. Test the wording with tired readers. The time before it asks again is `askAgainAfterMinutes` in `app.settings.ts`, and the speed is `movingKmh` in the same file.
 
 ### 16. Test with real drivers
 
@@ -232,6 +240,9 @@ Nothing has been tried by a driver yet. Before launch, watch a few drivers use i
 5. Do you want password reset built before Phase 2? It needs an email sending service, which is a small monthly cost.
 6. Is the AI coach's running cost acceptable (about 1 to 2 US cents a message), or should a cheaper AI model be tried?
 7. For Phase 2: who will the first coaches be? The plan assumes coaches work for you, not for employers, and that you assign each driver to a coach.
+8. Should the Stops map show real fuel stops by name in the public demo? It is the same question as number 3.
+9. Do you want the Australian Government's national list of rest areas added to the map? The build machine needs your OK to reach one more website. ([item 27](#27-the-stops-are-they-right))
+10. Are the eight choices I made for the upgrade right? They are in [PLAN.md](PLAN.md), section 11.
 
 ### Choices I made that are easy to change
 
@@ -253,9 +264,15 @@ Tell me if you want any of these changed.
 | If the AI names any medicine at all, its answer is replaced by a fixed "talk to your GP or pharmacist" message. This is strict on purpose. | `health-content/red-flags.ts` |
 | The server log holds short codes only, never words or names. | `supabase/functions/ai-coach/index.ts` |
 | Steps are typed in by the driver. Wearables come later. | |
+| Each new part has its own off switch: `stopsMap`, `nearMe`, `onlineStreetDetail`, `pitStop`, `lapOfAustralia`, `animatedRoutines`. | `app.settings.ts` |
+| Location and street detail are both off until the driver turns them on. | `src/lib/prefs.ts` |
+| "Near me" brings back the parked question above 15 km/h. | `parkedCheck.movingKmh` in `app.settings.ts` |
+| One point moves the truck 1 km around the lap of Australia. | `lap.kmPerPoint` in `app.settings.ts` |
+| A pit stop is about 5 minutes and gives no points of its own. | `health-content/pit-stop.ts` |
+| The map's colours, and a pin colour for each kind of stop. | `colours.map` in `app.settings.ts` |
 | You, as admin, cannot read a driver's health entries inside the app. | The database locks |
 
-The 13 assumptions in [PLAN.md](PLAN.md) (section 7) still stand. Tell me if any are wrong.
+The 13 assumptions in [PLAN.md](PLAN.md) (section 7) still stand, and section 11 adds eight choices made for the upgrade. Tell me if any are wrong.
 
 ---
 
@@ -403,6 +420,10 @@ No source was read for these. Treat each as a lead to check, not a fact.
 - **The "Set up the server" button** has never been pressed on a real project.
 - **The AI coach** has never given a real answer (item 14).
 - **Installing on a real Android phone.** The install files and offline working were tested in a phone-sized Chrome on a computer, not on a handset.
+- **"Near me" on a real phone.** It was tested with a pretend location in a phone-sized Chrome. It has not been tried on a handset, outdoors, or where GPS is poor.
+- **The map on an old or cheap phone.** The map needs a graphics feature that nearly every phone has. Without it, the app shows the stops as a list. How smoothly the map moves on a slow phone was not measured.
+- **Street detail.** The switch was tested against a stand-in. No real street picture has been fetched, because the build machine may not reach that website.
+- **"Open in maps".** The link was checked, but not tapped on a real phone.
 
 ---
 
@@ -413,6 +434,7 @@ No source was read for these. Treat each as a lead to check, not a fact.
 - **After any change to health content:** the changed section needs clinical review again. The app's checks enforce this (see [health-content/README.md](health-content/README.md)).
 - **After any change to what the AI is told:** update [AI-DATA.md](AI-DATA.md) and the consent wording. A test fails until the note and the code agree.
 - **When Supabase or Anthropic change their terms or prices:** read item 12 and item 14 again.
+- **Every few months:** have the map made again (`npm run map:data`, a developer job). Stops open, close and change. The app shows the date the map was made.
 
 ---
 
@@ -424,9 +446,71 @@ Small things that do not block a demo.
 - **Database version.** `supabase/config.toml` says Postgres 17. A project on another version may need that line changed.
 - **"RLS enabled, no policy".** Supabase's security adviser will list a few tables this way. That is intended: only the server may touch them.
 - **GitHub's building blocks.** The workflows use `actions/checkout@v4` and friends, which still work but show an "old version" warning. Newer versions exist.
-- **App size.** The app is one file of about 800 KB (about 240 KB as sent). Splitting it would make the first load quicker on slow connections.
+- **App size.** The app itself is one file of about 890 KB (about 270 KB as sent). The map engine is a second file of about 1.1 MB (300 KB as sent), fetched with the rest but only run when the Stops tab opens. With the map's own data, about 5.4 MB is stored on the phone at the first visit, which is about 1.5 MB as sent.
+- **The map engine's helper file** ends in `.mjs`. The web host must send it as JavaScript, or the map will not draw. GitHub Pages does. Check this on any new host.
+- **Where the map data is fetched from.** `npm run map:data` reads the publishers' own map services (the Digital Atlas of Australia, Transport for NSW, and a copy of OpenStreetMap that is published as a map service). The addresses are in `scripts/map/sources.ts`. It keeps what it fetched in `.cache/map`.
 - **Sign-in limits.** Supabase limits sign-ups to about 30 every 5 minutes from one internet address. A room full of people on one Wi-Fi could hit that.
-- **Parts and their licences.** Everything the app ships is open source and free for commercial use: React, React Router, i18next and zod (MIT), Dexie (Apache 2.0), Lucide icons (ISC), and the Atkinson Hyperlegible Next typeface (SIL Open Font Licence).
+- **Parts and their licences.** Everything the app ships is open source and free for commercial use: React, React Router, i18next and zod (MIT), Dexie (Apache 2.0), Lucide icons (ISC), MapLibre GL JS, which draws the map (BSD 3-Clause), and the Atkinson Hyperlegible Next typeface (SIL Open Font Licence). The map data has its own licences ([item 25](#25-the-map-credits-and-licences)).
+
+---
+
+## Part 10. The upgrade: map, pit stop, lap and pictures
+
+Added on 10 December 2026. What these parts are, and the choices made for them, is in [PLAN.md](PLAN.md), section 11.
+
+### 25. The map: credits and licences
+
+- **What the app does now:** the map is made from open data that may be re-used with credit. The full credits are in the app (Stops, then "About this map"), and a short credit line sits on the map itself.
+
+| What | From | Licence |
+| --- | --- | --- |
+| Coast, state borders, towns, highways and main roads | The Australian Government's Digital Atlas of Australia (Geoscience Australia), which uses Geoscape data | Creative Commons Attribution 4.0 |
+| Rest areas in New South Wales | Transport for NSW, "NSW Rest Areas" | Creative Commons Attribution |
+| Other rest areas, service centres and fuel stops | OpenStreetMap contributors | Open Database Licence 1.0 |
+
+- **What we found:** each licence was read on the data service's own page on 9 December 2026.
+- **Not confirmed:**
+  - The exact credit wording Transport for NSW asks for, and which version of the Creative Commons licence it uses.
+  - OpenStreetMap's licence has a "share alike" rule. If you publish a changed copy of its data, you must offer that copy on the same terms. Our stops file is a changed copy: it is trimmed, tidied and put in one file with the NSW list. It sits in the public project files, which is probably how the rule is met. No lawyer has checked this.
+- **What you need to do:** ask a lawyer to read the three licences against how the app uses the data, and to check the credit wording. Keep the credits screen whenever the design changes. If the project files are ever made private, ask again, because the stops file would then stop being public.
+
+### 26. Street detail: choose a proper map service
+
+- **What the app does now:** the map's own roads and towns are stored on the phone. A driver can also switch on "street detail", which fetches extra map pictures when zoomed in close. The switch is off to start, and the app says what it means before the driver turns it on. The pictures come from OpenStreetMap's own free computers. The address is `links.streetTiles` in `app.settings.ts`.
+- **Why it matters:**
+  - That service then sees the phone's internet address and which part of the map is being looked at. Nothing about the driver or their health is sent.
+  - From memory, not checked: the service is run from outside Australia, and its rules say it is for light use and may be cut off for busy apps. It is fine for a demo.
+- **What you need to do:** before launch, choose a paid or self-hosted map service, ideally one that keeps its computers in Australia. Put its address in `links.streetTiles`, read its privacy terms, and name it in the privacy policy. Or set `onlineStreetDetail` to `false`: the switch disappears and the map never fetches anything.
+
+### 27. The stops: are they right?
+
+- **What the app does now:** the map made on 9 December 2026 has 4,779 places to pull over: 2,088 rest areas, 130 service centres and 2,561 fuel stops. Each one says where its facts came from. It lists what the stop has, what it does not have, and what is "not known". It tells the driver "Places change. Follow the signs on the road." Distances are in a straight line, and the app says so.
+- **Limits:**
+  - Outside New South Wales the stops come from OpenStreetMap, which volunteers keep up to date. It misses some stops and some facts. "Truck parking" only shows where the map data says so.
+  - The app does not know opening hours, whether a rest area is closed, or whether a truck of a given size can get in.
+  - The app does not know the legal work and rest hours, and it does not record rest breaks. A pit stop is not an entry in a work diary.
+  - Stops open, close and change after the map is made. The app shows the date it was made.
+- **The national list.** The Australian Government publishes a national list of formal rest areas. The build machine was not allowed to reach that website, so the list is not in the app.
+- **What you need to do:**
+  - Ask a few drivers to check the stops they know well.
+  - Decide whether to add the national list. It is a developer job.
+  - Have the map made again every few months ([Part 8](#part-8-keeping-it-current-after-launch)).
+  - Ask your road safety adviser whether "follow the signs" is enough.
+
+### 28. Location
+
+- **What the app does now:** "Near me" on the Stops map first asks the driver in plain words. Then the phone asks its own question. The phone works out where it is once. The app uses that to put the closest stops first, and keeps it only while the Stops screen is open. It is never saved and never sent. The app does not follow the driver. The Privacy screen has a switch to take the yes back. A phone-browser test checks that nothing leaves the phone in the demo, "Near me" included.
+- **"Open in maps"** hands the stop's position to the phone's own maps app, so the driver can get directions. That app is not ours and has its own privacy rules. We do not hand it the driver's position.
+- **What you need to do:** ask your privacy lawyer whether the wording is enough, and what the privacy policy should say about location even though it never leaves the phone. Try "Near me" on a real phone ([item 24](#24-built-but-not-yet-tried-for-real)).
+
+### 29. The pit stop, the lap and the moving pictures
+
+- **The pit stop** offers a routine to suit the point in the shift. It goes gently after a rough check-in answer: when a driver says their body does not feel right, it offers slow breathing only and shows the "See your GP" card again. These rules are section 16 of the review sheet, with two questions for the reviewer.
+- **The meal line** at the end of a pit stop comes from the shift tips (section 11 of the review sheet).
+- **The moving pictures** are simple drawings made for the demo. Nobody with training has checked that each one shows its move safely. Section 15 of the review sheet lists all 29, what each is meant to show, and where a drawing falls short of its words. Real photos or video can replace them one step at a time. The switch `animatedRoutines` keeps the drawings still.
+- **The lap of Australia** turns points into distance: 1 point is 1 km. It has nothing to do with where the driver really is. The lap is 14,910 km of real highway, worked out from the road data, through 99 real towns. It is not a suggested drive.
+- **Points are still only for taking part.** A pit stop gives no points of its own. A test checks that it earns exactly what its parts earn.
+- **What you need to do:** have a clinician and a physio review sections 14 to 16 of the review sheet. Try the pit stop with drivers. Is five minutes right? Are the three answers to "Where are you at?" the right ones?
 
 ---
 
@@ -435,5 +519,7 @@ Small things that do not block a demo.
 You asked for these to be listed and not built: **wearables, voice mode, health check stations, and app store versions.**
 
 Also worth doing later: text-message sign-in, reminders (if drivers want them, and only when parked), an Australian-hosted route for the AI coach, real exercise videos, more languages, and password reset.
+
+Ideas that came with the upgrade: stops along a planned trip (it needs a route-planning service), opening hours and fuel prices at stops (they need a paid data feed), and letting drivers report a stop that has closed or changed.
 
 Still to come in the plan: **Phase 2** (coach console, challenges, the optional social feed) and **Phase 3** (fleet portal with group totals only, rewards).
