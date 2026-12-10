@@ -26,6 +26,7 @@ const meta: ContentMeta = {
   reviewNote: [
     'Each "found" line was checked against the paper\'s own summary on PubMed. Eight of the sixteen papers were read in full; for the other eight only the summary was read. The list of sources says which.',
     'CHECK WORD FOR WORD: every "found" line against the paper it names. Nothing here should claim more than the paper does.',
+    'The 2024 pooled review (Virgara and others): its own summary says fruit and vegetables was the only change that reached significance. Its results also show physical activity rising from before to after a program, and say neither change showed up against comparison groups. The page follows the results, not the summary.',
     'DECIDE 1 (how sure to sound): several findings rest on one small study, or on studies of people who were not truck drivers. The wording says so each time ("one study", "small", "not truck drivers"). Is it careful enough?',
     'DECIDE 2 (crash figure): the "five times" figure comes from one United States trucking company where treatment was mandated by the employer, and drivers who did not use it left or were let go. It is a look back at records, not a trial. Is it fair to show drivers?',
     'DECIDE 3 (the gaps list): "What nobody knows yet" is our own reading of the studies. Please correct it.',
@@ -86,15 +87,15 @@ export const evidence = {
     },
     {
       id: 'fruit-veg',
-      title: 'The change that shows up most is more fruit and veg',
-      found: 'A 2024 review pooled 19 studies of health programs for truck drivers. The one change that showed up reliably was eating more fruit and vegetables. No other change was clear across the studies.',
-      app: 'Daily tasks lean on small food swaps: fruit in the cab, extra veg with a meal, water instead of soft drink. There is no calorie counting and no weight target.',
+      title: 'A bit more fruit, veg and movement, but the proof is thin',
+      found: 'A 2024 review pooled 19 studies of health programs for truck drivers. From before a program to after it, drivers ate a little more fruit and vegetables and were more active. Weight, blood pressure and sleep did not change. Where a program was compared with drivers who did not get it, no clear difference was found. The authors say the evidence is very uncertain.',
+      app: 'Daily tasks stay small: fruit in the cab, extra veg with a meal, a short walk at a stop. There is no calorie counting and no weight target.',
       from: 'Virgara and others, 2024',
     },
     {
       id: 'fade',
       title: 'Programs work for a while, then fade',
-      found: 'In a United Kingdom trial, drivers in the program were walking about 1,000 more steps a day after 6 months. The difference was gone by 16 to 18 months. In a United States trial, a weight difference at 6 months was no longer clear a year after the program ended.',
+      found: 'In a United Kingdom trial, after 6 months drivers in the program were walking about 1,000 more steps a day than drivers who were not in it. The difference was gone by 16 to 18 months. In a United States trial, a weight difference at 6 months was no longer clear a year after the program ended.',
       app: 'The app is built for the long haul: a no-guilt welcome back, a monthly service for your numbers, and trophies that count weeks, not perfect streaks.',
       from: 'Clemes and others, 2022. Olson and others, 2016 and 2025',
     },
@@ -121,8 +122,8 @@ export const evidence = {
     },
     {
       id: 'rewards',
-      title: 'Cash rewards were not the main thing',
-      found: 'In a small Australian study, drivers rated cash rewards as less useful than the activity tracker and the app.',
+      title: 'Money rewards were not the main thing',
+      found: 'In a small Australian study, drivers found the money rewards less useful than the activity tracker and the app.',
       app: 'Points and trophies are for taking part. They are never for a result such as weight.',
       from: 'Gilson and others, 2017',
     },
@@ -144,10 +145,10 @@ export const evidence = {
   gaps: {
     title: 'What nobody knows yet',
     points: [
-      { id: 'no-trial', text: 'No trial has tested an app like this one with Australian truck drivers.' },
+      { id: 'no-trial', text: 'We found no trial that tested an app like this one with Australian truck drivers.' },
       { id: 'who', text: 'Almost all the drivers studied were men, and most worked for larger companies. The studies say little about women, owner-drivers, or drivers who speak a language other than English.' },
       { id: 'follow-through', text: 'Whether spotting signs of sleep apnoea in an app leads to more drivers getting tested and treated.' },
-      { id: 'lasting', text: 'Whether changes last beyond a year. In the trials so far, most had faded by then.' },
+      { id: 'lasting', text: 'Whether changes last beyond a year. In the trials we read, most had faded by then.' },
       { id: 'contact', text: 'Whether reminders help or annoy. Drivers in one study wanted more contact. This app sends no notifications yet.' },
     ],
   },

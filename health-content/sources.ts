@@ -640,7 +640,7 @@ export const S = {
     accessed: ACCESSED_REVIEW,
     checked: 'opened',
     pageDate: '2024',
-    note: `${FULL_TEXT} 19 studies, 2,137 drivers. The one pooled result that reached significance was a small-to-moderate rise in fruit and vegetable intake. No other outcome did, including weight, blood pressure and sleep. DOI 10.1186/s12889-024-19929-1.`,
+    note: `${FULL_TEXT} 19 studies, 2,137 drivers. From before a program to after it, fruit and vegetable intake rose a little (8 studies) and physical activity rose moderately (12 studies). Weight, blood pressure, cholesterol, blood glucose and sleep did not change. Against comparison groups, in the randomised trials, there was no significant effect on physical activity, weight, blood pressure or any blood marker, and too little data to pool diet or sleep. The authors rate the certainty of the evidence as very low for almost every outcome. The paper's own summary mentions only the fruit and vegetable result. DOI 10.1186/s12889-024-19929-1.`,
   },
   olson2016: {
     title: 'Weight Control Intervention for Truck Drivers: The SHIFT Randomized Controlled Trial, United States (Olson R and others)',

@@ -376,6 +376,7 @@ Please confirm you agree with leaving these out.
 | 13 | Seeing a doctor before starting to exercise | Better Health Channel: see a doctor first if you have a medical condition, are overweight, are over 40 or have not exercised in a long time. Heart Foundation: light to moderate activity is fine for most people. | Says "New to exercise, or have a health condition? Check with your GP first." Offers no hard, out-of-breath exercise. |
 | 14 | Free coaching in Western Australia | The service's Western Australian page: free for adults over 18 who live in WA. Its questions page carries the South Australian rules: aged 18 to 74 with a BMI of 27 or more. | Gives one short line and says "Ring and ask". |
 | 15 | How common sleep apnoea is in drivers | One Australian study (2012, 517 long-distance drivers, a one-night home test): 41% likely, on top of 4.4% already diagnosed. Another (2004, 161 drivers with a sleep study): 59.6% had disordered breathing in sleep and 15.8% had the full syndrome. | Says "about 4 in 10 were likely to have sleep apnoea", from the 2012 study, and names it as one study. |
+| 16 | What the pooled 2024 review of driver health programs found | The paper's own summary: fruit and vegetable intake rose, with no other significant effect. Its results: physical activity also rose from before to after a program, and neither change showed up against comparison groups. | The "Why it is built this way" page follows the results, and says the proof is thin. |
 
 ---
 
@@ -693,6 +694,7 @@ The review says drivers hold back when they think an employer or a licensing aut
 
 - **What the app does now:** "Why it is built this way", under Settings, sets out ten findings from studies of driver health programs, and what the app does about each. It says: "No app like this one has been proven to work."
 - **What we found:** the page started from the rapid evidence review done for this project (December 2026). Each figure was then checked against the paper's own published summary. Where the review and a paper differed, the page follows the paper. Sixteen papers are listed. Eight were read in full. For the other eight, only the summary was read.
+- **One paper says more than its own summary.** For the pooled 2024 review, the page follows the full paper (row 16 under [Where sources disagree](#where-sources-disagree)).
 - **Be careful with two findings.** The "five times" crash figure comes from one United States trucking company where treatment was required by the employer. It is a look back at records, not a trial. The night-shift meal studies were of healthy young adults in a sleep laboratory, not truck drivers. The page says both.
 - **What you need to do:**
   1. Check every "found" line against its paper (section 24 of the review sheet, questions 61 to 65). You know this research better than I do.
@@ -701,7 +703,7 @@ The review says drivers hold back when they think an employer or a licensing aut
 
 ### 36. Measuring whether it works
 
-This is the honest gap. No trial has tested an app like this with Australian truck drivers.
+This is the honest gap. I found no trial that tested an app like this with Australian truck drivers.
 
 - **What the app does now:** nothing. It collects no usage statistics and measures no results. That was a privacy choice.
 - **What the studies suggest is worth measuring:** whether drivers keep using it past 6 and 12 months, because most programs had faded by then. Whether a red light leads to a GP visit, and a snore check to a sleep study and treatment. And who is missing: almost all the drivers studied were men at larger companies. The studies say little about women, owner-drivers, or drivers who speak a language other than English.
