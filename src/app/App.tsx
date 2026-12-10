@@ -22,6 +22,7 @@ import { Lap } from '../features/lap/Lap.tsx'
 import { Medical } from '../features/medical/Medical.tsx'
 import { More } from '../features/more/More.tsx'
 import { Onboarding } from '../features/onboarding/Onboarding.tsx'
+import { PitStop } from '../features/pitstop/PitStop.tsx'
 import { Progress } from '../features/progress/Progress.tsx'
 import { ProgramDetail } from '../features/programs/ProgramDetail.tsx'
 import { Programs } from '../features/programs/Programs.tsx'
@@ -146,6 +147,7 @@ function ReadyRoutes() {
         <Route path="settings/about" element={<About />} />
       </Route>
       <Route path="routine/:id" element={<RoutinePlayer />} />
+      {appSettings.features.pitStop ? <Route path="pitstop" element={<PitStop />} /> : null}
       <Route path="diabetes-check" element={<Diabetes />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -36,6 +36,12 @@ test.describe('No signal', () => {
     await goTo(page, '/programs')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
+    // A pit stop starts, and the lap of Australia has its map.
+    await goTo(page, '/pitstop')
+    await expect(page.getByRole('button', { name: words('pitstop.leave') })).toBeVisible()
+    await goTo(page, '/lap')
+    await expect(page.getByRole('progressbar', { name: words('lap.progress') })).toBeVisible()
+
     // The Stops map draws too: its files were stored on the phone with the rest of the app.
     await openTab(page, 'stops')
     await expect(page.locator('[data-testid="stops-map"][data-ready="true"]')).toBeVisible({ timeout: 30_000 })

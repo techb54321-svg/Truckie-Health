@@ -1,0 +1,36 @@
+{
+  "title": "Pit stop",
+  "about_one": "About {{count}} minute.",
+  "about_other": "About {{count}} minutes.",
+  "intro": "A quick check-in, a stretch and today's tasks.",
+  "leave": "Leave the pit stop",
+  "step": "Step {{step}} of {{total}}",
+  "checkin": {
+    "title": "Quick check-in",
+    "skip": "Skip for now"
+  },
+  "move": {
+    "title": "Time to move",
+    "titleGently": "Go gently today",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "start": "Start",
+    "swap": "A different one",
+    "skip": "Skip this"
+  },
+  "tasks": {
+    "title": "Today's three",
+    "text": "Tick what you have done.",
+    "finish": "Finish"
+  },
+  "done": {
+    "title": "Pit stop done",
+    "noPoints": "No new points this time. Still good for you.",
+    "moved": "Your truck moved {{km}} km.",
+    "reached": "You reached {{town}}.",
+    "mealTitle": "Eating now?",
+    "food": "Food guide",
+    "backToToday": "Back to Today",
+    "nextStop": "Find my next stop"
+  }
+}

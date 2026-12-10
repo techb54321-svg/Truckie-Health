@@ -8,6 +8,21 @@
   "shiftSheetTitle": "What is today?",
   "shiftSheetText": "This changes today only. Your usual week stays the same.",
   "editRoster": "Change my usual week",
+  "pitStop": {
+    "title": "Pit stop",
+    "text": "Check in. Stretch. Tick your tasks.",
+    "minutes_one": "About {{count}} minute",
+    "minutes_other": "About {{count}} minutes",
+    "start": "Start pit stop",
+    "again": "Go again",
+    "allDone": "All done for today. Nice work.",
+    "checkin": "Check-in",
+    "stretch": "Stretch",
+    "tasks": "Tasks",
+    "count": "{{done}} of {{total}}",
+    "done": "Done",
+    "toDo": "To do"
+  },
   "tasksTitle": "Today's three",
   "tasksCount": "{{done}} of {{total}} done",
   "allTasksDone": "All three done. Nice work.",
@@ -19,12 +34,15 @@
   },
   "checkinTitle": "Quick check-in",
   "checkinHint": "One tap for each. Be honest. No one is judging.",
-  "mealsTitle": "Meal times: {{shift}}",
+  "checkin": {
+    "chip": "{{area}}: {{answer}}",
+    "notYet": "not done yet",
+    "allDone": "All five done. Nice.",
+    "change": "Tap one above to change it.",
+    "next": "Next"
+  },
   "tipTitle": "Tip for today",
-  "moreTitle": "More for today",
-  "routineText_one": "{{count}} minute. In or beside the truck.",
-  "routineText_other": "{{count}} minutes. In or beside the truck.",
-  "routineDone": "Done today. Nice.",
+  "mealsTitle": "Meal times: {{shift}}",
   "habitsText": "{{done}} of {{total}} ticked today",
   "habitsNone": "Pick a few small habits to tick off each day."
 }

@@ -7,7 +7,7 @@
  */
 import { expect, test } from '@playwright/test'
 import { content } from '../../health-content/index.ts'
-import { enterDemo, goTo, openTab, todayTasks, typeInto, words } from './helpers.ts'
+import { checkinQuestion, enterDemo, goTo, openTab, startPitStop, todayTasks, typeInto, words } from './helpers.ts'
 
 test.describe('Nothing leaves the phone in the demo', () => {
   // The app's own file store is switched off here so that every request shows up in the test.
@@ -32,7 +32,25 @@ test.describe('Nothing leaves the phone in the demo', () => {
     await enterDemo(page)
     await todayTasks(page).nth(1).click()
     const mind = content.checkins.items.find((i) => i.area === 'mind')!
-    await page.getByRole('group', { name: mind.question }).getByRole('button').nth(1).click()
+    const mindName = content.areas.items.find((a) => a.id === 'mind')!.name
+    await (await checkinQuestion(page, mindName, mind.question)).getByRole('button').nth(1).click()
+
+    // A whole pit stop: check-in, a routine and the tasks. The lap picture at the end is the app's own file.
+    await startPitStop(page, content.pitStop.moments[1].name)
+    await page.getByRole('button', { name: words('pitstop.checkin.skip') }).click()
+    await page.getByRole('button', { name: words('pitstop.move.start') }).click()
+    await expect(page.getByRole('timer')).toBeVisible()
+    for (;;) {
+      const finish = page.getByRole('button', { name: words('programs.finishRoutine') })
+      if (await finish.count()) {
+        await finish.click()
+        break
+      }
+      await page.getByRole('button', { name: words('programs.nextStep') }).click()
+    }
+    await page.getByRole('button', { name: words('pitstop.tasks.finish') }).click()
+    await expect(page.getByRole('heading', { level: 1, name: words('pitstop.done.title') })).toBeVisible()
+    await page.getByRole('button', { name: words('pitstop.done.backToToday') }).click()
 
     // The AI coach: turned on, asked a starter question, asked a typed question, and a red-flag message.
     await openTab(page, 'coach')
@@ -62,7 +80,7 @@ test.describe('Nothing leaves the phone in the demo', () => {
     await page.getByRole('dialog', { name: words('stops.location.title') }).getByRole('button', { name: words('stops.location.yes') }).click()
     await expect(page.getByRole('link', { name: words('stops.openInMaps') })).toBeVisible()
     await page.getByRole('button', { name: words('stops.zoomIn') }).click()
-    for (const screen of ['/programs', '/habits', '/progress', '/medical', '/roster', '/more', '/settings', '/settings/privacy', '/settings/ai-data', '/settings/about', '/diabetes-check']) {
+    for (const screen of ['/programs', '/habits', '/progress', '/lap', '/medical', '/roster', '/more', '/settings', '/settings/privacy', '/settings/ai-data', '/settings/about', '/diabetes-check']) {
       await goTo(page, screen)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     }

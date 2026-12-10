@@ -327,6 +327,46 @@ describe('health-content: programs, tasks, routines and habits fit together', ()
   })
 })
 
+describe('health-content: the pit stop', () => {
+  const routineIds = content.routines.items.map((r) => r.id as string)
+  const lists = [...content.pitStop.moments.map((m) => ({ name: m.id as string, routines: m.routines as readonly string[] })), { name: 'day off', routines: content.pitStop.dayOff.routines as readonly string[] }]
+
+  it('only offers real routines, with no repeats in a list', () => {
+    for (const list of lists) {
+      expect(list.routines.length, list.name).toBeGreaterThan(0)
+      expect(unique(list.routines), list.name).toBe(true)
+      for (const id of list.routines) expect(routineIds, list.name).toContain(id)
+    }
+  })
+
+  it('asks about the three parts of a shift, and every shift has a meal line for each', () => {
+    const moments = content.pitStop.moments.map((m) => m.id as string)
+    expect(moments).toEqual(['start', 'break', 'end'])
+    for (const shift of content.shiftTips.shifts) {
+      expect(shift.mealPlan.map((meal) => meal.moment as string), shift.shift).toEqual(moments)
+    }
+  })
+
+  it('goes gently with a seated routine, and points at a real area and a real safety card', () => {
+    const cards = content.safety.cards.map((c) => c.id as string)
+    expect(content.pitStop.goGently.length).toBeGreaterThan(0)
+    for (const rule of content.pitStop.goGently) {
+      expect(AREA_IDS).toContain(rule.area)
+      const routine = content.routines.items.find((r) => r.id === rule.routine)
+      expect(routine?.where, rule.area).toBe('seat')
+      if (rule.showCard) expect(cards).toContain(rule.showCard)
+    }
+  })
+
+  it('shows a "see your GP" card again, and no other routine, when the body does not feel right', () => {
+    const rule = content.pitStop.goGently.find((g) => g.area === 'checkups')!
+    expect(rule.onlyThis).toBe(true)
+    expect(rule.showCard).toBe(content.checkins.items.find((i) => i.area === 'checkups')!.showCard)
+    // That rule comes first, so it wins over the others.
+    expect(content.pitStop.goGently[0]).toBe(rule)
+  })
+})
+
 describe('health-content: food guide', () => {
   it('marks every pick as needing a check, with a traffic light', () => {
     for (const venue of content.foodGuide.venues) {

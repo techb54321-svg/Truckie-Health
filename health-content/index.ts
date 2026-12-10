@@ -10,6 +10,7 @@ import { foodGuide } from './food-guide.ts'
 import { habits } from './habits.ts'
 import { localise } from './localise.ts'
 import { medical } from './medical.ts'
+import { pitStop } from './pit-stop.ts'
 import { programs } from './programs.ts'
 import { redFlags } from './red-flags.ts'
 import { routines } from './routines.ts'
@@ -36,6 +37,7 @@ export const content = {
   tasks,
   programs,
   routines,
+  pitStop,
   habits,
   shiftTips,
   foodGuide,

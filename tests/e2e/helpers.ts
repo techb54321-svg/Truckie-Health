@@ -89,6 +89,35 @@ export function todayTasks(page: Page): Locator {
   return page.locator('main ul > li > button[aria-pressed]')
 }
 
+/**
+ * One question of the daily check-in. Only one shows at a time, so this taps the small button
+ * for that area first (its name starts with the area's name), then hands back the question.
+ */
+export async function checkinQuestion(page: Page, areaName: string, question: string): Promise<Locator> {
+  await checkinChip(page, areaName).click()
+  const group = page.getByRole('group', { name: question })
+  await expect(group).toBeVisible()
+  return group
+}
+
+/** The small button for one area in the check-in. Its name says the area and today's answer. */
+export function checkinChip(page: Page, areaName: string): Locator {
+  const escaped = areaName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return page.getByRole('button', { name: new RegExp(`^${escaped}: `) })
+}
+
+/**
+ * Starts a pit stop from Today and gets it to its first step. On a work day the pit stop first
+ * asks where the driver is at (this answers "on a break"); on a day off it does not ask.
+ */
+export async function startPitStop(page: Page, onBreak: string): Promise<void> {
+  await page.getByRole('button', { name: words('today.pitStop.start') }).click()
+  // The pit stop has its own close button, so this waits until Today has gone and the pit stop is up.
+  await expect(page.getByRole('button', { name: words('pitstop.leave') })).toBeVisible()
+  const answer = page.getByRole('button', { name: onBreak })
+  if (await answer.count()) await answer.click()
+}
+
 /** The points shown in the chip at the top of Today. */
 export async function pointsOnToday(page: Page): Promise<number> {
   const chip = page.getByRole('button', { name: wordsPattern('today.progressChip') })
@@ -99,7 +128,7 @@ export async function pointsOnToday(page: Page): Promise<number> {
 }
 
 /** How many points each action earns (the app's own rules file). */
-export function pointsFor(action: 'checkin' | 'task' | 'habit' | 'body' | 'routine' | 'ausdrisk'): number {
+export function pointsFor(action: 'checkin' | 'checkinAll' | 'task' | 'habit' | 'body' | 'routine' | 'ausdrisk'): number {
   const rules = JSON.parse(readFileSync(fileURLToPath(new URL('../../src/domain/points-rules.json', import.meta.url)), 'utf8')) as { awards: Record<string, number> }
   return rules.awards[action]!
 }

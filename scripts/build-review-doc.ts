@@ -161,6 +161,7 @@ const TONE_WORDS: Record<string, string> = { emergency: 'Emergency', gp: 'See a 
 
 const areaName = (c: Content, id: string): string => c.areas.items.find((a) => a.id === id)?.name ?? id
 const shiftName = (c: Content, id: string): string => c.shiftTips.shifts.find((s) => s.shift === id)?.name ?? id
+const momentName = (c: Content, id: string): string => c.pitStop.moments.find((m) => m.id === id)?.name ?? id
 const cardTitle = (c: Content, id: string): string => c.safety.cards.find((card) => card.id === id)?.title ?? id
 
 /** What the driver sees when a reading lands in a band that asks for this action. */
@@ -574,9 +575,37 @@ function shiftTipsLayout(f: Content['shiftTips'], c: Content): string[] {
   return f.shifts.flatMap((shift) => [
     `#### ${shift.name}`,
     '',
-    ...table(['When to eat', 'What'], shift.mealPlan.map((meal) => [meal.when, meal.what])),
+    ...table(['When to eat', 'What', 'Shown in a pit stop when the driver is'], shift.mealPlan.map((meal) => [meal.when, meal.what, momentName(c, meal.moment)])),
     ...table(['Area', 'Tip'], shift.tips.map((tip) => [areaName(c, tip.area), tip.text])),
   ])
+}
+
+function pitStopLayout(f: Content['pitStop'], c: Content): string[] {
+  const routineName = (id: string): string => c.routines.items.find((r) => r.id === id)?.name ?? id
+  const checkinFor = (area: string) => c.checkins.items.find((i) => i.area === area)
+  return [
+    ...para(
+      `A pit stop takes about ${f.minutes} minutes: the daily check-in, one routine, then today's three tasks. It gives no points of its own. On a work day it opens by asking "${f.question}" The answer chooses the list of routines below.`,
+    ),
+    ...para('The routines in a list take turns. A different one is offered first each day, and the button "A different one" moves on to the next.'),
+    ...table(['The driver says', 'Routines offered'], [...f.moments.map((m) => [m.name, m.routines.map(routineName).join('; ')]), ['(Day off: not asked)', f.dayOff.routines.map(routineName).join('; ')]]),
+    '#### When the pit stop goes gently',
+    '',
+    ...para("Each rule looks at today's check-in. Rules are checked from the top and only the first match is used."),
+    ...table(
+      ['If today the driver answered', 'The pit stop offers', 'Other routines', 'Words shown', 'Safety card shown again'],
+      f.goGently.map((rule) => {
+        const checkin = checkinFor(rule.area)
+        return [
+          checkin ? `"${checkin.options[1]}" to "${checkin.question}"` : areaName(c, rule.area),
+          routineName(rule.routine),
+          rule.onlyThis ? 'Not offered' : 'Still offered',
+          rule.text,
+          rule.showCard ? (c.safety.cards.find((card) => card.id === rule.showCard)?.title ?? rule.showCard) : 'None',
+        ]
+      }),
+    ),
+  ]
 }
 
 function tasksLayout(f: Content['tasks'], c: Content): string[] {
@@ -721,6 +750,7 @@ const SECTIONS: readonly Section[] = [
   section('tasks', 'health-content/tasks.ts', tasksLayout),
   section('habits', 'health-content/habits.ts', habitsLayout),
   section('routines', 'health-content/routines.ts', routinesLayout),
+  section('pitStop', 'health-content/pit-stop.ts', pitStopLayout),
   section('programs', 'health-content/programs.ts', programsLayout),
   section('foodGuide', 'health-content/food-guide.ts', foodGuideLayout),
   section('areas', 'health-content/areas.ts', areasLayout),

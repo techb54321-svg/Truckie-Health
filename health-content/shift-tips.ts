@@ -1,6 +1,9 @@
 /**
  * Tips that change with the driver's shift: when to eat, and how to protect sleep.
  * The Today screen shows the meal plan and one tip for today's shift.
+ *
+ * Each line of a meal plan says which part of the shift it is for: start, break or end.
+ * The pit stop uses that to show the one line that fits where the driver is at.
  */
 import type { ContentMeta } from './schema.ts'
 import { S } from './sources.ts'
@@ -28,9 +31,9 @@ export const shiftTips = {
       shift: 'day',
       name: 'Day shift',
       mealPlan: [
-        { when: 'Before you start', what: 'Breakfast. Eggs, oats or grainy toast.' },
-        { when: 'Middle of the day', what: 'Main meal. Something grilled with veg or salad.' },
-        { when: 'After your shift', what: 'Lighter dinner, not right on bedtime.' },
+        { moment: 'start', when: 'Before you start', what: 'Breakfast. Eggs, oats or grainy toast.' },
+        { moment: 'break', when: 'Middle of the day', what: 'Main meal. Something grilled with veg or salad.' },
+        { moment: 'end', when: 'After your shift', what: 'Lighter dinner, not right on bedtime.' },
       ],
       tips: [
         { id: 'day-1', area: 'sleep', text: 'Aim for the same bedtime each night. 7 to 9 hours is the goal.' },
@@ -43,9 +46,9 @@ export const shiftTips = {
       shift: 'night',
       name: 'Night shift',
       mealPlan: [
-        { when: 'Before you start', what: 'Main meal. Protein, veg and grains to last the night.' },
-        { when: 'Overnight', what: 'Light snacks and water. Fruit, nuts, yoghurt, a sandwich.' },
-        { when: 'After your shift', what: 'Something small and light. Skip the big fry-up.' },
+        { moment: 'start', when: 'Before you start', what: 'Main meal. Protein, veg and grains to last the night.' },
+        { moment: 'break', when: 'Overnight', what: 'Light snacks and water. Fruit, nuts, yoghurt, a sandwich.' },
+        { moment: 'end', when: 'After your shift', what: 'Something small and light. Skip the big fry-up.' },
       ],
       tips: [
         { id: 'night-1', area: 'sleep', text: 'If you can, have your main sleep just before work. If you cannot, a nap before your shift may help.' },
@@ -60,9 +63,9 @@ export const shiftTips = {
       shift: 'longhaul',
       name: 'Long-haul',
       mealPlan: [
-        { when: 'Before you leave', what: 'A proper meal. Pack water and snacks for the trip.' },
-        { when: 'On the road', what: 'One sit-down meal away from the wheel. Pick grilled over fried.' },
-        { when: 'Before your main sleep', what: 'Light meal. Do not go to bed hungry, and do not go to bed stuffed.' },
+        { moment: 'start', when: 'Before you leave', what: 'A proper meal. Pack water and snacks for the trip.' },
+        { moment: 'break', when: 'On the road', what: 'One sit-down meal away from the wheel. Pick grilled over fried.' },
+        { moment: 'end', when: 'Before your main sleep', what: 'Light meal. Do not go to bed hungry, and do not go to bed stuffed.' },
       ],
       tips: [
         { id: 'long-1', area: 'sleep', text: 'Protect your main sleep block. Plan where you will stop before you leave.' },
@@ -77,9 +80,9 @@ export const shiftTips = {
       shift: 'off',
       name: 'Day off',
       mealPlan: [
-        { when: 'Morning', what: 'Breakfast at home. Take your time.' },
-        { when: 'Middle of the day', what: 'Fresh food you do not get on the road. Veg, salad, fruit.' },
-        { when: 'Evening', what: 'Cook once, pack twice: make extra for the road.' },
+        { moment: 'start', when: 'Morning', what: 'Breakfast at home. Take your time.' },
+        { moment: 'break', when: 'Middle of the day', what: 'Fresh food you do not get on the road. Veg, salad, fruit.' },
+        { moment: 'end', when: 'Evening', what: 'Cook once, pack twice: make extra for the road.' },
       ],
       tips: [
         { id: 'off-1', area: 'sleep', text: 'Catch up on sleep, but stay close to your usual sleep times if you can.' },

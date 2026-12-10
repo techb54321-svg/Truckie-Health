@@ -89,6 +89,8 @@ test.describe('Big buttons', () => {
       '/more',
       '/habits',
       '/progress',
+      '/lap',
+      '/pitstop',
       '/medical',
       '/roster',
       '/settings',
@@ -167,7 +169,7 @@ test.describe('Colours and text size', () => {
   test('nothing runs off the side of the screen, even with the biggest text', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('truckie.textSize', 'xl'))
     await enterDemo(page)
-    for (const screen of ['/', '/programs', '/food', '/body', '/coach', '/more', '/habits', '/progress', '/medical', '/roster', '/settings', '/settings/privacy']) {
+    for (const screen of ['/', '/pitstop', '/lap', '/programs', '/food', '/body', '/coach', '/more', '/habits', '/progress', '/medical', '/roster', '/settings', '/settings/privacy']) {
       await goTo(page, screen)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

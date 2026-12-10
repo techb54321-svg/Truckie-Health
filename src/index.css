@@ -81,6 +81,9 @@
 @keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 .pop { animation: pop 220ms ease-out both; }
 
+/* The truck driving along the road strip after a pit stop. */
+.road-drive { transition: left 1400ms ease-in-out, width 1400ms ease-in-out; }
+
 /* Hide scrollbars on chip rows (they still scroll). */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

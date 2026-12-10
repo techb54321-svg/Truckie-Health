@@ -2,7 +2,7 @@
 
 **Do not type on this page.** A script makes it from the files in the `health-content` folder, so anything typed here is lost the next time it is made. To change the content, see [README.md](README.md).
 
-**Where things stand:** 0 of 17 sections are marked "Clinically reviewed". 17 still need clinical review.
+**Where things stand:** 0 of 18 sections are marked "Clinically reviewed". 18 still need clinical review.
 
 ## How to review
 
@@ -58,15 +58,16 @@ The sources were looked at on 9 December 2026. Web pages change, so check again 
 | [12. Daily tasks](#12-daily-tasks) | `health-content/tasks.ts` | Needs clinical review | 11 | 2 | 0 | 1 |
 | [13. Habits](#13-habits) | `health-content/habits.ts` | Needs clinical review | 5 | 0 | 0 | 1 |
 | [14. 5-minute routines](#14-5-minute-routines) | `health-content/routines.ts` | Needs clinical review | 2 | 0 | 0 | 1 |
-| [15. Programs](#15-programs) | `health-content/programs.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
-| [16. Roadhouse and fast-food guide](#16-roadhouse-and-fast-food-guide) | `health-content/food-guide.ts` | Needs clinical review | 3 | 1 | 0 | 1 |
-| [17. The five health areas](#17-the-five-health-areas) | `health-content/areas.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
+| [15. Pit stop](#15-pit-stop) | `health-content/pit-stop.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
+| [16. Programs](#16-programs) | `health-content/programs.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
+| [17. Roadhouse and fast-food guide](#17-roadhouse-and-fast-food-guide) | `health-content/food-guide.ts` | Needs clinical review | 3 | 1 | 0 | 1 |
+| [18. The five health areas](#18-the-five-health-areas) | `health-content/areas.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
 
 Counting each source once, 53 sources are used. Opened and read: 43. Search summary only: 9. Not opened: 0. Placeholder: 1. The full list is at the end of this sheet.
 
 ## Questions for the reviewer
 
-26 points need a decision or a check. Each one is repeated in its own section.
+28 points need a decision or a check. Each one is repeated in its own section.
 
 | # | Section | Kind | Question |
 | --- | --- | --- | --- |
@@ -95,7 +96,9 @@ Counting each source once, 53 sources are used. Opened and read: 43. Search summ
 | 23 | [11. Shift tips: meal timing and sleep](#11-shift-tips-meal-timing-and-sleep) | Decision needed | **DECIDE 2 (main sleep on night shift):** both sources say to sleep just before work if you can, rather than straight after the shift. Is that realistic advice for drivers? |
 | 24 | [11. Shift tips: meal timing and sleep](#11-shift-tips-meal-timing-and-sleep) | Decision needed | **DECIDE 3 (caffeine):** healthdirect says caffeine can raise blood pressure in people who have high blood pressure. The caffeine tips in the app are about timing only (for example coffee early in the shift, and none in the 6 hours before sleep), with no amounts. Should they carry a line for drivers with high blood pressure? |
 | 25 | [12. Daily tasks](#12-daily-tasks) | Decision needed | **DECIDE:** the Heart Foundation says a Heart Health Check with a GP is covered by Medicare from age 45 (from 35 for people living with diabetes, and from 30 for First Nations peoples). The app does not mention it. Should a check-ups task or tip point drivers to it? |
-| 26 | [16. Roadhouse and fast-food guide](#16-roadhouse-and-fast-food-guide) | Decision needed | **DECIDE:** the guide names real businesses and gives their food a green, amber or red light. The app is not connected to, or endorsed by, any of them. This is a legal question, not a clinical one: is naming them acceptable, or should the guide use general names only (such as "any servo")? |
+| 26 | [15. Pit stop](#15-pit-stop) | Decision needed | **DECIDE 1 (body not right):** if the driver answered "Not right" to "How does your body feel?" today, the pit stop offers only slow breathing in the seat, shows the "body not right" safety card again, and gives no button for the other routines. Is that the right call? |
+| 27 | [15. Pit stop](#15-pit-stop) | Decision needed | **DECIDE 2 (tough day):** if the driver answered "Struggling" to the Mind check-in today, the pit stop offers slow breathing first. The driver can still swap to another routine. Is that the right call? |
+| 28 | [17. Roadhouse and fast-food guide](#17-roadhouse-and-fast-food-guide) | Decision needed | **DECIDE:** the guide names real businesses and gives their food a green, amber or red light. The app is not connected to, or endorsed by, any of them. This is a legal question, not a clinical one: is naming them acceptable, or should the guide use general names only (such as "any servo")? |
 
 ### Sources that need a second look
 
@@ -110,7 +113,7 @@ These could not be opened, are about to change, disagree with another source, or
 | [Waist measurement and heart health](https://www.heartfoundation.org.au/your-heart/waist-measurement) | Opened and read | CONFLICT at the boundary. This page says "over" 94 cm (men) and 80 cm (women). healthdirect says 94 cm and 80 cm "or more". The app follows healthdirect. | section 4 |
 | [Shift Work](https://www.sleephealthfoundation.org.au/sleep-disorders/shift-work) | Opened and read | CONFLICTS. This page compares 24 hours awake to a blood alcohol level of 0.08; the same publisher's drowsy driving page says 0.10. The app uses neither figure. It also says 15 minutes is the best nap length, where other pages say 15 to 20. | sections 11, 12 |
 | [Australian 24-Hour Movement Guidelines for adults (18 to 64 years) and older adults (65 years and over), March 2026](https://www.health.gov.au/topics/physical-activity/24-hour-movement-guidelines-for-all-australians/recommendations-for-adults-18-to-64-years) | Search summary only | NEW in March 2026. The official page could not be opened, so the exact wording is not confirmed. Only third-party summaries were seen. | section 12 |
-| [Australian Dietary Guidelines (2013)](https://www.eatforhealth.gov.au) | Search summary only | ABOUT TO CHANGE. Not opened. A revised draft was reported out for public consultation in December 2026. The 2013 edition stays current until the new one is final. | sections 11, 12, 16 |
+| [Australian Dietary Guidelines (2013)](https://www.eatforhealth.gov.au) | Search summary only | ABOUT TO CHANGE. Not opened. A revised draft was reported out for public consultation in December 2026. The 2013 edition stays current until the new one is final. | sections 11, 12, 17 |
 | [The Australian Type 2 Diabetes Risk Assessment Tool (AUSDRISK)](https://www.health.gov.au/resources/apps-and-tools/the-australian-type-2-diabetes-risk-assessment-tool-ausdrisk) | Search summary only | PERMISSION NEEDED. The page could not be opened, so the question wording, the score bands and the copyright statement are NOT confirmed word for word. Reported: the Commonwealth holds the copyright, prefers people to link to its website, and asks anyone who wants to reproduce the tool to contact the department (AUSDRISK enquiries: https://www.health.gov.au/contacts/ausdrisk-enquiries). | section 7 |
 | [AUSDRISK: PDF version of the questionnaire](https://www.health.gov.au/sites/default/files/2025-03/the-australian-type-2-diabetes-risk-assessment-tool-ausdrisk-pdf-version.pdf) | Search summary only | The official form. Could not be opened. Every question, option and point value in the app must be checked against this form, word for word, before launch. | section 7 |
 | [Heart attack](https://www.healthdirect.gov.au/conditions/heart-diseases/heart-attack) | Opened and read | CONFLICT. This page says call 000 if symptoms are severe, getting worse or last longer than 10 minutes. The Heart Foundation says call straight away. The app says call now. This page also gives aspirin advice, which is NOT used (the app gives no medicine advice). | sections 1, 2 |
@@ -876,7 +879,7 @@ The driver types in their own due date. The countdown turns amber within 60 days
 - **File:** `health-content/shift-tips.ts`
 - **Used for:** The meal timing guide and the sleep tips shown for the driver's shift (day, night, long-haul or day off).
 - **Status:** Needs clinical review
-- **Fingerprint:** `ba302187` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+- **Fingerprint:** `527d73b5` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
@@ -907,11 +910,11 @@ The driver types in their own due date. The countdown turns amber within 60 days
 
 #### Day shift
 
-| When to eat | What |
-| --- | --- |
-| Before you start | Breakfast. Eggs, oats or grainy toast. |
-| Middle of the day | Main meal. Something grilled with veg or salad. |
-| After your shift | Lighter dinner, not right on bedtime. |
+| When to eat | What | Shown in a pit stop when the driver is |
+| --- | --- | --- |
+| Before you start | Breakfast. Eggs, oats or grainy toast. | Starting my shift |
+| Middle of the day | Main meal. Something grilled with veg or salad. | On a break |
+| After your shift | Lighter dinner, not right on bedtime. | Done for the day |
 
 | Area | Tip |
 | --- | --- |
@@ -922,11 +925,11 @@ The driver types in their own due date. The countdown turns amber within 60 days
 
 #### Night shift
 
-| When to eat | What |
-| --- | --- |
-| Before you start | Main meal. Protein, veg and grains to last the night. |
-| Overnight | Light snacks and water. Fruit, nuts, yoghurt, a sandwich. |
-| After your shift | Something small and light. Skip the big fry-up. |
+| When to eat | What | Shown in a pit stop when the driver is |
+| --- | --- | --- |
+| Before you start | Main meal. Protein, veg and grains to last the night. | Starting my shift |
+| Overnight | Light snacks and water. Fruit, nuts, yoghurt, a sandwich. | On a break |
+| After your shift | Something small and light. Skip the big fry-up. | Done for the day |
 
 | Area | Tip |
 | --- | --- |
@@ -939,11 +942,11 @@ The driver types in their own due date. The countdown turns amber within 60 days
 
 #### Long-haul
 
-| When to eat | What |
-| --- | --- |
-| Before you leave | A proper meal. Pack water and snacks for the trip. |
-| On the road | One sit-down meal away from the wheel. Pick grilled over fried. |
-| Before your main sleep | Light meal. Do not go to bed hungry, and do not go to bed stuffed. |
+| When to eat | What | Shown in a pit stop when the driver is |
+| --- | --- | --- |
+| Before you leave | A proper meal. Pack water and snacks for the trip. | Starting my shift |
+| On the road | One sit-down meal away from the wheel. Pick grilled over fried. | On a break |
+| Before your main sleep | Light meal. Do not go to bed hungry, and do not go to bed stuffed. | Done for the day |
 
 | Area | Tip |
 | --- | --- |
@@ -956,11 +959,11 @@ The driver types in their own due date. The countdown turns amber within 60 days
 
 #### Day off
 
-| When to eat | What |
-| --- | --- |
-| Morning | Breakfast at home. Take your time. |
-| Middle of the day | Fresh food you do not get on the road. Veg, salad, fruit. |
-| Evening | Cook once, pack twice: make extra for the road. |
+| When to eat | What | Shown in a pit stop when the driver is |
+| --- | --- | --- |
+| Morning | Breakfast at home. Take your time. | Starting my shift |
+| Middle of the day | Fresh food you do not get on the road. Veg, salad, fruit. | On a break |
+| Evening | Cook once, pack twice: make extra for the road. | Done for the day |
 
 | Area | Tip |
 | --- | --- |
@@ -1258,7 +1261,48 @@ Area: Sleep. Where: Standing beside the truck. Listed as 5 minutes; the steps ad
 | 5 | Brisk lap | Walk two quick laps of the truck. | 60 |
 | 6 | Check in | Still feel sleepy? Do not drive. Rest first. | 30 |
 
-## 15. Programs
+## 15. Pit stop
+
+- **File:** `health-content/pit-stop.ts`
+- **Used for:** Which 5-minute routine the guided pit stop offers at the start of a shift, on a break and after a shift, and when it offers slow breathing in place of stretches.
+- **Status:** Needs clinical review
+- **Fingerprint:** `eecf0a02` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+
+### Please check
+
+- Our own choices, written for the demo. No source says which routine suits which part of a shift.
+- **DECIDE 1 (body not right):** if the driver answered "Not right" to "How does your body feel?" today, the pit stop offers only slow breathing in the seat, shows the "body not right" safety card again, and gives no button for the other routines. Is that the right call?
+- **DECIDE 2 (tough day):** if the driver answered "Struggling" to the Mind check-in today, the pit stop offers slow breathing first. The driver can still swap to another routine. Is that the right call?
+- Every routine named here is a placeholder from the routines file, and needs the same check by a physio or exercise physiologist.
+
+### Sources
+
+- **Placeholder written for the demo.** Truckie Health (not from a source). Placeholder. Made up for the demo.
+  - Note: Made-up demo content. Replace or check before real drivers use it.
+
+### What the app shows
+
+A pit stop takes about 5 minutes: the daily check-in, one routine, then today's three tasks. It gives no points of its own. On a work day it opens by asking "Where are you at?" The answer chooses the list of routines below.
+
+The routines in a list take turns. A different one is offered first each day, and the button "A different one" moves on to the next.
+
+| The driver says | Routines offered |
+| --- | --- |
+| Starting my shift | Wake up before a shift; Loosen up after a long drive; Neck and shoulders, in the seat |
+| On a break | Loosen up after a long drive; Lower back reset; Strong legs; 5-minute walk loop; Neck and shoulders, in the seat |
+| Done for the day | Wind down for sleep; Calm breathing; Lower back reset |
+| (Day off: not asked) | 5-minute walk loop; Strong legs; Loosen up after a long drive |
+
+#### When the pit stop goes gently
+
+Each rule looks at today's check-in. Rules are checked from the top and only the first match is used.
+
+| If today the driver answered | The pit stop offers | Other routines | Words shown | Safety card shown again |
+| --- | --- | --- | --- | --- |
+| "Not right" to "How does your body feel?" | Calm breathing | Not offered | You said your body does not feel right today. Leave the stretches. A few minutes of slow breathing in the seat is plenty. | See your GP |
+| "Struggling" to "How's your head today?" | Calm breathing | Still offered | You said today is a tough one. A few minutes of slow breathing is a good place to start. | None |
+
+## 16. Programs
 
 - **File:** `health-content/programs.ts`
 - **Used for:** The list of programs a driver can pick, and which areas each program draws its daily tasks from.
@@ -1299,7 +1343,7 @@ Each program has a short pattern of days that repeats.
 | Eat well on the road | Day 1: Eat, Eat, Move<br>Day 2: Eat, Sleep, Mind<br>Day 3: Eat, Eat, Check-ups<br>Day 4: Eat, Move, Mind |
 | Know your numbers | Day 1: Check-ups, Eat, Move<br>Day 2: Check-ups, Sleep, Mind<br>Day 3: Check-ups, Move, Eat |
 
-## 16. Roadhouse and fast-food guide
+## 17. Roadhouse and fast-food guide
 
 - **File:** `health-content/food-guide.ts`
 - **Used for:** The searchable food guide with a traffic-light rating for each pick.
@@ -1491,7 +1535,7 @@ When a driver opens a fuel stop or service centre on the Stops map, the app offe
 
 Any other service centre: Roadhouses. Any other fuel stop: Servo shops.
 
-## 17. The five health areas
+## 18. The five health areas
 
 - **File:** `health-content/areas.ts`
 - **Used for:** Names and one-line descriptions of the five areas shown across the driver app.
@@ -1523,7 +1567,7 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
 
 - **Placeholder written for the demo.** Truckie Health (not from a source). Placeholder. Made up for the demo.
   - Note: Made-up demo content. Replace or check before real drivers use it.
-  - Used in: sections 2, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+  - Used in: sections 2, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
 - **[Guideline for the diagnosis and management of hypertension in adults — 2016 (MJA 2016; 205 (2))](https://www.mja.com.au/journal/2016/205/2/guideline-diagnosis-and-management-hypertension-adults-2016).** Medical Journal of Australia. Opened and read on 9 December 2026. The page's own date: 2016.
   - Note: Summary of the Heart Foundation 2016 guideline. The category table and the thresholds for clinic and home readings were read here. It gives no numbers for a blood pressure emergency.
   - Used in: section 3
@@ -1585,17 +1629,17 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
   - Note: NEW in March 2026. The official page could not be opened, so the exact wording is not confirmed. Only third-party summaries were seen.
   - Used in: section 12
 - **[Balanced diet](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/balanced-diet).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Jan 2025.
-  - Used in: sections 8, 12, 13, 16
+  - Used in: sections 8, 12, 13, 17
 - **[Drinking water and your health](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/drinking-water-and-your-health).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Dec 2025.
   - Used in: sections 11, 12
 - **[Caffeine](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/caffeine).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Aug 2025.
   - Note: Its "cups of coffee" examples do not add up against its own table. If a caffeine amount is ever shown, use milligrams, not cups.
-  - Used in: section 16
+  - Used in: section 17
 - **[The best (and worst) drinks for heart health](https://www.heartfoundation.org.au/healthy-living/healthy-eating/heart-healthy-drinks).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
-  - Used in: sections 8, 12, 13, 16
+  - Used in: sections 8, 12, 13, 17
 - **[Australian Dietary Guidelines (2013)](https://www.eatforhealth.gov.au).** National Health and Medical Research Council (eatforhealth.gov.au). Search summary only, seen on 9 December 2026. The page itself was not opened.
   - Note: ABOUT TO CHANGE. Not opened. A revised draft was reported out for public consultation in December 2026. The 2013 edition stays current until the new one is final.
-  - Used in: sections 11, 12, 16
+  - Used in: sections 11, 12, 17
 - **[Tips for safe and responsible drinking](https://www.healthdirect.gov.au/healthy-living/alcohol-and-drugs/tips-for-safe-drinking).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Apr 2026.
   - Note: Gives the national advice (no more than 10 standard drinks a week and no more than 4 on any one day). The NHMRC guideline itself was not opened. No legal blood alcohol figure for heavy vehicle drivers was checked, and the app does not state one.
   - Used in: section 8
@@ -1677,6 +1721,7 @@ For a printed copy. To record a review in the app itself, see [README.md](README
 | 12. Daily tasks |  |  |  |
 | 13. Habits |  |  |  |
 | 14. 5-minute routines |  |  |  |
-| 15. Programs |  |  |  |
-| 16. Roadhouse and fast-food guide |  |  |  |
-| 17. The five health areas |  |  |  |
+| 15. Pit stop |  |  |  |
+| 16. Programs |  |  |  |
+| 17. Roadhouse and fast-food guide |  |  |  |
+| 18. The five health areas |  |  |  |
