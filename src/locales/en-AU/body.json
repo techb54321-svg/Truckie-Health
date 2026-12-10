@@ -85,5 +85,7 @@
   "deleteTitle": "Delete this reading?",
   "deleteText": "It will be wiped from this phone and from the server. This cannot be undone.",
   "howToTitle": "How to measure",
-  "pointsNote": "Points are for logging a number, never for what the number is."
+  "pointsNote": "Points are for logging a number, never for what the number is.",
+  "whoSees": "Who can see my numbers?",
+  "toPrivacy": "Open Privacy"
 }

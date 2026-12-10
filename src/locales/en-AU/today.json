@@ -44,5 +44,11 @@
   "tipTitle": "Tip for today",
   "mealsTitle": "Meal times: {{shift}}",
   "habitsText": "{{done}} of {{total}} ticked today",
-  "habitsNone": "Pick a few small habits to tick off each day."
+  "habitsNone": "Pick a few small habits to tick off each day.",
+  "nextUp": {
+    "label": "Next up",
+    "firstWeekDay": "Day {{day}} of {{days}}",
+    "firstWeekCount": "{{done}} of {{goal}} days done",
+    "firstWeekProgress": "First-week goal"
+  }
 }

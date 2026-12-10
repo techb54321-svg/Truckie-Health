@@ -3,7 +3,7 @@
   "previewTitle": "This is everything the AI would be told about you right now",
   "previewPlus": "Plus the message you type (up to {{max}} letters) and up to the last {{count}} messages in the chat.",
   "neverTitle": "Never sent",
-  "neverText": "Your name, email, phone number, employer, location, date of birth, diabetes risk score, medical due date, or your chat with a human coach.",
+  "neverText": "Your name, email, phone number, employer, location, date of birth, diabetes risk score, snore check result, GP list, medical due date, or your chat with a human coach.",
   "alwaysTitle": "Sent every time you ask a question",
   "always": {
     "message": "The message you type (up to {{max}} letters), and up to the last {{count}} messages in the chat.",

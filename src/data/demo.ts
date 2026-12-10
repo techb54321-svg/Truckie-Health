@@ -13,7 +13,7 @@ import { scoreAusdrisk } from '../domain/ausdrisk.ts'
 import { findProgram, pickTasks, programDayIndex, shiftFor } from '../domain/shift.ts'
 import { toStamp } from '../domain/times.ts'
 import { ME, type TruckieDb } from './db.ts'
-import type { CheckinValue, Roster, TaskSlot } from './types.ts'
+import type { CheckinValue, FollowUpTopic, Roster, TaskSlot } from './types.ts'
 
 export const DEMO_NAME = 'Sam'
 const DAYS = 34
@@ -139,6 +139,19 @@ export async function seedDemo(db: TruckieDb, now: Date = new Date()): Promise<v
 
     for (const a of ledger) {
       await db.ledger.put({ awardKey: a.key, kind: a.kind, points: a.points, localDate: a.localDate, createdAt: at(a.localDate, 21), confirmed: 1 })
+    }
+
+    // The GP list: Sam's red lights put three things on it, and three days ago he booked a visit.
+    // (The snore check is left undone, so the demo shows its card on the Today screen.)
+    const bookedOn = addDays(today, -3)
+    const askAgain = addDays(bookedOn, content.followUp.timing.askAfterBookedDays)
+    const onGpList: [FollowUpTopic, LocalDate][] = [
+      ['diabetes', riskDate],
+      ['waist', addDays(start, 2)],
+      ['weight', addDays(start, 2)],
+    ]
+    for (const [topic, raisedOn] of onGpList) {
+      await db.followUps.put({ id: `demo-gp-${topic}`, topic, raisedOn, status: 'booked', statusOn: bookedOn, remindOn: askAgain, deleted: false, ...stamp(at(bookedOn, 17)) })
     }
 
     // A short chat with a made-up coach

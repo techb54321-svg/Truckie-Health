@@ -21,8 +21,12 @@ const meta: ContentMeta = {
     'Placeholder routines written for the demo. None of the movements come from a source.',
     'Have a physio or exercise physiologist check every movement, time and safety note.',
     'The "check with your GP first" line follows healthdirect.',
+    'ADDED after the evidence review: "Brisk bursts" is three 40-second spells of brisk walking with easy walking in between. An Australian pilot study found that one short, hard exercise session three times a week, started under supervision at the depot, improved fitness in delivery drivers. This routine is deliberately much gentler: the driver should still be able to talk. It makes no claim to match the study.',
+    'DECIDE 1 (harder exercise): should drivers be offered anything harder than brisk walking? If so, what screening should come first?',
+    'DECIDE 2 (screening questions): the Adult Pre-Exercise Screening System has six yes-or-no questions a person can answer alone before starting to exercise. Any "yes" means get guidance from a health professional first. Should the app ask them before a driver\'s first routine? They are other people\'s work, so the app would need to reference them properly.',
+    'CONFLICT (who should see a doctor first): the Better Health Channel says to see a doctor before any new exercise program if you have a medical condition, are overweight, are over 40 or have not exercised in a long time. That covers most truck drivers. The Heart Foundation says light to moderate activity is fine for most people. The app says "New to exercise, or have a health condition? Check with your GP first." Is that enough?',
   ].join('\n'),
-  sources: [S.placeholder, S.healthdirectGettingActive, S.hfGetActive],
+  sources: [S.placeholder, S.healthdirectGettingActive, S.hfGetActive, S.hfActivityTypes, S.betterHealthExerciseIntensity, S.apssScreening, S.gilson2023],
 }
 
 export const routines = {
@@ -114,6 +118,23 @@ export const routines = {
         { id: 's2', title: 'Pick it up', text: 'Walk a bit faster. You should still be able to talk.', seconds: 120, picture: 'walk-fast', video: null },
         { id: 's3', title: 'Swing your arms', text: 'Keep the pace. Let your arms swing.', seconds: 60, picture: 'walk-fast', video: null },
         { id: 's4', title: 'Slow down', text: 'Ease back to a stroll. Take slow breaths.', seconds: 60, picture: 'walk', video: null },
+      ],
+    },
+    {
+      id: 'brisk-bursts',
+      name: 'Brisk bursts walk',
+      area: 'move',
+      where: 'beside',
+      minutes: 5,
+      video: null,
+      steps: [
+        { id: 's1', title: 'Easy pace', text: 'Walk a loop of the parking bay. Stay well clear of moving vehicles.', seconds: 60, picture: 'walk', video: null },
+        { id: 's2', title: 'Brisk burst', text: 'Walk fast enough to feel warm. You should still be able to talk.', seconds: 40, picture: 'walk-fast', video: null },
+        { id: 's3', title: 'Ease off', text: 'Slow to a stroll. Get your breath back.', seconds: 40, picture: 'walk', video: null },
+        { id: 's4', title: 'Brisk burst', text: 'Pick it up again. Let your arms swing.', seconds: 40, picture: 'walk-fast', video: null },
+        { id: 's5', title: 'Ease off', text: 'Slow to a stroll.', seconds: 40, picture: 'walk', video: null },
+        { id: 's6', title: 'Last burst', text: 'One more. Brisk, not flat out. You can still talk.', seconds: 40, picture: 'walk-fast', video: null },
+        { id: 's7', title: 'Cool down', text: 'Stroll and take slow breaths until your breathing settles.', seconds: 40, picture: 'walk', video: null },
       ],
     },
     {

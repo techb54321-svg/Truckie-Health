@@ -81,3 +81,29 @@ export function clearMapChoices(): void {
   forget(STREET_KEY)
   forget(LOCATION_KEY)
 }
+
+// ---- "Not now" on a card on the Today screen. Kept on this phone only. ----
+
+const NOT_NOW_KEY = 'truckie.notNow'
+
+/** The cards the driver has put off, and the day (YYYY-MM-DD) each one may come back. */
+export function getNotNow(): Record<string, string> {
+  try {
+    const parsed: unknown = JSON.parse(recall(NOT_NOW_KEY) ?? '{}')
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    const out: Record<string, string> = {}
+    for (const [card, until] of Object.entries(parsed)) if (typeof until === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(until)) out[card] = until
+    return out
+  } catch {
+    return {}
+  }
+}
+
+export function setNotNow(card: string, until: string): void {
+  remember(NOT_NOW_KEY, JSON.stringify({ ...getNotNow(), [card]: until }))
+}
+
+/** Forgets what was put off. Done when someone signs out, so the next person on this phone starts fresh. */
+export function clearNotNow(): void {
+  forget(NOT_NOW_KEY)
+}

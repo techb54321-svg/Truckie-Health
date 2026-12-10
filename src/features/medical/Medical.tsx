@@ -1,5 +1,5 @@
 /** Driver medical reminder: a countdown to the next commercial driver medical, and a get-ready checklist. */
-import { CalendarDays, Check } from 'lucide-react'
+import { CalendarDays, Check, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useRepo } from '../../app/AppState.tsx'
 import { useContent, useSettings, useToday } from '../../app/hooks.ts'
@@ -87,6 +87,10 @@ export function Medical() {
         })}
       </ul>
       {progress.complete ? <p className="mt-3 font-bold text-brand">{t('medical.allReady')}</p> : null}
+      <p className="mt-6 flex items-start gap-2 text-sm text-muted">
+        <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
+        {t('medical.separate')}
+      </p>
       <Disclaimer />
     </Screen>
   )

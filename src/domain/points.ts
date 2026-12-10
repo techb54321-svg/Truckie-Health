@@ -7,7 +7,7 @@
  * A test compares the two so they can never drift apart.
  *
  * Rule that must never change: points are for TAKING PART, never for results.
- * Nothing in this file can see a weight, a waist size, a blood pressure or a score.
+ * Nothing in this file can see a weight, a waist size, a blood pressure, a score or an answer.
  */
 import type { AreaId } from '../../app.settings.ts'
 import { addDays, daysBetween, isoWeek, yearOf, type LocalDate } from './dates.ts'
@@ -19,7 +19,8 @@ export const AREA_IDS = ['eat', 'move', 'sleep', 'mind', 'checkups'] as const sa
 export const BODY_MEASURES = ['bp', 'waist', 'weight', 'sleep'] as const
 export type BodyMeasure = (typeof BODY_MEASURES)[number]
 
-export type AwardKind = 'checkin' | 'checkin_all' | 'task' | 'routine' | 'habit' | 'body' | 'ausdrisk' | 'streak'
+export const AWARD_KINDS = ['checkin', 'checkin_all', 'task', 'routine', 'habit', 'body', 'ausdrisk', 'snore_check', 'streak'] as const
+export type AwardKind = (typeof AWARD_KINDS)[number]
 
 /** One line in the points ledger. A key can only ever be awarded once. */
 export interface Award {
@@ -37,6 +38,7 @@ export const awardKey = {
   habit: (date: LocalDate, habitKey: string) => `habit:${date}:${habitKey}`,
   body: (date: LocalDate, measure: BodyMeasure) => `body:${isoWeek(date)}:${measure}`,
   ausdrisk: (date: LocalDate) => `ausdrisk:${yearOf(date)}`,
+  snoreCheck: (date: LocalDate) => `snore_check:${yearOf(date)}`,
   streak: (runStart: LocalDate, milestoneDays: number) => `streak:${runStart}:${milestoneDays}`,
 }
 
@@ -48,6 +50,7 @@ export type PointsAction =
   | { type: 'habit'; localDate: LocalDate; habitKey: string }
   | { type: 'body'; localDate: LocalDate; measure: BodyMeasure }
   | { type: 'ausdrisk'; localDate: LocalDate }
+  | { type: 'snoreCheck'; localDate: LocalDate }
 
 /** Points are only given for days close to today (stops back-filling old days for points). */
 export function insideAwardWindow(localDate: LocalDate, today: LocalDate): boolean {
@@ -109,6 +112,10 @@ export function awardsForAction(action: PointsAction, ledger: readonly Award[], 
     }
     case 'ausdrisk': {
       give(awardKey.ausdrisk(date), 'ausdrisk', rules.awards.ausdrisk, date)
+      break
+    }
+    case 'snoreCheck': {
+      give(awardKey.snoreCheck(date), 'snore_check', rules.awards.snoreCheck, date)
       break
     }
   }

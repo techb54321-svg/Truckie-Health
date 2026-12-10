@@ -146,6 +146,22 @@ export const TABLES: TableSpec[] = [
     insertAs: `insert into public.ausdrisk_results (id, user_id, local_date, score, band, content_version) values (gen_random_uuid(), $1, $2::date, 3, 'low', 'forged')`,
   },
   {
+    name: 'snore_checks',
+    ownerColumn: 'user_id',
+    appMay: FULL,
+    health: true,
+    tamper: `deleted = true`,
+    insertAs: `insert into public.snore_checks (id, user_id, local_date, outcome, content_version) values (gen_random_uuid(), $1, $2::date, 'none', 'forged')`,
+  },
+  {
+    name: 'follow_ups',
+    ownerColumn: 'user_id',
+    appMay: FULL,
+    health: true,
+    tamper: `status = 'dropped'`,
+    insertAs: `insert into public.follow_ups (id, user_id, topic, raised_on, status, status_on) values (gen_random_uuid(), $1, 'bp', $2::date, 'seen', $2::date)`,
+  },
+  {
     name: 'points_ledger',
     ownerColumn: 'user_id',
     appMay: ['SELECT'],
@@ -196,6 +212,10 @@ export const HEALTH_INSERTS: Record<string, string> = {
      values (gen_random_uuid(), $1, 'bp', $2::date, now(), 128, 82)`,
   ausdrisk_results: `insert into public.ausdrisk_results (id, user_id, local_date, score, band, content_version)
      values (gen_random_uuid(), $1, $2::date, 9, 'intermediate', 'v1')`,
+  snore_checks: `insert into public.snore_checks (id, user_id, local_date, outcome, content_version)
+     values (gen_random_uuid(), $1, $2::date, 'signs', 'v1')`,
+  follow_ups: `insert into public.follow_ups (id, user_id, topic, raised_on, status, status_on)
+     values (gen_random_uuid(), $1, 'snore', $2::date, 'open', $2::date)`,
 }
 
 /** A harmless change to an existing row in each health table. $1 = user id. */
@@ -209,6 +229,8 @@ export const HEALTH_UPDATES: Record<string, string> = {
   habit_logs: `update public.habit_logs set done = false where user_id = $1`,
   body_entries: `update public.body_entries set systolic = 130 where user_id = $1`,
   ausdrisk_results: `update public.ausdrisk_results set score = 10 where user_id = $1`,
+  snore_checks: `update public.snore_checks set outcome = 'none' where user_id = $1`,
+  follow_ups: `update public.follow_ups set status = 'booked' where user_id = $1`,
 }
 
 /**

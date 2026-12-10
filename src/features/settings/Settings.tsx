@@ -1,10 +1,11 @@
 /** Settings: name, look, text size, language, syncing, and signing out. */
-import { ChevronRight, Download, FileText, Info, LogOut, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react'
+import { BookOpenCheck, ChevronRight, Download, FileText, Info, LogOut, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { appSettings } from '../../../app.settings.ts'
 import { useAppState, useRepo } from '../../app/AppState.tsx'
-import { useProfileName } from '../../app/hooks.ts'
+import { useContent, useProfileName } from '../../app/hooks.ts'
 import { LOCALES, setLocale } from '../../i18n/index.ts'
 import { useInstallPrompt } from '../../lib/install.ts'
 import { getTextSize, getTheme, setTextSize, setTheme, type TextSize, type Theme } from '../../lib/prefs.ts'
@@ -23,6 +24,7 @@ export function Settings() {
   const { showMessage } = useToast()
   const { canInstall, install } = useInstallPrompt()
   const savedName = useProfileName()
+  const content = useContent()
   const [name, setName] = useState<string | null>(null)
   const [theme, setThemeState] = useState<Theme>(getTheme)
   const [textSize, setTextSizeState] = useState<TextSize>(getTextSize)
@@ -102,6 +104,9 @@ export function Settings() {
         <RowLink icon={<ShieldCheck aria-hidden className="size-7 text-brand" />} title={t('more.privacy.title')} text={t('more.privacy.text')} right={chevron} onClick={() => navigate('/settings/privacy')} />
         <RowLink icon={<FileText aria-hidden className="size-7 text-brand" />} title={t('aiData.title')} text={t('settings.aiDataText')} right={chevron} onClick={() => navigate('/settings/ai-data')} />
         <RowLink icon={<Info aria-hidden className="size-7 text-brand" />} title={t('about.title')} text={t('settings.aboutText')} right={chevron} onClick={() => navigate('/settings/about')} />
+        {appSettings.features.evidencePage ? (
+          <RowLink icon={<BookOpenCheck aria-hidden className="size-7 text-brand" />} title={content.evidence.title} text={t('settings.evidenceText')} right={chevron} onClick={() => navigate('/settings/evidence')} />
+        ) : null}
       </div>
 
       {mode === 'user' ? (

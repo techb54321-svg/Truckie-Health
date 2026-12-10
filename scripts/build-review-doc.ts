@@ -712,6 +712,141 @@ function foodGuideLayout(f: Content['foodGuide']): string[] {
   ]
 }
 
+function snoreCheckLayout(f: Content['snoreCheck'], c: Content): string[] {
+  return [
+    ...para(`Content version: ${f.version}. Name shown in the app: "${f.name}". Only the result is saved. The answers are never stored. The check is offered again after ${f.repeatAfterMonths} months.`),
+    '#### Shown before the questions',
+    '',
+    ...shown([f.intro, f.howCommon, ...f.notes].join('\n')),
+    '#### The questions',
+    '',
+    ...para(`Each is answered "${f.answers.yes}" or "${f.answers.no}". There is no score.`),
+    ...table(['#', 'Question', 'Extra words under it', 'A "yes" counts as'], f.questions.map((q, i) => [i + 1, q.text, q.help || '(none)', q.flag === 'drowsy' ? 'Sleepy at the wheel' : 'A sign of sleep apnoea'])),
+    '#### The three results',
+    '',
+    ...para('Checked from the top. The first one that fits is shown.'),
+    ...table(
+      ['Shown when', 'Light', 'Heading', 'Message to the driver', 'Then', 'Extra card'],
+      f.outcomes.map((o) => [
+        o.id === 'drowsy' ? '"Yes" to the question about driving' : o.id === 'signs' ? '"Yes" to any other question' : '"No" to every question',
+        o.light ? LIGHT_WORDS[o.light] : 'No light (never green)',
+        o.title,
+        o.advice,
+        actionWords(c, o.action),
+        o.alsoCard ? cardTitle(c, o.alsoCard) : 'None',
+      ]),
+    ),
+    ...para('Shown under every result:'),
+    ...shown(f.notDiagnosis),
+    `#### ${f.next.title}`,
+    '',
+    ...para('Shown with the first two results, and from a link before the questions.'),
+    ...numbered(f.next.points.map((p) => p.text)),
+  ]
+}
+
+function followUpLayout(f: Content['followUp'], c: Content): string[] {
+  const snooze: Partial<Record<Action, number>> = f.timing.snoozeDays
+  return [
+    '#### What can go on the GP list',
+    '',
+    ...para('A topic goes on the list when its light asks for a GP visit, and comes off when the light no longer does. The driver never types anything in.'),
+    ...table(['Topic', 'On the list?', 'Question the driver could ask'], f.topics.map((topic) => [topic.name, topic.onList ? 'Yes' : 'No (switched off)', topic.ask])),
+    ...para(`Always added to the questions: "${f.screen.heartAsk}" and "${f.screen.alwaysAsk}"`),
+    '#### How often the app reminds',
+    '',
+    ...table(
+      ['When', 'Days'],
+      [
+        [`"Not now" on a "${ACTION_WORDS.gp}" reminder hides it for`, snooze.gp ?? ''],
+        [`"Not now" on a "${ACTION_WORDS['gp-soon']}" reminder hides it for`, snooze['gp-soon'] ?? ''],
+        [`"${ACTION_WORDS.urgent}" can be put off`, 'Never'],
+        ['After "I\'ve booked a visit", the app asks "been yet?" after', f.timing.askAfterBookedDays],
+        ['After "I\'ve been", the same topic stays off the list for', f.timing.quietDaysAfterSeen],
+        ['After "Stop reminding me", it stays off the list for', f.timing.quietDaysAfterDropped],
+      ],
+    ),
+    ...para(`A newer reading that asks for more than a routine visit always gets through. The "${cardTitle(c, 'see-gp')}" style cards still show with every red reading.`),
+    '#### Words on the Today reminder',
+    '',
+    ...table(['Where', 'Words'], [['Lead-in to the list', f.reminder.listLead], ['Heading after a booking', f.reminder.beenYetTitle], ['Lead-in after a booking', f.reminder.beenYetLead], ['After "I\'ve been"', f.reminder.thanks]]),
+    '#### Words on the GP list screen',
+    '',
+    ...table(
+      ['Where', 'Words'],
+      [
+        ['Top of the screen', f.screen.intro],
+        ['Nothing on the list', f.screen.empty],
+        ['Everything is booked', f.screen.booked],
+        ['After "I\'ve been"', f.screen.afterSeen],
+        ['Heading for the questions', f.screen.askTitle],
+        ['Privacy line', f.screen.privacy],
+      ],
+    ),
+    `#### ${f.findGp.title}`,
+    '',
+    ...bullets(f.findGp.points.map((p) => p.text)),
+    ...para(`Button: "${f.findGp.callLabel}" (dials ${f.findGp.tel}).`),
+  ]
+}
+
+function longHaulLayout(f: Content['longHaul'], c: Content): string[] {
+  const measureName = (id: string): string => (id === 'bp' ? c.bloodPressure.meta.title : id === 'waist' ? c.waist.meta.title : id === 'weight' ? c.weight.meta.title : id)
+  return [
+    ...para(`Only one of these cards shows on the Today screen at a time, and a GP reminder always comes first. "Not now" hides a card for ${f.notNowDays} days.`),
+    ...table(
+      ['Card', 'Shown when', 'Heading', 'Words'],
+      [
+        ['First week', `In the first ${f.firstWeek.days} days. The goal is to do any one thing on ${f.firstWeek.goalDays} of them.`, f.firstWeek.title, `${f.firstWeek.text} When reached: ${f.firstWeek.reached}`],
+        ['Welcome back', `After ${f.welcomeBack.afterDaysAway} or more days away.`, f.welcomeBack.title, f.welcomeBack.text],
+        ['Monthly service', `Every ${f.service.everyDays} days, for: ${f.service.measures.map(measureName).join('; ')}.`, f.service.title, `${f.service.text} No machine: ${f.service.noGear}`],
+        ['Snore check', 'Never done, or due again.', f.yearly.snoreCheck.title, f.yearly.snoreCheck.text],
+        ['Diabetes risk check', 'Never done, or more than a year old.', f.yearly.diabetesCheck.title, f.yearly.diabetesCheck.text],
+      ],
+    ),
+    ...para(`Note shown on a Body check tile that is due: "${f.service.dueNote}".`),
+  ]
+}
+
+function phoneCoachingLayout(f: Content['phoneCoaching']): string[] {
+  return [
+    '#### Shown at the top',
+    '',
+    ...shown([f.intro, f.rules].join('\n')),
+    '#### The services',
+    '',
+    ...table(['Where', 'Service', 'Who it is for (as shown)', 'Number shown', 'Number dialled'], f.services.map((s) => [s.place, s.name, s.who, s.phone, s.tel])),
+    '#### Shown under the list',
+    '',
+    ...bullets(f.notes),
+  ]
+}
+
+function evidenceLayout(f: Content['evidence']): string[] {
+  return [
+    ...para(`Page heading: "${f.title}".`),
+    '#### Shown at the top',
+    '',
+    ...shown(f.intro),
+    `#### ${f.why.title}`,
+    '',
+    ...shown(`${f.why.text}\n(${f.why.from})`),
+    `#### ${f.honest.title}`,
+    '',
+    ...shown(f.honest.text),
+    `#### ${f.findingsTitle}`,
+    '',
+    ...para(`Each finding is shown as a card with two parts, labelled "${f.foundLabel}" and "${f.appLabel}".`),
+    ...table(['#', 'Heading', f.foundLabel, f.appLabel, 'Study named'], f.findings.map((x, i) => [i + 1, x.title, x.found, x.app, x.from])),
+    `#### ${f.gaps.title}`,
+    '',
+    ...bullets(f.gaps.points.map((p) => p.text)),
+    '#### Shown at the bottom',
+    '',
+    ...shown(f.about),
+  ]
+}
+
 function areasLayout(f: Content['areas']): string[] {
   return table(['Area', 'One-line description'], f.items.map((area) => [area.name, area.blurb]))
 }
@@ -779,6 +914,12 @@ const SECTIONS: readonly Section[] = [
   section('programs', 'health-content/programs.ts', programsLayout),
   section('foodGuide', 'health-content/food-guide.ts', foodGuideLayout),
   section('areas', 'health-content/areas.ts', areasLayout),
+  // Added after the evidence review. They stay at the end so the numbers above never move.
+  section('snoreCheck', 'health-content/snore-check.ts', snoreCheckLayout),
+  section('followUp', 'health-content/follow-up.ts', followUpLayout),
+  section('longHaul', 'health-content/long-haul.ts', longHaulLayout),
+  section('phoneCoaching', 'health-content/phone-coaching.ts', phoneCoachingLayout),
+  section('evidence', 'health-content/evidence.ts', evidenceLayout),
 ]
 
 /** Every content file, in sheet order. A file added later with no entry above still gets a plain section at the end. */

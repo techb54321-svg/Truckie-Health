@@ -10,6 +10,7 @@ import { toLocalDate, type LocalDate } from '../domain/dates.ts'
 import { fixStamp, microsToStamp, stampAfter, stampMicros, toStamp } from '../domain/times.ts'
 import { awardsForAction, type Award, type BodyMeasure, type PointsAction } from '../domain/points.ts'
 import { CONSENT_WORDING_VERSION, currentConsents, kindsToSwitchOffWith, type ConsentState } from '../domain/consent.ts'
+import { askAgainOn, followUpChanges, isActive, type FollowUpRules, type GpFlag } from '../domain/follow-up.ts'
 import { DEFAULT_ROSTER } from '../domain/shift.ts'
 import { newId } from '../lib/ids.ts'
 import { DATA_TABLES, ME, type Row, type SingleRow, type TruckieDb } from './db.ts'
@@ -22,9 +23,12 @@ import type {
   CoachMessage,
   ConsentKind,
   DriverSettings,
+  FollowUp,
   Profile,
   RiskBand,
   ShiftType,
+  SnoreCheckResult,
+  SnoreOutcome,
   TaskSlot,
 } from './types.ts'
 
@@ -233,6 +237,79 @@ export class Repo {
     if (!row) return
     await this.db.ausdrisk.put({ ...row, score: 0, deleted: true, ...this.stamp() })
     this.onChange()
+  }
+
+  // ---- Snore check -----------------------------------------------------------
+
+  /** Only the outcome is kept. The answers never reach this file. Points are for doing the check, never for the outcome. */
+  async saveSnoreCheck(result: { outcome: SnoreOutcome; contentVersion: string }): Promise<{ row: SnoreCheckResult; earned: Award[] }> {
+    const localDate = this.today()
+    const row: Row<SnoreCheckResult> = { id: newId(), localDate, ...result, deleted: false, ...this.stamp() }
+    const earned = await this.db.transaction('rw', this.db.snoreChecks, this.db.ledger, async () => {
+      await this.db.snoreChecks.put(row)
+      return this.award({ type: 'snoreCheck', localDate })
+    })
+    this.onChange()
+    return { row, earned }
+  }
+
+  /** Deleting a result wipes what it found. Only an empty marker is kept so the server copy is wiped too. */
+  async deleteSnoreCheck(id: string): Promise<void> {
+    const row = await this.db.snoreChecks.get(id)
+    if (!row) return
+    await this.db.snoreChecks.put({ ...row, outcome: 'none', deleted: true, ...this.stamp() })
+    this.onChange()
+  }
+
+  // ---- GP follow-ups ---------------------------------------------------------
+
+  /**
+   * Keeps the GP list in step with the lights. `flags` is what the app is telling the driver
+   * to see a GP about right now. The rules (health-content/follow-up.ts) decide what is added
+   * and what comes off. Safe to run as often as you like: it only writes when something changes.
+   */
+  async reconcileFollowUps(flags: readonly GpFlag[], rules: FollowUpRules): Promise<void> {
+    const today = this.today()
+    const changed = await this.db.transaction('rw', this.db.followUps, async () => {
+      const rows = await this.db.followUps.toArray()
+      const { add, remove } = followUpChanges(rules, rows, flags, today)
+      for (const topic of add) {
+        await this.db.followUps.put({ id: newId(), topic, raisedOn: today, status: 'open', statusOn: today, remindOn: null, deleted: false, ...this.stamp() })
+      }
+      for (const id of remove) {
+        const row = rows.find((r) => r.id === id)
+        if (row) await this.db.followUps.put({ ...row, deleted: true, remindOn: null, ...this.stamp() })
+      }
+      return add.length + remove.length > 0
+    })
+    if (changed) this.onChange()
+  }
+
+  /**
+   * "I've booked", "I've been" or "Stop reminding me", for the whole GP list at once.
+   * No points: seeing a GP is not a game.
+   */
+  async markFollowUps(status: Exclude<FollowUp['status'], 'open'>, rules: FollowUpRules): Promise<number> {
+    const today = this.today()
+    // After "I've booked", the app asks "been yet?" a while later. Otherwise there is nothing to remind.
+    const remindOn = status === 'booked' ? askAgainOn(rules, today) : null
+    const count = await this.db.transaction('rw', this.db.followUps, async () => {
+      const rows = (await this.db.followUps.toArray()).filter((r) => isActive(r) && r.status !== status)
+      for (const row of rows) await this.db.followUps.put({ ...row, status, statusOn: today, remindOn, ...this.stamp() })
+      return rows.length
+    })
+    if (count > 0) this.onChange()
+    return count
+  }
+
+  /** "Not now" (for what is not booked yet) or "Not yet" (for a booked visit): hides the reminder until the given day. */
+  async snoozeFollowUps(which: 'open' | 'booked', until: LocalDate): Promise<void> {
+    const count = await this.db.transaction('rw', this.db.followUps, async () => {
+      const rows = (await this.db.followUps.toArray()).filter((r) => isActive(r) && r.status === which)
+      for (const row of rows) await this.db.followUps.put({ ...row, remindOn: until, ...this.stamp() })
+      return rows.length
+    })
+    if (count > 0) this.onChange()
   }
 
   // ---- Consent --------------------------------------------------------------

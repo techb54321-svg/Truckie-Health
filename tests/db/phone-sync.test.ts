@@ -140,6 +140,17 @@ async function useTheApp(repo: Repo): Promise<void> {
   await repo.addBodyEntry({ measure: 'weight', value: 98.4 })
   await repo.addBodyEntry({ measure: 'sleep', value: 6.5 })
   await repo.saveAusdrisk({ score: 14, band: 'high', contentVersion: content.ausdrisk.version })
+  await repo.saveSnoreCheck({ outcome: 'signs', contentVersion: content.snoreCheck.version })
+  // The GP list: two things raised, the visit booked, and the reminder put off.
+  await repo.reconcileFollowUps(
+    [
+      { topic: 'bp', action: 'gp', since: today },
+      { topic: 'snore', action: 'gp', since: today },
+    ],
+    content.followUp,
+  )
+  await repo.markFollowUps('booked', content.followUp)
+  await repo.snoozeFollowUps('booked', '2027-01-15')
   await repo.sendCoachMessage('A made-up message for the coach.')
 }
 
@@ -167,6 +178,17 @@ describe('The phone and the database agree on names', () => {
     const columns = await db.admin.query<{ column_name: string }>(`select column_name from information_schema.columns where table_schema = 'public' and table_name = 'ausdrisk_results'`)
     expect(columns.map((c) => c.column_name)).not.toContain('answers')
     expect(Object.keys(TABLES.ausdrisk.columns)).not.toContain('answers')
+  })
+
+  it('never names the snore check answers either: only the result has a column', async () => {
+    const columns = await db.admin.query<{ column_name: string }>(`select column_name from information_schema.columns where table_schema = 'public' and table_name = 'snore_checks'`)
+    expect(columns.map((c) => c.column_name).sort()).toEqual(['content_version', 'created_at', 'deleted', 'id', 'local_date', 'outcome', 'updated_at', 'user_id'])
+    expect(Object.keys(TABLES.snoreChecks.columns).sort()).toEqual(['contentVersion', 'deleted', 'id', 'localDate', 'outcome', 'updatedAt'])
+  })
+
+  it('keeps no reading and no result on the GP list: only the topic and the dates', async () => {
+    const columns = await db.admin.query<{ column_name: string }>(`select column_name from information_schema.columns where table_schema = 'public' and table_name = 'follow_ups'`)
+    expect(columns.map((c) => c.column_name).sort()).toEqual(['created_at', 'deleted', 'id', 'raised_on', 'remind_on', 'status', 'status_on', 'topic', 'updated_at', 'user_id'])
   })
 })
 
@@ -273,6 +295,45 @@ describe('Everything a driver records', () => {
     expect((await inDatabase('ausdrisk_results', account))[0]).toMatchObject({ score: 0, deleted: true })
   })
 
+  it('wipes a snore check result in the database when it is deleted on the phone', async () => {
+    const { phone, account } = await newDriver('Snore Deleter')
+    const { row } = await phone.repo.saveSnoreCheck({ outcome: 'drowsy', contentVersion: 'test' })
+    await phone.sync.syncNow()
+    expect((await inDatabase('snore_checks', account))[0]).toMatchObject({ outcome: 'drowsy', deleted: false })
+    await phone.repo.deleteSnoreCheck(row.id)
+    expect(await phone.sync.syncNow()).toMatchObject({ ok: true })
+    expect((await inDatabase('snore_checks', account))[0]).toMatchObject({ outcome: 'none', deleted: true })
+  })
+
+  it('keeps the GP list in step on two phones, and tidies up if both added the same thing', async () => {
+    const { phone, account } = await newDriver('Two Phones')
+    const second = await anotherPhone(account)
+    await second.sync.syncNow()
+    const today = phone.repo.today()
+    const flags = [{ topic: 'bp', action: 'gp', since: today }] as const
+    // Both phones notice the red light before either has synced.
+    await phone.repo.reconcileFollowUps(flags, content.followUp)
+    await second.repo.reconcileFollowUps(flags, content.followUp)
+    await phone.sync.syncNow()
+    await second.sync.syncNow()
+    await phone.sync.syncNow()
+    expect((await inDatabase('follow_ups', account)).filter((r) => !r.deleted)).toHaveLength(2)
+    // Either phone tidies up, and they agree on which line stays.
+    await phone.repo.reconcileFollowUps(flags, content.followUp)
+    await second.repo.reconcileFollowUps(flags, content.followUp)
+    await phone.sync.syncNow()
+    await second.sync.syncNow()
+    await phone.sync.syncNow()
+    const left = (await inDatabase('follow_ups', account)).filter((r) => !r.deleted)
+    expect(left).toHaveLength(1)
+    expect(left[0]).toMatchObject({ topic: 'bp', status: 'open' })
+    // "I've been" on one phone reaches the other.
+    await second.repo.markFollowUps('seen', content.followUp)
+    await second.sync.syncNow()
+    await phone.sync.syncNow()
+    expect((await phone.store.followUps.toArray()).filter((r) => !r.deleted)).toMatchObject([{ topic: 'bp', status: 'seen', statusOn: today }])
+  }, 60_000)
+
   it('still earns points only once when the same day is sent twice', async () => {
     const { phone, account } = await newDriver('Twice')
     await phone.repo.checkIn('eat', 3)
@@ -334,7 +395,7 @@ describe('Other people', () => {
     const b = await newDriver('Driver B')
     expect(await b.phone.sync.syncNow()).toMatchObject({ ok: true })
     const got = await snapshot(b.phone)
-    for (const table of ['shiftDays', 'checkins', 'taskDone', 'routineDone', 'habits', 'habitLogs', 'bodyEntries', 'ausdrisk', 'coachMessages', 'aiMessages', 'ledger']) {
+    for (const table of ['shiftDays', 'checkins', 'taskDone', 'routineDone', 'habits', 'habitLogs', 'bodyEntries', 'ausdrisk', 'snoreChecks', 'followUps', 'coachMessages', 'aiMessages', 'ledger']) {
       expect(got[table], `driver B received rows from "${table}"`).toEqual([])
     }
     const download = JSON.stringify(await b.phone.backend.exportMyData())

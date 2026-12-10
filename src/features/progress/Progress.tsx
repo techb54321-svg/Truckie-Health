@@ -26,7 +26,7 @@ export function Progress() {
   const week = lastDays(today, 7)
   const active = new Set(activeDatesFromLedger(ledger))
   const weekPoints = totalPoints(ledger.filter((a) => week.includes(a.localDate)))
-  const trophies = trophiesNow(trophyStats(ledger, { medicalReady: checklistProgress(content.medical, settings.medicalChecklist).complete }))
+  const trophies = trophiesNow(trophyStats(ledger, { medicalReady: checklistProgress(content.medical, settings.medicalChecklist).complete })).filter((x) => !x.feature || appSettings.features[x.feature])
   const earnedCount = trophies.filter((x) => x.earned).length
   // Latest points: one line for each kind of thing on each day ("Daily check-in ×5"), newest day first.
   const grouped = new Map<string, { date: LocalDate; kind: string; count: number; points: number }>()
@@ -122,6 +122,7 @@ export function Progress() {
           <li>{t('points.rules.habit', { points: rules.awards.habit, max: rules.caps.habitsPerDay })}</li>
           <li>{t('points.rules.body', { points: rules.awards.body })}</li>
           <li>{t('points.rules.ausdrisk', { points: rules.awards.ausdrisk })}</li>
+          {appSettings.features.snoreCheck ? <li>{t('points.rules.snoreCheck', { points: rules.awards.snoreCheck })}</li> : null}
           <li>{t('points.rules.streak', { days: rules.streak.milestones.map((m) => m.days).join(', ') })}</li>
         </ul>
         <p className="mt-3 text-sm text-muted">{t('progress.weekPoints', { points: n(weekPoints) })}</p>

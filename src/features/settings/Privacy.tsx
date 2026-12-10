@@ -2,7 +2,7 @@
  * Privacy: what is kept and who can see it, the consent switches, and the driver's
  * right to download or delete everything.
  */
-import { Download, Eye, Lock, Map as MapIcon, MapPin, Trash2 } from 'lucide-react'
+import { Download, Eye, Lock, Map as MapIcon, MapPin, ShieldCheck, Trash2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -98,6 +98,10 @@ export function Privacy() {
         <p className="flex items-start gap-3">
           <Lock aria-hidden className="mt-0.5 size-6 shrink-0 text-brand" />
           <span>{t('privacy.employer')}</span>
+        </p>
+        <p className="flex items-start gap-3">
+          <ShieldCheck aria-hidden className="mt-0.5 size-6 shrink-0 text-brand" />
+          <span>{t('privacy.medical')}</span>
         </p>
       </Card>
 

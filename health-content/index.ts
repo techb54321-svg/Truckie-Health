@@ -6,10 +6,14 @@ import { aiCoach } from './ai-coach.ts'
 import { areas } from './areas.ts'
 import { ausdrisk } from './ausdrisk.ts'
 import { checkins } from './checkins.ts'
+import { evidence } from './evidence.ts'
+import { followUp } from './follow-up.ts'
 import { foodGuide } from './food-guide.ts'
 import { habits } from './habits.ts'
 import { localise } from './localise.ts'
+import { longHaul } from './long-haul.ts'
 import { medical } from './medical.ts'
+import { phoneCoaching } from './phone-coaching.ts'
 import { pitStop } from './pit-stop.ts'
 import { programs } from './programs.ts'
 import { redFlags } from './red-flags.ts'
@@ -17,6 +21,7 @@ import { routinePictures } from './routine-pictures.ts'
 import { routines } from './routines.ts'
 import { safety } from './safety.ts'
 import { shiftTips } from './shift-tips.ts'
+import { snoreCheck } from './snore-check.ts'
 import { tasks } from './tasks.ts'
 import { bloodPressure } from './thresholds/blood-pressure.ts'
 import { sleep } from './thresholds/sleep.ts'
@@ -44,6 +49,13 @@ export const content = {
   shiftTips,
   foodGuide,
   medical,
+  // Added after the evidence review (December 2026). New files go at the end, so the
+  // section numbers in the review sheet stay the same for everything above.
+  snoreCheck,
+  followUp,
+  longHaul,
+  phoneCoaching,
+  evidence,
 }
 
 export type Content = typeof content

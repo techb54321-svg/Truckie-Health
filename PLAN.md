@@ -1,7 +1,7 @@
 # Truckie Health: the plan
 
-**Status: plan approved. Phase 1 (the driver app) is built. So is the upgrade you asked for on top of it ([section 11](#11-the-upgrade-health-happens-at-stops)). Both are waiting for your review. Phases 2 and 3 are not started.** What was built, and what is still placeholder, is in [README.md](README.md).
-Written 9 December 2026. Section 11 added 10 December 2026.
+**Status: plan approved. Phase 1 (the driver app) is built. So is the upgrade you asked for on top of it ([section 11](#11-the-upgrade-health-happens-at-stops)), and the changes that came out of the evidence review ([section 12](#12-after-the-evidence-review-from-red-light-to-gp)). All three are waiting for your review. Phases 2 and 3 are not started.** What was built, and what is still placeholder, is in [README.md](README.md).
+Written 9 December 2026. Sections 11 and 12 added 10 December 2026.
 
 ## 1. What I will build
 
@@ -166,3 +166,58 @@ All of it is open data. All but one part may be re-used with credit. The one gap
 - **Photos or video for routines.** The moving pictures are simple drawings, not film of a real person.
 
 The checks for the upgrade, and everything to settle before launch, are in [README.md](README.md) and [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md).
+
+## 12. After the evidence review: from red light to GP
+
+Written 10 December 2026. You asked me to add to the app, and tweak it, using the rapid evidence review done for this project (December 2026): what has been tried with truck drivers before, what worked, and where the gaps are.
+
+Before using a figure from the review, I checked it against the paper's own published summary or an Australian government page. Where a paper says less than the review did, the app follows the paper. Eight of the sixteen papers were read in full. For the other eight, only the summary was read.
+
+**The idea.** Past programs mostly helped for a few months and then faded. The review found none that followed a worrying result through to a GP visit. So this round adds the "what next" after a red light, and builds the app for the long haul. As before, every new part has its own off switch in `app.settings.ts`.
+
+### What the studies found, and what was added
+
+| What was found | What was added or changed | Off switch |
+|---|---|---|
+| **Sleep apnoea is common in drivers, and mostly missed.** In one Australian study of 517 long-distance drivers, a home sleep test found about 4 in 10 were likely to have it. Fewer than 1 in 20 had been told. At one large United States trucking company, drivers who used their treatment had about the same rate of serious crashes as other drivers. | **Snore check.** Five yes-or-no questions in Body check. Any "yes" says "see your GP", and the screen explains what a sleep study and treatment involve. Only the result is saved, never the answers. Each work shift also has one new tip about snoring. | `snoreCheck` |
+| **A health check only helps if the person gets to care afterwards.** In a United Kingdom trial, about 9 in 10 drivers in the program said feedback from their health checks pushed them to change something. The review found no truck driver program that followed a worrying result through to a GP visit. | **My GP list.** When a light says "see your GP", it goes on one short list, with the driver's latest numbers and questions they could ask. Three buttons: "I've booked a visit", "I've been", "Stop reminding me". One gentle reminder on Today. Nothing on it earns points. Nothing on it is sent to anyone. | `gpList` |
+| **Programs work for a while, then fade.** In the United Kingdom trial, an extra 1,000 steps a day at 6 months was gone by 16 to 18 months. In a United States trial, drivers who took part a lot early on did best. | **Built for the long haul.** One "next up" card on Today: a first-week goal, a no-guilt welcome back, a monthly "service" for the body check numbers, and a yearly nudge for the two checks. New trophies count weeks, not days in a row, so a break does not wipe them out. | `longHaul` |
+| **Drivers in the United Kingdom trial asked for more frequent contact.** The app's own human coach is not built yet (Phase 2). | **Free phone coaching.** A list of the free health coaching lines that state governments already pay for, with a button to ring each one. | `phoneCoaching` |
+| **The change that shows up most is more fruit and veg.** A 2024 review pooled 19 studies. Eating more fruit and vegetables was the one change that showed up reliably. | Two new daily tasks about fruit and veg. Still no calorie counting and no food diary. | |
+| **If logging is a hassle, drivers stop.** In a small Australian study, 4 in 10 drivers never started, and food logging dropped away to almost nothing. | No change needed. Check-ins are one tap and there is no food diary. The new parts keep to that: the snore check is five taps. | |
+| **Short exercise sessions can fit a driver's day.** In a pilot study of 44 delivery drivers in Brisbane, one short, hard session three times a week improved fitness. It started with supervision. | **Brisk bursts walk.** A new 5-minute routine, at moderate effort only: "you can still talk". No hard, out-of-breath session is offered until a clinician decides what screening should come first. | |
+| **A big meal in the middle of a night shift may not help.** Small Australian sleep laboratory studies, in healthy young adults who were not truck drivers. | The night-shift tips already said to keep it light. The studies are now listed as their sources. | |
+| **Cash rewards were not the main thing.** In a small Australian study, drivers rated them below the tracker and the app. | No change to points. Rewards stay small, and only for taking part. | |
+| **Nobody has shown that an app like this works.** | **"Why it is built this way".** A page under Settings that sets out each finding and what the app does about it. It says plainly that this app is unproven. | `evidencePage` |
+
+Two more changes came from the review rather than from a paper I could check:
+
+- **Privacy up front.** The review says drivers hold back when they think an employer or a licensing authority might see their health information. So the welcome screen, the consent screen, Body check and the driver medical screen now each say, in one line, who can see what. Body check has a "Who can see my numbers?" button.
+- **The AI coach has four new rules.** Be warm after a break, with no guilt and no catching up. Point snoring and tiredness to a GP, without saying what it is or what it could mean for a licence. Encourage a GP visit and never suggest putting one off. Make no privacy promise beyond what the Privacy screen says. **Nothing new is sent to the AI:** not the snore check result, and not the GP list.
+
+While testing, I also found and fixed a fault from Phase 1: on the diabetes risk check, the result went blank after tapping "Save my result". A test now covers it.
+
+### Choices I made for you. Tell me if any are wrong.
+
+1. **The snore check is our own five questions, not a scored questionnaire.** The validated ones (such as STOP-Bang and the Epworth Sleepiness Scale) belong to other people and need permission. "No" to everything is never shown as an all-clear, because the Australian study found that what drivers said about themselves picked up sleep apnoea poorly.
+2. **Only the result of the snore check is kept.** The answers are forgotten as soon as the result shows. The check earns 20 points once a year, the same whatever the result.
+3. **The licence question is answered plainly and carefully.** The snore check says licensing authorities look at each driver case by case, that a conditional licence is one option while sleep apnoea is being treated, and that a long-term condition that may affect safe driving has to be reported. Those lines follow Victorian and New South Wales government pages. The national standard could not be opened, so the lines are flagged for a word-for-word check.
+4. **The GP list follows the lights.** Something goes on when its light says "see your GP", and comes off when the light no longer does. Short sleep does not go on the list, because one bad week on the road is common. After "I've been", the same thing stays quiet for 90 days. After "Stop reminding me", 180 days. A newer and more serious reading always gets through.
+5. **"See a doctor today" cannot be put off.** "See your GP" can be hidden for 14 days, and "see your GP soon" for 3. These numbers are my own choices. They are in `health-content/follow-up.ts` for review.
+6. **Nothing about a GP visit earns points.** Seeing a GP is not a game, and points for it would reward a health result by the back door.
+7. **One card at a time on Today.** The order is: GP reminder, welcome back, snore check, first-week goal, diabetes risk check, monthly service. There are still no phone notifications.
+8. **The app does not say who is eligible** for a Heart Health Check, a Medicare-funded sleep study or a coaching service. It suggests asking. The rules I found are in the review sheet for the clinician.
+9. **The AI coach does not give the coaching lines' phone numbers,** in case it gets one wrong. It says a GP can point the driver to one. The numbers are on the Free phone coaching screen, and a test pins each one to the health-content folder.
+10. **No "used my CPAP" habit.** Treatment is between the driver and their doctor. This is a question for the clinical reviewer.
+11. **The evidence page is under Settings, where any driver can read it.** It never names the other programs' products.
+
+### Not built, and why
+
+- **Home sleep test kits, or booking a sleep study.** This is the biggest gap the review points to. It needs a clinical partner, and it would take the app past "general wellbeing only". The app stops at "ask your GP".
+- **Sending anything to a GP or a sleep clinic.** The GP list stays on the driver's phone, for the driver to show if they want to.
+- **Reminders by notification or text message.** Drivers in one trial asked for more contact, so this is now a question for you. It needs care with the road-safety rule.
+- **Workplace features.** One trial found drivers with a supportive supervisor did better. That belongs with the fleet portal (Phase 3), inside the "groups of 10 or more" rule.
+- **A human coach.** Phase 2.
+- **Measuring whether the app works.** This is the honest gap. Planning a proper evaluation is on the launch checklist.
+
+The checks for these parts, and everything to settle before launch, are in [README.md](README.md) and [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md), Part 11.

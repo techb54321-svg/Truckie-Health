@@ -50,5 +50,29 @@
   "medical-ready": {
     "name": "Medical ready",
     "how": "Tick off every item on the driver medical checklist."
+  },
+  "snore-check": {
+    "name": "Eyes open",
+    "how": "Do the snore check."
+  },
+  "week-5": {
+    "name": "Good week",
+    "how": "Show up on 5 days in one week."
+  },
+  "weeks-4": {
+    "name": "Settling in",
+    "how": "Show up in 4 different weeks."
+  },
+  "weeks-12": {
+    "name": "Regular run",
+    "how": "Show up in 12 different weeks."
+  },
+  "weeks-26": {
+    "name": "Half a year on",
+    "how": "Show up in 26 different weeks."
+  },
+  "weeks-52": {
+    "name": "A year on the road",
+    "how": "Show up in 52 different weeks. They do not have to be in a row."
   }
 }

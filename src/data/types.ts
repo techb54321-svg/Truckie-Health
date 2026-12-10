@@ -134,6 +134,47 @@ export interface AusdriskResult {
   updatedAt: string
 }
 
+/** What a snore check found: nothing the driver knows of, signs worth raising with a GP, or sleepiness at the wheel. */
+export const SNORE_OUTCOMES = ['none', 'signs', 'drowsy'] as const
+export type SnoreOutcome = (typeof SNORE_OUTCOMES)[number]
+
+/** A saved snore check. Only the outcome is kept: the answers are never stored. */
+export interface SnoreCheckResult {
+  id: string
+  localDate: LocalDate
+  outcome: SnoreOutcome
+  /** Which version of the questions was used. */
+  contentVersion: string
+  deleted: boolean
+  updatedAt: string
+}
+
+/** What a GP follow-up can be about. health-content/follow-up.ts says which of these the app raises. */
+export const FOLLOW_UP_TOPICS = ['bp', 'waist', 'weight', 'sleep', 'diabetes', 'snore'] as const
+export type FollowUpTopic = (typeof FOLLOW_UP_TOPICS)[number]
+
+/** open = the app suggested a GP visit; booked and seen = what the driver told us; dropped = "stop reminding me". */
+export const FOLLOW_UP_STATUSES = ['open', 'booked', 'seen', 'dropped'] as const
+export type FollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number]
+
+/**
+ * "The app suggested a GP visit about this": one line per topic, so the driver can keep
+ * track of whether they have booked and been. It holds no reading and no result.
+ */
+export interface FollowUp {
+  id: string
+  topic: FollowUpTopic
+  /** The day the app first suggested a GP visit about this. */
+  raisedOn: LocalDate
+  status: FollowUpStatus
+  /** The day the status last changed. */
+  statusOn: LocalDate
+  /** The reminder stays hidden until this day: set by "Not now", or by "I've booked" (when the app will ask "been yet?"). */
+  remindOn: LocalDate | null
+  deleted: boolean
+  updatedAt: string
+}
+
 export interface LedgerEntry {
   awardKey: string
   kind: AwardKind

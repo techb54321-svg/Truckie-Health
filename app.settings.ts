@@ -150,6 +150,33 @@ export const appSettings = {
 
     /** Moving pictures for the steps of each routine. false = a still picture. */
     animatedRoutines: true,
+
+    /**
+     * The snore check on the Body check screen: a few yes-or-no questions about snoring and
+     * tiredness (signs of sleep apnoea). It gives no diagnosis. Only the result is saved.
+     */
+    snoreCheck: true,
+
+    /**
+     * "My GP list": keeps track of what the app has suggested a GP visit about, with a
+     * reminder on the Today screen and the driver's latest numbers to take along.
+     */
+    gpList: true,
+
+    /**
+     * Built for the long haul: the one "next up" card on the Today screen (first-week goal,
+     * welcome back, monthly service, yearly checks) and the "due" notes on Body check.
+     */
+    longHaul: true,
+
+    /** The "Why it is built this way" page under Settings: what the research says, in plain words. */
+    evidencePage: true,
+
+    /**
+     * The "Free phone coaching" screen: free health coaching lines that state governments
+     * already pay for. The app only lists them. It has no arrangement with any of them.
+     */
+    phoneCoaching: true,
   },
 
   /** The lap of Australia. */

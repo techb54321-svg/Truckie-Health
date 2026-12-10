@@ -15,5 +15,7 @@
   "daysAgo_other": "{{count}} days ago",
   "demoStrip": "Demo. Fake data only.",
   "offlineStrip": "No signal. Changes are saved on this phone.",
-  "updateReady": "New version ready. Tap to update."
+  "updateReady": "New version ready. Tap to update.",
+  "notNow": "Not now",
+  "start": "Start"
 }

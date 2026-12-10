@@ -41,12 +41,14 @@ const KEYS: Record<PullTable, string[]> = {
   habitLogs: ['localDate', 'habitKey'],
   bodyEntries: ['id'],
   ausdrisk: ['id'],
+  snoreChecks: ['id'],
+  followUps: ['id'],
   coachMessages: ['id'],
   ledger: ['awardKey'],
   aiMessages: ['id'],
 }
 
-const NEEDS_CONSENT: PushTable[] = ['settings', 'shiftDays', 'checkins', 'taskDone', 'routineDone', 'habits', 'habitLogs', 'bodyEntries', 'ausdrisk', 'coachMessages']
+const NEEDS_CONSENT: PushTable[] = ['settings', 'shiftDays', 'checkins', 'taskDone', 'routineDone', 'habits', 'habitLogs', 'bodyEntries', 'ausdrisk', 'snoreChecks', 'followUps', 'coachMessages']
 
 export interface FakeBackendOptions {
   accessCode?: string
@@ -200,6 +202,7 @@ export class FakeBackend implements Backend {
     else if (table === 'habitLogs' && row.done) action = { type: 'habit', localDate, habitKey: String(row.habitKey) }
     else if (table === 'bodyEntries' && !row.deleted) action = { type: 'body', localDate, measure: row.measure as never }
     else if (table === 'ausdrisk' && !row.deleted) action = { type: 'ausdrisk', localDate }
+    else if (table === 'snoreChecks' && !row.deleted) action = { type: 'snoreCheck', localDate }
     if (!action) return
     const ledger = this.table(user, 'ledger')
     const existing = [...ledger.values()].map((l) => ({ key: String(l.awardKey), kind: l.kind, points: l.points, localDate: l.localDate }) as Award)

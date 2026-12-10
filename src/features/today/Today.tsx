@@ -23,6 +23,7 @@ import { Screen } from '../../ui/Screen.tsx'
 import { Sheet } from '../../ui/Sheet.tsx'
 import { ShiftIcon } from '../../ui/ShiftIcon.tsx'
 import { LapCard } from '../lap/LapCard.tsx'
+import { NextUp } from './NextUp.tsx'
 import { QuickCheckin } from './QuickCheckin.tsx'
 import { TaskList, useTodayTasks } from './TodayTasks.tsx'
 
@@ -112,6 +113,10 @@ export function Today() {
         <span className="shrink-0 font-bold text-brand">{t('today.changeShift')}</span>
       </button>
 
+      <div className="mt-3 empty:hidden">
+        <NextUp top />
+      </div>
+
       {appSettings.features.pitStop ? (
         <section aria-label={t('today.pitStop.title')} className="mt-4 rounded-2xl border-2 border-brand bg-brand/10 p-4">
           <div className="flex items-start justify-between gap-3">
@@ -132,6 +137,10 @@ export function Today() {
           </Button>
         </section>
       ) : null}
+
+      <div className="mt-4 empty:hidden">
+        <NextUp />
+      </div>
 
       <SectionTitle action={<span className="text-sm text-muted">{t('today.tasksCount', { done: tasksDone, total: tasks.length })}</span>}>{t('today.tasksTitle')}</SectionTitle>
       <TaskList tasks={tasks} />

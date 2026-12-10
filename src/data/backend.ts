@@ -46,6 +46,8 @@ export const PUSH_TABLES = [
   'habitLogs',
   'bodyEntries',
   'ausdrisk',
+  'snoreChecks',
+  'followUps',
   'coachMessages',
 ] as const
 export type PushTable = (typeof PUSH_TABLES)[number]

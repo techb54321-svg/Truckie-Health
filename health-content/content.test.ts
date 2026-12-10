@@ -449,3 +449,90 @@ describe('health-content: other languages can be added later', () => {
     }
   })
 })
+
+describe('health-content: added after the evidence review', () => {
+  it('free phone coaching: every service has a number that can be dialled, and a translation cannot change it', () => {
+    const c = content.phoneCoaching
+    expect(unique(c.services.map((s) => s.id))).toBe(true)
+    expect(unique(c.services.map((s) => s.place))).toBe(true)
+    for (const s of c.services) {
+      expect(s.tel, s.id).toMatch(/^1[38]\d{4,9}$/)
+      expect(s.phone.replace(/\s/g, ''), s.id).toBe(s.tel)
+      expect(s.who.length, s.id).toBeGreaterThan(10)
+    }
+    const words = listWording('phone-coaching', c)
+    expect(words['phone-coaching.services.nsw.who']).toBeDefined()
+    expect(words['phone-coaching.services.nsw.phone']).toBeUndefined()
+    expect(words['phone-coaching.services.nsw.tel']).toBeUndefined()
+    // The app only lists these services. It must say it tells them nothing, and that a coach is not a GP.
+    expect(c.notes.join(' ')).toMatch(/tells them nothing about you/)
+    expect(c.notes.join(' ')).toMatch(/does not replace your GP/)
+  })
+
+  it('evidence page: says plainly that the app is not proven, and never claims more than "a study found"', () => {
+    const c = content.evidence
+    expect(c.honest.text).toMatch(/No app like this one has been proven to work/)
+    expect(unique(c.findings.map((f) => f.id))).toBe(true)
+    expect(unique(c.gaps.points.map((p) => p.id))).toBe(true)
+    expect(c.findings.length).toBeGreaterThanOrEqual(5)
+    for (const f of c.findings) {
+      expect(f.found, f.id).toMatch(/study|studies|trial|review/i)
+      expect(f.from, f.id).toMatch(/\b(19|20)\d{2}\b/)
+      expect(f.app.length, f.id).toBeGreaterThan(20)
+      // No promises, and nothing that reads as advice about a medicine or a diagnosis.
+      expect(`${f.title} ${f.found} ${f.app}`, f.id).not.toMatch(/\b(proven|proves|guarantee[sd]?|cures?|will prevent|you have|you should take)\b/i)
+    }
+    expect(c.why.from).toMatch(/\b20\d{2}\b/)
+  })
+
+  it('evidence page: ideas only, never another program\'s name', () => {
+    // The brief: "Copy ideas only. Never copy their names, logos, wording, screens or look."
+    const shown = JSON.stringify({ ...content.evidence, meta: undefined })
+    expect(shown).not.toMatch(/Rolling Strong|Offshift|Project 61|Fit 2 Drive|\bSHIFT\b|Jawbone|Fitbit/)
+  })
+
+  it('snoring tip: every work shift has one, it points to a GP and it does not diagnose', () => {
+    for (const shift of ['day', 'night', 'longhaul']) {
+      const tips = content.shiftTips.shifts.find((s) => s.shift === shift)!.tips
+      const snoring = tips.filter((tip) => /snoring/i.test(tip.text))
+      expect(snoring, shift).toHaveLength(1)
+      expect(snoring[0]!.text).toMatch(/\bGP\b/)
+      expect(snoring[0]!.text).toMatch(/can be signs of/)
+      expect(snoring[0]!.text).not.toMatch(/you have|you might have|you probably/i)
+    }
+    for (const shift of content.shiftTips.shifts) expect(unique(shift.tips.map((tip) => tip.id)), shift.shift).toBe(true)
+  })
+
+  it('brisk bursts routine: stays at a pace the driver can talk at, and makes no promise', () => {
+    const routine = content.routines.items.find((r) => r.id === 'brisk-bursts')!
+    const words = routine.steps.map((s) => `${s.title} ${s.text}`).join(' ')
+    expect(words).toMatch(/still be able to talk/)
+    expect(words).toMatch(/not flat out/)
+    expect(words).not.toMatch(/sprint|as hard as you can|maximum|all out/i)
+    expect(content.programs.items.find((p) => p.id === 'move-more')!.routines).toContain('brisk-bursts')
+  })
+
+  it('AI coach: is told how to handle snoring, GP visits, missed days and privacy questions', () => {
+    const p = content.aiCoach.systemPrompt
+    expect(p).toMatch(/Snoring and tiredness: .*GP.*sleep study/)
+    expect(p).toMatch(/Do not say whether they have sleep apnoea/)
+    expect(p).toMatch(/Do not say what it could mean for their licence/)
+    expect(p).toMatch(/Never suggest putting it off/)
+    expect(p).toMatch(/No guilt and no catching up/)
+    expect(p).toMatch(/employers only ever see totals for groups, never one person/)
+    expect(p).toMatch(/Do not give their phone numbers/)
+    // The prompt itself gives none of the coaching lines' numbers.
+    for (const s of content.phoneCoaching.services) expect(p, s.id).not.toContain(s.phone)
+  })
+
+  it('GP list: every topic has a question to ask, and the reminders can never be put off for "see a doctor today"', () => {
+    const c = content.followUp
+    expect(unique(c.topics.map((topic) => topic.id))).toBe(true)
+    for (const topic of c.topics) expect(topic.ask, topic.id).toMatch(/\?$/)
+    expect(Object.keys(c.timing.snoozeDays).sort()).toEqual(['gp', 'gp-soon'])
+    expect(c.timing.snoozeDays['gp-soon']).toBeLessThan(c.timing.snoozeDays.gp)
+    expect(c.screen.heartAsk).toMatch(/Heart Health Check\?$/)
+    expect(c.screen.privacy).toMatch(/never sends it to a GP, your employer or anyone else/)
+    expect(c.findGp.tel).toBe(content.safety.supportLines.find((line) => line.id === 'healthdirect')?.tel ?? c.findGp.tel)
+  })
+})

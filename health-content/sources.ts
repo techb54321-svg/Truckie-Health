@@ -1,7 +1,9 @@
 /**
  * Every source used in this folder, in one list.
  *
- * "checked" says how well each one was checked on 9 December 2026 (see schema.ts):
+ * "checked" says how well each one was checked (see schema.ts). Most were checked on
+ * 9 December 2026; the ones added after the evidence review carry 10 December 2026.
+ *
  *   opened       the page itself was read
  *   search-only  the site blocked automated reading, so only a search summary was seen
  *   not-opened   written from general knowledge; the page was not read
@@ -14,6 +16,11 @@ import { appSettings } from '../app.settings.ts'
 import type { Source } from './schema.ts'
 
 const ACCESSED = '2026-12-09'
+/** Sources added after the evidence review. */
+const ACCESSED_REVIEW = '2026-12-10'
+/** How the journal papers were read. */
+const ABSTRACT_ONLY = 'Abstract only: the PubMed record was read through a PubMed search tool. The full paper was not read.'
+const FULL_TEXT = 'The free full text on PubMed Central was read.'
 
 const HEALTHDIRECT = 'healthdirect (Healthdirect Australia)'
 const HEART_FOUNDATION = 'National Heart Foundation of Australia'
@@ -198,6 +205,24 @@ export const S = {
     checked: 'opened',
     pageDate: '12 Jan 2024',
   },
+  betterHealthSleepApnoea: {
+    title: 'Sleep apnoea',
+    publisher: 'Better Health Channel (Victorian Government)',
+    url: 'https://www.betterhealth.vic.gov.au/health/conditionsandtreatments/sleep-apnoea',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: 'reviewed 27 Oct 2021',
+    note: 'A Victorian page. It says drivers there are legally required to tell the licensing authority about a serious or long-term condition that may affect driving, that people with sleep apnoea are assessed case by case and may be asked for medical reports, and that options may include a conditional licence until it is adequately treated. Used for the two lines about licences in the snore check.',
+  },
+  mbsSleepStudy: {
+    title: 'Medicare Benefits Schedule item 12250 (adult sleep study, unattended) and its explanatory note',
+    publisher: 'MBS Online (Australian Government)',
+    url: 'https://www9.health.gov.au/mbs/fullDisplay.cfm?type=item&q=12250&qt=item',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: 'fee updated 1 Jul 2026',
+    note: 'A GP can refer straight to a Medicare-funded home sleep study only when questionnaires point to a high chance of moderate to severe sleep apnoea: an Epworth Sleepiness Scale score of 8 or more AND a STOP-Bang score of 3 or more, an OSA50 score of 5 or more, or a high-risk Berlin score. Below those scores, a specialist visit comes first. Written for health professionals. The app does not show any of this to drivers.',
+  },
 
   // ---- Moving -----------------------------------------------------------------
   healthdirectGettingActive: {
@@ -232,6 +257,33 @@ export const S = {
     accessed: ACCESSED,
     checked: 'search-only',
     note: 'NEW in March 2026. The official page could not be opened, so the exact wording is not confirmed. Only third-party summaries were seen.',
+  },
+  betterHealthExerciseIntensity: {
+    title: 'Exercise intensity',
+    publisher: 'Better Health Channel (Victorian Government)',
+    url: 'https://www.betterhealth.vic.gov.au/health/healthyliving/exercise-intensity',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: 'reviewed 5 Jul 2024',
+    note: 'CONFLICT. This page says to see a doctor for a check-up before any new exercise program if you have a medical condition, are overweight, are over 40 or have not exercised in a long time. That covers most truck drivers. The Heart Foundation says light to moderate activity is fine for most people. Also the source of the "talk test": if you can talk but not sing, the effort is about right (moderate).',
+  },
+  hfActivityTypes: {
+    title: 'Types of physical activity',
+    publisher: HEART_FOUNDATION,
+    url: 'https://www.heartfoundation.org.au/healthy-living/physical-activity/types-of-physical-activity',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: 'updated 10 Dec 2024',
+    note: 'Says light to moderate activity is fine for most people, and to speak to a doctor first if you have health issues. Says vigorous activity makes you huff and puff so you cannot talk as easily. The routines in the app stay below that.',
+  },
+  apssScreening: {
+    title: 'Adult Pre-Exercise Screening System (APSS), version 2 (2019): screening tool',
+    publisher: 'Exercise & Sports Science Australia, Fitness Australia and Sports Medicine Australia',
+    url: 'https://sma.org.au/wp-content/uploads/2023/04/Adult-Pre-Exercise-Screening-Tool.pdf',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2019',
+    note: 'PERMISSION NEEDED if it is ever used. Stage 1 is six yes-or-no questions a person can answer alone (heart condition or stroke, chest pain, feeling faint or dizzy, a recent bad asthma attack, diabetes that has been hard to control, anything else). Any "yes" means get guidance from a health professional before exercising. The app does NOT use this tool. It is listed so the reviewer can decide whether it should. Read from the Sports Medicine Australia copy.',
   },
 
   // ---- Eating and drinking ------------------------------------------------------
@@ -458,6 +510,70 @@ export const S = {
     checked: 'search-only',
     note: 'An industry mental health and wellbeing foundation for road transport and logistics. No phone line or contact details were confirmed, so the app does not list it as a helpline.',
   },
+  healthdirectServiceFinder: {
+    title: 'Find a health service (Service Finder)',
+    publisher: HEALTHDIRECT,
+    url: 'https://www.healthdirect.gov.au/australian-health-services',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    note: 'Finds the nearest health services anywhere in Australia, including GPs and pharmacies. The app does not link to it yet: the GP list only names it.',
+  },
+
+  // ---- Free phone coaching services -------------------------------------------------
+  getHealthyNsw: {
+    title: 'Get Healthy Service',
+    publisher: 'NSW Government (NSW Health)',
+    url: 'https://www.nsw.gov.au/health-and-wellbeing/healthy-living/gethealthyservice',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: 'updated 1 Dec 2026',
+    note: 'Free phone and online health coaching for people aged 16 and over in New South Wales. Up to 10 calls. 1300 806 258, Monday to Friday 8am to 8pm and Saturday 9am to 5pm. Some conditions need a GP clearance first. The page showed shorter hours and a closure over Christmas 2026.',
+  },
+  lifeVictoria: {
+    title: 'The Life! program',
+    publisher: 'Diabetes Victoria (funded by the Victorian Government)',
+    url: 'https://lifeprogram.org.au/learn-about-life/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: 'updated 31 Aug 2026',
+    note: 'Free for eligible Victorians, as a group course or phone coaching (7 calls over 12 months). 13 74 75. Not for people living with diabetes. Its GP referral form asks for an AUSDRISK score of 12 or more with a BMI of 25 or more, or certain other conditions. Opening hours for the phone line were not found.',
+  },
+  myHealthForLife: {
+    title: 'My health for life',
+    publisher: 'Diabetes Australia (funded by the Queensland Government)',
+    url: 'https://www.myhealthforlife.com.au/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: 'updated 28 Apr 2026',
+    note: 'Free for eligible Queenslanders aged 18 and over: 6 coaching sessions in a group, online or by phone. 1800 006 445. A short online health check decides who can join, and not everyone qualifies. Not for people with diabetes, heart disease, stroke or chronic kidney disease.',
+  },
+  betterHealthCoachingSa: {
+    title: 'Better Health Coaching Service (South Australia)',
+    publisher: 'Better Health Coaching Service (funded by Preventive Health SA)',
+    url: 'https://betterhealth.sa.gov.au/about-the-service/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: 'updated 27 Oct 2026',
+    note: 'Free phone coaching for South Australian residents aged 18 to 74 with a BMI of 27 or above: 10 calls over 6 months. 1300 822 953. No referral needed.',
+  },
+  betterHealthCoachingWa: {
+    title: 'Better Health Coaching Service (Western Australia)',
+    publisher: 'Better Health Company (funded by the Department of Health Western Australia)',
+    url: 'https://betterhealthcoaching.com.au/wa-home/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: 'updated 3 Dec 2026',
+    note: 'Free phone coaching for adults over 18 who live in Western Australia: up to 10 calls over 6 months. 1300 822 953 (the same number as the South Australian service). CONFLICT: the questions page on the same website carries the South Australian rules (aged 18 to 74 with a BMI of 27 or more), so the Western Australian rules are not certain.',
+  },
+  prevent1800: {
+    title: '1800PREVENT: prevention information service',
+    publisher: 'Diabetes Australia',
+    url: 'https://www.diabetesaustralia.com.au/prevention/1800prevent/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: 'updated 9 Dec 2026',
+    note: 'A free national information line about preventing type 2 diabetes. 1800 773 8368, Monday to Friday 8.30am to 5pm. It says its team connects callers with support that suits them. The app points drivers in Tasmania, the ACT and the Northern Territory here, because their own programs could not be confirmed: Tasmania has a free COACH Program with no phone number of its own on the page, and the ACT and Northern Territory programs were only seen on a directory page from 2025.',
+  },
 
   // ---- Driver medicals ----------------------------------------------------------
   aftd: {
@@ -475,5 +591,163 @@ export const S = {
     accessed: ACCESSED,
     checked: 'search-only',
     note: 'Reported example only: every 3 years up to age 49, and every year from age 50. No single national interval exists, so the app does not state one. The driver enters their own due date.',
+  },  nswFitnessToDrive: {
+    title: 'How medical conditions, illness and injuries affect your licence',
+    publisher: 'NSW Government (Transport for NSW)',
+    url: 'https://www.nsw.gov.au/driving-boating-and-transport/driver-and-rider-licences/health-conditions-and-disability/fitness-to-drive/medical-conditions-illness-and-injuries',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: 'first published 17 Aug 2021',
+    note: 'A New South Wales page. It says a driver must notify Transport for NSW of a medical condition that affects their ability to drive safely, lists sleep disorders among long-term conditions, and says commercial drivers need to meet a higher medical standard (it points to Austroads for the detail). The other states and territories were not checked.',
+  },
+
+
+  // ---- Studies of truck drivers and shift workers ----------------------------------
+  // Found through the rapid evidence review done for this project (December 2026), then
+  // each one was checked against its own PubMed record. They explain WHY the app is built
+  // the way it is. None of them is a guideline, and none sets a threshold in the app.
+  sharwood2012: {
+    title: 'Assessing sleepiness and sleep disorders in Australian long-distance commercial vehicle drivers: self-report versus an "at home" monitoring device (Sharwood LN and others)',
+    publisher: 'Sleep 2012; 35 (4): 469-475',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/22467984/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2012',
+    note: `${ABSTRACT_ONLY} 517 long-distance drivers at truck stops in two states. 4.4% said they had been diagnosed with sleep apnoea; a one-night home recording found a further 41% likely to have it. What drivers reported about themselves agreed poorly with the recording, and only 12% reported daytime sleepiness. The recording method and its cut-offs were not checked. DOI 10.5665/sleep.1726.`,
+  },
+  howard2004: {
+    title: 'Sleepiness, sleep-disordered breathing, and accident risk factors in commercial vehicle drivers (Howard ME and others)',
+    publisher: 'American Journal of Respiratory and Critical Care Medicine 2004; 170 (9): 1014-1021',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/15317672/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2004',
+    note: `${ABSTRACT_ONLY} Australian commercial drivers: 2,342 answered a questionnaire and 161 had a sleep study. 59.6% of those studied had sleep-disordered breathing, 15.8% had obstructive sleep apnoea syndrome, and 24% of drivers had excessive sleepiness. The higher accident risk was found in the sleepiest 5% of drivers. DOI 10.1164/rccm.200312-1782OC.`,
+  },
+  burks2016: {
+    title: 'Nonadherence with Employer-Mandated Sleep Apnea Treatment and Increased Risk of Serious Truck Crashes (Burks SV and others)',
+    publisher: 'Sleep 2016; 39 (5): 967-975',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/27070139/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2016',
+    note: `${ABSTRACT_ONLY} One large United States trucking firm; a look back at records, not a trial. Drivers with sleep apnoea who did not use the treatment had about five times the rate of serious preventable crashes of matched drivers. Drivers who used it fully had a rate similar to matched drivers. The treatment was mandated by the employer, and drivers who did not use it left or were let go. That is a different setting from this app, which never tells an employer anything. DOI 10.5665/sleep.5734.`,
+  },
+  virgara2024: {
+    title: "Keep on truckin': how effective are health behaviour interventions on truck drivers' health? A systematic review and meta-analysis (Virgara R and others)",
+    publisher: 'BMC Public Health 2024; 24: 2623',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/39334100/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2024',
+    note: `${FULL_TEXT} 19 studies, 2,137 drivers. The one pooled result that reached significance was a small-to-moderate rise in fruit and vegetable intake. No other outcome did, including weight, blood pressure and sleep. DOI 10.1186/s12889-024-19929-1.`,
+  },
+  olson2016: {
+    title: 'Weight Control Intervention for Truck Drivers: The SHIFT Randomized Controlled Trial, United States (Olson R and others)',
+    publisher: 'American Journal of Public Health 2016; 106 (9): 1698-1706',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/27463067/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2016',
+    note: `${ABSTRACT_ONLY} 452 drivers at 22 terminals of 5 United States companies. A weight-loss competition with self-monitoring, online training and coaching calls. After 6 months the difference between the groups in body mass index was 1.00. This app does NOT copy the weight-loss competition: it never rewards a result such as weight. DOI 10.2105/AJPH.2016.303262.`,
+  },
+  olson2025: {
+    title: 'Weight loss maintenance among truck drivers in the SHIFT randomised controlled trial, USA (Olson R and others)',
+    publisher: 'Occupational and Environmental Medicine 2025; 82 (4): 168-175',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/40355262/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2025',
+    note: `${FULL_TEXT} The same trial one year after the program ended. The difference in weight between the groups had shrunk to 0.92 kg and was no longer statistically significant. Drivers with a supportive supervisor, and drivers who took part a lot early on, did better. DOI 10.1136/oemed-2024-109903.`,
+  },
+  clemes2022: {
+    title: 'The effectiveness of the Structured Health Intervention For Truckers (SHIFT): a cluster randomised controlled trial (Clemes SA and others)',
+    publisher: 'BMC Medicine 2022; 20: 195',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/35606763/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2022',
+    note: `${FULL_TEXT} 382 drivers at 25 sites in the United Kingdom. Education session, health coach support, a step tracker and cab workout gear. At 6 months the program group walked about 1,000 more steps a day than the comparison group, among the 55% who gave data. The difference was gone at 16 to 18 months, and nothing else measured differed. A different program from the United States one with the same short name. DOI 10.1186/s12916-022-02372-7.`,
+  },
+  guest2022: {
+    title: 'The structured health intervention for truckers (SHIFT) cluster randomised controlled trial: a mixed methods process evaluation (Guest AJ and others)',
+    publisher: 'International Journal of Behavioral Nutrition and Physical Activity 2022; 19: 79',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/35799298/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2022',
+    note: `${FULL_TEXT} What drivers and managers said about the United Kingdom program. Drivers said feedback from the health checks motivated them, the cab workout gear was used least, long hours and irregular shifts were the main barriers, and the most suggested improvement was more frequent contact. These are what people reported, not measured effects. DOI 10.1186/s12966-022-01316-x.`,
+  },
+  gilson2016: {
+    title: 'Chronic disease risks and use of a smartphone application during a physical activity and dietary intervention in Australian truck drivers (Gilson ND and others)',
+    publisher: 'Australian and New Zealand Journal of Public Health 2016; 40 (1): 91-93',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/26713400/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2016',
+    note: `${ABSTRACT_ONLY} 44 Australian drivers were offered an activity tracker and a phone app for 20 weeks. 18 of them (41%) never started, mainly because of trouble with the phone technology. Those who did logged steps on most days, but logging of food dropped away to almost nothing. DOI 10.1111/1753-6405.12501.`,
+  },
+  gilson2017: {
+    title: 'The impact of an m-Health financial incentives program on the physical activity and diet of Australian truck drivers (Gilson ND and others)',
+    publisher: 'BMC Public Health 2017; 17: 467',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/28521767/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2017',
+    note: `${FULL_TEXT} A small study with no comparison group: 19 Australian drivers finished a 20-week program. Fruit and vegetables each rose by about one serve a day by the end of the program; the change in activity was not significant. Drivers rated the money rewards as less useful than the tracker and the app. DOI 10.1186/s12889-017-4380-y.`,
+  },
+  gilson2023: {
+    title: 'The Efficacy and Feasibility of a High Intensity Interval Training Program to Improve Cardiorespiratory Fitness in Truck Drivers: The Fit 2 Drive Cluster Controlled Pilot Study (Gilson ND and others)',
+    publisher: 'Journal of Occupational and Environmental Medicine 2023; 65 (10): 836-840',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/37367634/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2023',
+    note: `${ABSTRACT_ONLY} A pilot with 44 local delivery drivers in Brisbane. One 4-minute bout of hard exercise, 3 times a week for 12 weeks, started under supervision at the depot. Fitness improved compared with the comparison group. The abstract does not say how drivers were screened beforehand, so the routine in this app is deliberately gentle and makes no claim to match the trial. DOI 10.1097/JOM.0000000000002914.`,
+  },
+  gupta2017: {
+    title: "It's not just what you eat but when: The impact of eating a meal during simulated shift work on driving performance (Gupta CC and others)",
+    publisher: 'Chronobiology International 2017; 34 (1): 66-77',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/27736177/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2017',
+    note: `${ABSTRACT_ONLY} A sleep laboratory study of 10 healthy young men who were not shift workers. Those given a large meal at 1.30am drove worse on a simulator at 3am than those who did not eat overnight. Very small, and not truck drivers. DOI 10.1080/07420528.2016.1237520.`,
+  },
+  gupta2019Performance: {
+    title: 'Altering meal timing to improve cognitive performance during simulated nightshifts (Gupta CC and others)',
+    publisher: 'Chronobiology International 2019; 36 (12): 1691-1713',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/31599661/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2019',
+    note: `${ABSTRACT_ONLY} A sleep laboratory study of 39 healthy young adults. At 4am, those who had a snack at 12.30am did better on the driving simulator and reaction tests than those who had a large meal or nothing. Those who had the large meal felt sleepiest. Not shift workers and not truck drivers. DOI 10.1080/07420528.2019.1676256.`,
+  },
+  gupta2019Hunger: {
+    title: 'Subjective Hunger, Gastric Upset, and Sleepiness in Response to Altered Meal Timing during Simulated Shiftwork (Gupta CC and others)',
+    publisher: 'Nutrients 2019; 11 (6)',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/31208092/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2019',
+    note: `${FULL_TEXT} A sleep laboratory study of 44 healthy young adults. A snack overnight eased hunger without the extra sleepiness that followed a large meal. DOI 10.3390/nu11061352.`,
+  },
+  gupta2021: {
+    title: 'The impact of a meal, snack, or not eating during the night shift on simulated driving performance post-shift (Gupta CC and others)',
+    publisher: 'Scandinavian Journal of Work, Environment & Health 2021; 47 (1): 78-84',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/33190160/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2021',
+    note: `${FULL_TEXT} The same laboratory study as the 39-person one above. On a simulated drive home at 7.30am, those who had eaten a large meal overnight drove worse than those who had a snack or nothing. A snack and nothing came out the same. DOI 10.5271/sjweh.3934.`,
+  },
+  vanVreden2022: {
+    title: 'The physical and mental health of Australian truck drivers: a national cross-sectional study (van Vreden C and others)',
+    publisher: 'BMC Public Health 2022; 22: 464',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/35260120/',
+    accessed: ACCESSED_REVIEW,
+    checked: 'opened',
+    pageDate: '2022',
+    note: `${FULL_TEXT} An online survey of 1,390 Australian truck drivers in 2019 and 2020. 54.3% were in the obese range and 25.2% overweight. 25.8% had been told they had high blood pressure, 29.5% reported three or more long-term conditions, and 13.3% reported severe psychological distress. Drivers chose to answer, so the figures may not match all drivers. DOI 10.1186/s12889-022-12850-5.`,
   },
 } as const satisfies Record<string, Source>

@@ -20,6 +20,7 @@ const meta: ContentMeta = {
     'The lists are broad on purpose, so a card will sometimes show when it is not needed (for example the word "crash").',
     'The checks on the AI\'s replies are a safety net, not a guarantee. They catch common wording only, so the standing instructions in ai-coach.ts still matter most.',
     'The list of medicine names is short and is our own. Which medicines and supplements would drivers most often ask about, or might an AI wrongly suggest? Please add them. A reply that names one is never shown, even if it only says "ask your GP about it".',
+    'DECIDE (snoring words): the emergency list has "choking" and "not breathing". A driver who types "my wife says I stop breathing in my sleep" does not set off a card, but "I wake up choking" or "not breathing in my sleep" shows the Call 000 card and the AI is not asked. That is the broad list working as designed. Should sleep-related wording be let through to the AI coach instead, which is told to point snoring and tiredness to a GP?',
   ].join('\n'),
   sources: [S.placeholder, S.healthdirectTripleZero, S.healthdirectHeartAttack, S.healthdirectChestPain, S.hfWarningSigns, S.healthdirectStroke, S.lifeline, S.healthdirectDepression],
 }

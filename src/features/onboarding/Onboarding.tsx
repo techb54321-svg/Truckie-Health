@@ -4,7 +4,7 @@
  *   2. Their usual week of shifts
  *   3. Pick a program
  */
-import { Check, Database, Download, Eye, HeartPulse, MapPin } from 'lucide-react'
+import { Check, Database, Download, Eye, HeartPulse, MapPin, ShieldCheck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { appSettings } from '../../../app.settings.ts'
@@ -72,6 +72,7 @@ export function Onboarding() {
             <Point icon={<Database aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.whatTitle')} text={t('onboarding.consent.whatText')} />
             <Point icon={<MapPin aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.whereTitle')} text={t('onboarding.consent.whereText')} />
             <Point icon={<Eye aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.whoTitle')} text={t('onboarding.consent.whoText')} />
+            <Point icon={<ShieldCheck aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.medicalTitle')} text={t('onboarding.consent.medicalText')} />
             <Point icon={<Download aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.choiceTitle')} text={t('onboarding.consent.choiceText')} />
             <Point icon={<HeartPulse aria-hidden className="size-6 text-brand" />} title={t('onboarding.consent.safetyTitle')} text={content.safety.disclaimer.long} />
           </ul>

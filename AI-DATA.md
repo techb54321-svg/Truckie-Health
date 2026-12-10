@@ -89,6 +89,8 @@ The app never adds any of these to what goes to the AI:
 - where they are on the lap of Australia, or their points
 - their roster, beyond today's shift type
 - the diabetes risk (AUSDRISK) answers or score
+- the snore check: the answers are never saved at all, and the result is never sent
+- the GP list: what is on it, and whether a visit is booked or done
 - the driver medical due date
 - their chat with a human coach
 - the history of body check readings (only the latest of each kind, and only with extra 2 on)

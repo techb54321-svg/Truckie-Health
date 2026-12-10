@@ -4,6 +4,7 @@
   "whereDemo": "In this demo nothing leaves this phone. With a real account, your information is kept in Australia (Sydney), with a copy on the phone so the app works with no signal.",
   "who": "Only you can see it. A coach can see it only if you say yes.",
   "employer": "Your employer never sees your information. Companies only ever see totals for groups of 10 or more people.",
+  "medical": "This app is not part of your driver medical. It never sends anything to the doctor who does your medical, or to a licensing authority.",
   "choicesTitle": "Your choices",
   "laterIntro": "Coming in later stages. Each will have its own switch, and stays off until you turn it on:",
   "later": {

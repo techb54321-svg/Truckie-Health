@@ -20,7 +20,8 @@ const meta: ContentMeta = {
     'Backed by a source that was opened: water instead of sugary drinks, more veg and fruit, lighter food overnight on night shift, a cool, dark and quiet place to sleep, sunglasses on the way home after night shift, and having the main sleep just before work where possible.',
     'Our own choices, not from a source: "6 hours" for the caffeine cut-off (sources say 3 to 7 hours), "screens off 30 minutes before sleep", "20 minutes to wind down", the main meal before a night shift, and all the stretching and walking amounts.',
     'CHANGED: an earlier draft told night-shift drivers to go to bed straight after the shift. healthdirect and the Sleep Health Foundation both say to sleep just before work if you can, so the task now says that.',
-    'DECIDE: the Heart Foundation says a Heart Health Check with a GP is covered by Medicare from age 45 (from 35 for people living with diabetes, and from 30 for First Nations peoples). The app does not mention it. Should a check-ups task or tip point drivers to it?',
+    'DECIDE: the Heart Foundation says a Heart Health Check with a GP is covered by Medicare from age 45 (from 35 for people living with diabetes, and from 30 for First Nations peoples). The GP list now suggests asking a GP about it (see the GP list section). Should a check-ups task or tip point drivers to it as well?',
+    'ADDED after the evidence review: two more fruit and veg tasks ("Pack two pieces of fruit for the cab" and "Ask for extra salad or veg with your meal"). In a 2024 review of 19 studies of health programs for truck drivers, eating more fruit and vegetables was the one change that showed up reliably, so the app leans on it. "Two pieces" is our own choice.',
   ].join('\n'),
   sources: [
     S.placeholder,
@@ -37,6 +38,8 @@ const meta: ContentMeta = {
     S.sleepHealthCaffeine,
     S.dietaryGuidelines,
     S.activityGuidelines,
+    S.virgara2024,
+    S.gilson2017,
   ],
 }
 
@@ -59,6 +62,8 @@ export const tasks = {
     { id: 'eat-sit-down', area: 'eat', text: 'Eat one meal sitting down, away from the wheel.', shifts: WORK, when: 'break' },
     { id: 'eat-cook-extra', area: 'eat', text: 'Cook an extra serve to take on the road.', shifts: ['off'], when: 'any' },
     { id: 'eat-stock-up', area: 'eat', text: 'Stock up for the week: fruit, nuts, wraps, tinned fish.', shifts: ['off'], when: 'any' },
+    { id: 'eat-fruit-pack', area: 'eat', text: 'Pack two pieces of fruit for the cab.', shifts: WORK, when: 'start' },
+    { id: 'eat-extra-veg', area: 'eat', text: 'Ask for extra salad or veg with your meal.', shifts: WORK, when: 'break' },
     // Move
     { id: 'move-walk-10', area: 'move', text: 'Walk for 10 minutes at a stop.', shifts: ALL, when: 'break' },
     { id: 'move-laps', area: 'move', text: 'Walk 3 laps around the truck before you climb back in.', shifts: WORK, when: 'break' },

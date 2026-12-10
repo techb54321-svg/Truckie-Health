@@ -6,6 +6,7 @@
  * may send anything.
  */
 import { expect, test } from '@playwright/test'
+import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
 import { checkinQuestion, enterDemo, goTo, openTab, startPitStop, todayTasks, typeInto, words } from './helpers.ts'
 
@@ -80,9 +81,28 @@ test.describe('Nothing leaves the phone in the demo', () => {
     await page.getByRole('dialog', { name: words('stops.location.title') }).getByRole('button', { name: words('stops.location.yes') }).click()
     await expect(page.getByRole('link', { name: words('stops.openInMaps') })).toBeVisible()
     await page.getByRole('button', { name: words('stops.zoomIn') }).click()
-    for (const screen of ['/programs', '/habits', '/progress', '/lap', '/medical', '/roster', '/more', '/settings', '/settings/privacy', '/settings/ai-data', '/settings/about', '/diabetes-check']) {
+    for (const screen of ['/programs', '/habits', '/progress', '/lap', '/medical', '/roster', '/more', '/settings', '/settings/privacy', '/settings/ai-data', '/settings/about', '/diabetes-check', '/phone-coaching', '/settings/evidence']) {
       await goTo(page, screen)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    }
+
+    // The snore check, saved, and then the GP list: booked, been. None of it goes anywhere.
+    if (appSettings.features.snoreCheck) {
+      const snore = content.snoreCheck
+      await goTo(page, '/snore-check')
+      await page.getByRole('button', { name: words('snore.start') }).click()
+      for (const question of snore.questions) {
+        await page.getByRole('radiogroup', { name: question.text }).getByRole('radio', { name: snore.answers.yes, exact: true }).click()
+      }
+      await page.getByRole('button', { name: words('snore.save') }).click()
+      await expect(page.getByText(words('snore.savedNote'))).toBeVisible()
+    }
+    if (appSettings.features.gpList) {
+      await goTo(page, '/gp-list')
+      await expect(page.getByRole('heading', { level: 1, name: words('gp.title') })).toBeVisible()
+      if (appSettings.features.snoreCheck) await page.getByRole('button', { name: words('gp.booked') }).click()
+      await page.getByRole('button', { name: words('gp.seen') }).click()
+      await expect(page.getByText(content.followUp.screen.afterSeen)).toBeVisible()
     }
     await page.waitForLoadState('networkidle')
 

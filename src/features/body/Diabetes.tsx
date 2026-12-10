@@ -46,20 +46,22 @@ export function Diabetes() {
   /** The score typed in from the official tool. NaN until the driver has entered one. */
   const [typedScore, setTypedScore] = useState(Number.NaN)
   const [deleting, setDeleting] = useState<AusdriskResult | null>(null)
-  const [saved, setSaved] = useState(false)
+  /** The score that was saved. It keeps the result on the screen after the answers are forgotten. */
+  const [savedScore, setSavedScore] = useState<number | null>(null)
+  const saved = savedScore !== null
 
   const past = (results ?? []).filter((r) => !r.deleted).sort((a, b) => b.localDate.localeCompare(a.localDate))
   const total = c.questions.length + 1
   // With the in-app questions off there is no score, and so no light, until a sensible number is typed in.
   const typedOk = inRange(typedScore, c.scoreInput)
-  const score = inApp ? scoreAusdrisk(c, answers).score : typedOk ? Math.round(typedScore) : null
+  const score = savedScore ?? (inApp ? scoreAusdrisk(c, answers).score : typedOk ? Math.round(typedScore) : null)
   const band = score === null ? null : classifyAusdriskScore(c, score)
 
   const start = () => {
     setAnswers({})
     setTypedScore(Number.NaN)
     setIndex(0)
-    setSaved(false)
+    setSavedScore(null)
     setPhase(inApp ? 'questions' : 'result')
   }
 
@@ -80,7 +82,7 @@ export function Diabetes() {
     // Only the score and band are kept. The answers stay on this screen and are then forgotten.
     const { earned } = await repo.saveAusdrisk({ score, band: band.id as RiskBand, contentVersion: c.version })
     showAwards(earned)
-    setSaved(true)
+    setSavedScore(score)
     setAnswers({})
   }
 

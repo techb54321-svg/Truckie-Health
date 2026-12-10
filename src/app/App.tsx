@@ -15,8 +15,12 @@ import { Welcome } from '../features/auth/Welcome.tsx'
 import { Body } from '../features/body/Body.tsx'
 import { Diabetes } from '../features/body/Diabetes.tsx'
 import { Measure } from '../features/body/Measure.tsx'
+import { SnoreCheck } from '../features/body/SnoreCheck.tsx'
 import { Coach } from '../features/coach/Coach.tsx'
 import { Food } from '../features/food/Food.tsx'
+import { GpList } from '../features/gp/GpList.tsx'
+import { PhoneCoaching } from '../features/gp/PhoneCoaching.tsx'
+import { GpListKeeper } from '../features/gp/use-gp.ts'
 import { Habits } from '../features/habits/Habits.tsx'
 import { Lap } from '../features/lap/Lap.tsx'
 import { Medical } from '../features/medical/Medical.tsx'
@@ -30,6 +34,7 @@ import { RoutinePlayer } from '../features/programs/RoutinePlayer.tsx'
 import { Roster } from '../features/roster/Roster.tsx'
 import { About } from '../features/settings/About.tsx'
 import { AiData } from '../features/settings/AiData.tsx'
+import { Evidence } from '../features/settings/Evidence.tsx'
 import { Privacy } from '../features/settings/Privacy.tsx'
 import { Settings } from '../features/settings/Settings.tsx'
 import { Stops } from '../features/stops/Stops.tsx'
@@ -125,6 +130,16 @@ function ReadyRoutes() {
   // Nothing is stored until the driver has agreed, and nothing else shows until set-up is done.
   if (!consents.core || !settings.onboardedAt) return <Onboarding />
   return (
+    <>
+      {/* Keeps the GP list in step with the lights, whichever screen is showing. */}
+      <GpListKeeper />
+      <ReadyScreens />
+    </>
+  )
+}
+
+function ReadyScreens() {
+  return (
     <Routes>
       <Route element={<TabsLayout />}>
         <Route index element={<Today />} />
@@ -140,15 +155,19 @@ function ReadyRoutes() {
         <Route path="progress" element={<Progress />} />
         {appSettings.features.lapOfAustralia ? <Route path="lap" element={<Lap />} /> : null}
         <Route path="medical" element={<Medical />} />
+        {appSettings.features.gpList ? <Route path="gp-list" element={<GpList />} /> : null}
+        {appSettings.features.phoneCoaching ? <Route path="phone-coaching" element={<PhoneCoaching />} /> : null}
         <Route path="roster" element={<Roster />} />
         <Route path="settings" element={<Settings />} />
         <Route path="settings/privacy" element={<Privacy />} />
         <Route path="settings/ai-data" element={<AiData />} />
         <Route path="settings/about" element={<About />} />
+        {appSettings.features.evidencePage ? <Route path="settings/evidence" element={<Evidence />} /> : null}
       </Route>
       <Route path="routine/:id" element={<RoutinePlayer />} />
       {appSettings.features.pitStop ? <Route path="pitstop" element={<PitStop />} /> : null}
       <Route path="diabetes-check" element={<Diabetes />} />
+      {appSettings.features.snoreCheck ? <Route path="snore-check" element={<SnoreCheck />} /> : null}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

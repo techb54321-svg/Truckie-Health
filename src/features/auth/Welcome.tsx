@@ -1,4 +1,4 @@
-import { Download, LogIn, Play, UserPlus } from 'lucide-react'
+import { Download, FileHeart, Lock, LogIn, Play, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -23,6 +23,20 @@ export function Welcome() {
         <h1 className="mt-5 text-4xl font-bold">{appSettings.name}</h1>
         <p className="mt-2 text-xl text-muted">{appSettings.tagline}</p>
         <p className="mt-5 text-lg">{t('auth.welcomeText')}</p>
+        <ul className="mx-auto mt-5 flex max-w-sm flex-col gap-2 text-left">
+          <li className="flex items-start gap-3">
+            <Lock aria-hidden className="mt-0.5 size-5 shrink-0 text-brand" />
+            <span>{t('auth.trust.yours')}</span>
+          </li>
+          <li className="flex items-start gap-3">
+            <FileHeart aria-hidden className="mt-0.5 size-5 shrink-0 text-brand" />
+            <span>{t('auth.trust.medical')}</span>
+          </li>
+          <li className="flex items-start gap-3">
+            <Trash2 aria-hidden className="mt-0.5 size-5 shrink-0 text-brand" />
+            <span>{t('auth.trust.control')}</span>
+          </li>
+        </ul>
       </div>
 
       <div className="flex flex-col gap-3">

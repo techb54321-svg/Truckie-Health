@@ -13,6 +13,7 @@
   "dataTitle": "Your information",
   "aiDataText": "Exactly what the AI coach is told.",
   "aboutText": "What this app is, emergency numbers and support lines.",
+  "evidenceText": "What the research says, and what this app does about it.",
   "syncTitle": "Saving to the server",
   "syncPending_one": "{{count}} change is waiting to be saved to the server.",
   "syncPending_other": "{{count}} changes are waiting to be saved to the server.",

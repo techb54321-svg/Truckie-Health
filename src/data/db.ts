@@ -13,12 +13,14 @@ import type {
   CoachMessage,
   Consent,
   DriverSettings,
+  FollowUp,
   Habit,
   HabitLog,
   LedgerEntry,
   Profile,
   RoutineDone,
   ShiftDay,
+  SnoreCheckResult,
   TaskDone,
   Unsynced,
 } from './types.ts'
@@ -46,6 +48,8 @@ export class TruckieDb extends Dexie {
   habitLogs!: Table<Row<HabitLog>, [string, string]>
   bodyEntries!: Table<Row<BodyEntry>, string>
   ausdrisk!: Table<Row<AusdriskResult>, string>
+  snoreChecks!: Table<Row<SnoreCheckResult>, string>
+  followUps!: Table<Row<FollowUp>, string>
   ledger!: Table<LedgerEntry, string>
   consents!: Table<Row<Consent>, string>
   coachMessages!: Table<Row<CoachMessage>, string>
@@ -69,6 +73,11 @@ export class TruckieDb extends Dexie {
       consents: 'id, kind, dirty',
       coachMessages: 'id, createdAt, dirty',
       aiMessages: 'id, createdAt',
+    })
+    // Added in December 2026: the snore check and GP follow-ups. Everything above is kept as it is.
+    this.version(2).stores({
+      snoreChecks: 'id, localDate, dirty',
+      followUps: 'id, topic, dirty',
     })
   }
 }
@@ -115,6 +124,8 @@ export const DATA_TABLES = [
   'habitLogs',
   'bodyEntries',
   'ausdrisk',
+  'snoreChecks',
+  'followUps',
   'ledger',
   'consents',
   'coachMessages',

@@ -10,6 +10,7 @@
  *   - the phone and the database always reach exactly the same answer
  */
 import { isDeepStrictEqual } from 'node:util'
+import { SNORE_OUTCOMES, type SnoreOutcome } from '../../src/data/types'
 import { addDays, type LocalDate } from '../../src/domain/dates'
 import {
   AREA_IDS,
@@ -34,6 +35,7 @@ type Step =
   | { type: 'habit'; localDate: LocalDate; habitKey: string }
   | { type: 'body'; localDate: LocalDate; measure: BodyMeasure; systolic?: number; diastolic?: number; value?: number }
   | { type: 'ausdrisk'; localDate: LocalDate; score: number }
+  | { type: 'snoreCheck'; localDate: LocalDate; outcome: SnoreOutcome }
 
 type LedgerLine = { key: string; kind: string; points: number; localDate: string }
 
@@ -95,6 +97,13 @@ async function save(s: Session, userId: string, step: Step): Promise<void> {
         [userId, step.localDate, step.score, step.score >= 12 ? 'high' : step.score >= 6 ? 'intermediate' : 'low'],
       )
       return
+    case 'snoreCheck':
+      await s.run(
+        `insert into public.snore_checks (id, user_id, local_date, outcome, content_version)
+         values (gen_random_uuid(), $1, $2, $3, 'v1')`,
+        [userId, step.localDate, step.outcome],
+      )
+      return
   }
 }
 
@@ -131,7 +140,9 @@ function phoneLedger(steps: Step[], today: LocalDate): LedgerLine[] {
               ? { type: 'habit', localDate: step.localDate, habitKey: step.habitKey }
               : step.type === 'body'
                 ? { type: 'body', localDate: step.localDate, measure: step.measure }
-                : { type: 'ausdrisk', localDate: step.localDate }
+                : step.type === 'ausdrisk'
+                  ? { type: 'ausdrisk', localDate: step.localDate }
+                  : { type: 'snoreCheck', localDate: step.localDate }
     if (step.type === 'task' && !step.done) continue
     ledger.push(...awardsForAction(action, ledger, today))
   }
@@ -219,6 +230,7 @@ function madeUpWeeks(seed: number, today: LocalDate): Step[] {
     for (const habitKey of HABIT_KEYS) if (random() < 0.6) day.push({ type: 'habit', localDate, habitKey })
     for (const measure of BODY_MEASURES) if (random() < 0.25) day.push(bodyStep(localDate, measure, random))
     if (random() < 0.12) day.push({ type: 'ausdrisk', localDate, score: Math.floor(random() * 30) })
+    if (random() < 0.12) day.push({ type: 'snoreCheck', localDate, outcome: SNORE_OUTCOMES[Math.floor(random() * SNORE_OUTCOMES.length)]! })
     steps.push(...shuffled(day, random))
   }
   return steps
@@ -329,6 +341,41 @@ describe('points in the database: the rules', () => {
       expect(ledger.map((l) => l.key)).toContain(`body:${weeks[0]!.week}:bp`)
     }))
 
+  it('gives the snore check its points once per year, whatever it found', async () =>
+    withToday(async (today) => {
+      const driver = await db.createDriver()
+      await saveAll(driver, [
+        { type: 'snoreCheck', localDate: today, outcome: 'drowsy' },
+        { type: 'snoreCheck', localDate: today, outcome: 'none' },
+        { type: 'snoreCheck', localDate: addDays(today, -1), outcome: 'signs' },
+      ])
+      const year = today.slice(0, 4)
+      const ledger = (await ledgerOf(driver)).filter((l) => l.kind === 'snore_check')
+      // New Year's Day is the one day when "yesterday" is a different year, so it can earn a second time.
+      const expected = addDays(today, -1).slice(0, 4) === year ? 1 : 2
+      expect(ledger).toHaveLength(expected)
+      expect(ledger).toContainEqual({ key: `snore_check:${year}`, kind: 'snore_check', points: pointsRules.awards.snoreCheck, localDate: today })
+      expect(pointsRules.awards.snoreCheck).toBe(20)
+      // Deleting the result later keeps the points, like every other award.
+      await db.asUser(driver, (s) => s.run(`update public.snore_checks set deleted = true, outcome = 'none' where user_id = $1`, [driver]))
+      expect((await ledgerOf(driver)).filter((l) => l.kind === 'snore_check')).toHaveLength(expected)
+    }))
+
+  it('gives no points for anything on the GP list: seeing a GP is not a game', async () =>
+    withToday(async (today) => {
+      const driver = await db.createDriver()
+      await db.asUser(driver, async (s) => {
+        const id = await s.value<string>(`select gen_random_uuid()`)
+        await s.run(`insert into public.follow_ups (id, user_id, topic, raised_on, status, status_on) values ($1, $2, 'bp', $3, 'open', $3)`, [id, driver, today])
+        for (const status of ['booked', 'seen', 'dropped']) await s.run(`update public.follow_ups set status = $2 where id = $1`, [id, status])
+      })
+      expect(await ledgerOf(driver)).toEqual([])
+      const triggers = await db.admin.query<{ name: string }>(
+        `select t.tgname as name from pg_trigger t where t.tgrelid = 'public.follow_ups'::regclass and not t.tgisinternal`,
+      )
+      expect(triggers.map((t) => t.name)).toEqual(['follow_ups_touch'])
+    }))
+
   it('keeps the points when a body check entry is deleted', async () =>
     withToday(async (today) => {
       const driver = await db.createDriver()
@@ -350,6 +397,11 @@ describe('points in the database: the rules', () => {
         await s.run(
           `insert into public.ausdrisk_results (id, user_id, local_date, score, band, content_version, deleted)
            values (gen_random_uuid(), $1, $2, 0, 'low', 'v1', true)`,
+          [driver, today],
+        )
+        await s.run(
+          `insert into public.snore_checks (id, user_id, local_date, outcome, content_version, deleted)
+           values (gen_random_uuid(), $1, $2, 'none', 'v1', true)`,
           [driver, today],
         )
         await s.run(`insert into public.habit_logs (user_id, local_date, habit_key, done) values ($1, $2, 'fruit', false)`, [driver, today])
@@ -380,6 +432,7 @@ describe('points in the database: only for days close to today', () => {
         { type: 'habit', localDate: addDays(today, offset), habitKey: 'fruit' } as const,
         { type: 'body', localDate: addDays(today, offset), measure: 'weight', value: 90 } as const,
         { type: 'ausdrisk', localDate: addDays(today, offset), score: 4 } as const,
+        { type: 'snoreCheck', localDate: addDays(today, offset), outcome: 'signs' } as const,
       ])
       await saveAll(driver, steps)
       expect(await ledgerOf(driver)).toEqual([])
@@ -447,7 +500,7 @@ describe('points are for taking part, never for results', () => {
       const well = await db.createDriver('All good numbers')
       const unwell = await db.createDriver('All worrying numbers')
       const days = [-2, -1, 0].map((n) => addDays(today, n))
-      const stepsFor = (v: { checkin: number; sys: number; dia: number; waist: number; weight: number; sleep: number; score: number }): Step[] =>
+      const stepsFor = (v: { checkin: number; sys: number; dia: number; waist: number; weight: number; sleep: number; score: number; snore: SnoreOutcome }): Step[] =>
         days.flatMap((localDate) => [
           ...AREA_IDS.map((area) => ({ type: 'checkin', localDate, area, value: v.checkin }) as const),
           { type: 'task', localDate, slot: 1, done: true } as const,
@@ -458,9 +511,10 @@ describe('points are for taking part, never for results', () => {
           { type: 'body', localDate, measure: 'weight', value: v.weight } as const,
           { type: 'body', localDate, measure: 'sleep', value: v.sleep } as const,
           { type: 'ausdrisk', localDate, score: v.score } as const,
+          { type: 'snoreCheck', localDate, outcome: v.snore } as const,
         ])
-      await saveAll(well, stepsFor({ checkin: 3, sys: 115, dia: 75, waist: 84, weight: 78, sleep: 8, score: 2 }))
-      await saveAll(unwell, stepsFor({ checkin: 1, sys: 195, dia: 125, waist: 140, weight: 165, sleep: 3, score: 28 }))
+      await saveAll(well, stepsFor({ checkin: 3, sys: 115, dia: 75, waist: 84, weight: 78, sleep: 8, score: 2, snore: 'none' }))
+      await saveAll(unwell, stepsFor({ checkin: 1, sys: 195, dia: 125, waist: 140, weight: 165, sleep: 3, score: 28, snore: 'drowsy' }))
       const a = await ledgerOf(well)
       const b = await ledgerOf(unwell)
       expect(a.length).toBeGreaterThan(20)
@@ -481,16 +535,17 @@ describe('points are for taking part, never for results', () => {
       'points_on_checkin',
       'points_on_habit',
       'points_on_routine',
+      'points_on_snore_check',
       'points_on_task',
       'settle_streaks',
     ])
     for (const r of rows) {
-      expect(r.source, r.name).not.toMatch(/\b(value|systolic|diastolic|score|band|answers|height_cm|sex|body_entries|ausdrisk_results|driver_settings)\b/i)
+      expect(r.source, r.name).not.toMatch(/\b(value|systolic|diastolic|score|band|answers|outcome|topic|status|height_cm|sex|body_entries|ausdrisk_results|snore_checks|follow_ups|driver_settings)\b/i)
     }
   })
 
   it('has rules with no reward for any result', () => {
-    expect(Object.keys(pointsRules.awards).sort()).toEqual(['ausdrisk', 'body', 'checkin', 'checkinAll', 'habit', 'routine', 'task'])
+    expect(Object.keys(pointsRules.awards).sort()).toEqual(['ausdrisk', 'body', 'checkin', 'checkinAll', 'habit', 'routine', 'snoreCheck', 'task'])
     expect(pointsRules.principle).toMatch(/never for results/i)
   })
 })
@@ -562,6 +617,7 @@ describe('the phone and the database always agree', () => {
         const routines = steps.filter((s) => s.type === 'routine')
         const body = steps.filter((s) => s.type === 'body')
         const ausdrisk = steps.filter((s) => s.type === 'ausdrisk')
+        const snoreChecks = steps.filter((s) => s.type === 'snoreCheck')
 
         // Sent the way the app's sync sends them: one request per table, many rows at once.
         await db.asUser(driver, async (s) => {
@@ -604,6 +660,7 @@ describe('the phone and the database always agree', () => {
             [driver, JSON.stringify(body)],
           )
           for (const step of ausdrisk) await save(s, driver, step)
+          for (const step of snoreChecks) await save(s, driver, step)
         })
 
         const expected = phoneLedger(steps, today)
@@ -614,7 +671,7 @@ describe('the phone and the database always agree', () => {
 
   it('compared real, varied ledgers (not empty ones)', () => {
     expect(covered.weeks).toBe(18)
-    expect([...covered.kinds].sort()).toEqual(['ausdrisk', 'body', 'checkin', 'checkin_all', 'habit', 'routine', 'streak', 'task'])
+    expect([...covered.kinds].sort()).toEqual(['ausdrisk', 'body', 'checkin', 'checkin_all', 'habit', 'routine', 'snore_check', 'streak', 'task'])
     expect(covered.ledgerLines).toBeGreaterThan(18 * 30)
     // Repeats, capped actions and out-of-window days were in the mix too.
     expect(covered.stepsThatEarnedNothing).toBeGreaterThan(18 * 5)

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "principle": "Points are for taking part. Never for results such as weight, waist, blood pressure or a risk score.",
   "awards": {
     "checkin": 5,
@@ -8,7 +8,8 @@
     "routine": 15,
     "habit": 5,
     "body": 10,
-    "ausdrisk": 20
+    "ausdrisk": 20,
+    "snoreCheck": 20
   },
   "caps": {
     "taskSlots": 3,

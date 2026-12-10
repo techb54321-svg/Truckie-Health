@@ -13,8 +13,8 @@
  * They run against a real Postgres database in memory, loaded with the real migrations.
  */
 import { randomUUID } from 'node:crypto'
-import { CONSENT_KINDS, SHIFT_TYPES } from '../../src/data/types'
-import { AREA_IDS, BODY_MEASURES } from '../../src/domain/points'
+import { CONSENT_KINDS, FOLLOW_UP_STATUSES, FOLLOW_UP_TOPICS, SHIFT_TYPES, SNORE_OUTCOMES } from '../../src/data/types'
+import { AREA_IDS, AWARD_KINDS, BODY_MEASURES } from '../../src/domain/points'
 import { DENIED, TestDb, USES_REAL_SUPABASE } from './harness'
 import {
   HEALTH_INSERTS,
@@ -342,6 +342,10 @@ describe('the app and the database know the same lists of choices', () => {
     ['shift_days', 'shift', SHIFT_TYPES],
     ['checkins', 'area', AREA_IDS],
     ['body_entries', 'measure', BODY_MEASURES],
+    ['snore_checks', 'outcome', SNORE_OUTCOMES],
+    ['follow_ups', 'topic', FOLLOW_UP_TOPICS],
+    ['follow_ups', 'status', FOLLOW_UP_STATUSES],
+    ['points_ledger', 'kind', AWARD_KINDS],
   ] as const)('%s.%s allows exactly what the app offers', async (table, column, appList) => {
     expect(await allowedBy(table, column)).toEqual([...appList].sort())
   })
@@ -475,6 +479,12 @@ describe('one driver can never touch another driver’s rows', () => {
       ausdrisk_results: `insert into public.ausdrisk_results (id, user_id, local_date, score, band, content_version)
          values ($1, $2, $3::date, 30, 'high', 'v1')
          on conflict (id) do update set user_id = excluded.user_id, score = excluded.score, band = excluded.band`,
+      snore_checks: `insert into public.snore_checks (id, user_id, local_date, outcome, content_version)
+         values ($1, $2, $3::date, 'drowsy', 'v1')
+         on conflict (id) do update set user_id = excluded.user_id, outcome = excluded.outcome`,
+      follow_ups: `insert into public.follow_ups (id, user_id, topic, raised_on, status, status_on)
+         values ($1, $2, 'bp', $3::date, 'dropped', $3::date)
+         on conflict (id) do update set user_id = excluded.user_id, status = excluded.status`,
     }
     const spec = (name: string) => OWNED_TABLES.find((t) => t.name === name)!
     const aliceRowId = (table: string, where = '') =>

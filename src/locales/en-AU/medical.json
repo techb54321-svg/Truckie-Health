@@ -14,5 +14,6 @@
   "dateLabel": "When is your next driver medical due?",
   "checklistTitle": "Get-ready checklist",
   "checklistCount": "{{done}} of {{total}} ready",
-  "allReady": "All set. You are ready for your medical."
+  "allReady": "All set. You are ready for your medical.",
+  "separate": "A reminder only. The app never sends anything to the doctor who does your medical, your employer or a licensing authority."
 }

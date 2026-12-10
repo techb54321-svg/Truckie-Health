@@ -1,20 +1,25 @@
 /** More: everything that is not on the bottom tabs. */
-import { Activity, CalendarClock, ChevronRight, ListChecks, Settings as SettingsIcon, ShieldCheck, Stethoscope, Trophy, Utensils, type LucideIcon } from 'lucide-react'
+import { Activity, CalendarClock, ChevronRight, ClipboardList, ListChecks, PhoneCall, Settings as SettingsIcon, ShieldCheck, Stethoscope, Trophy, Utensils, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { appSettings } from '../../../app.settings.ts'
 import { RowLink, SectionTitle } from '../../ui/Card.tsx'
 import { Screen } from '../../ui/Screen.tsx'
 
-const LINKS: { to: string; key: string; icon: LucideIcon }[] = [
+const ALL_LINKS: { to: string; key: string; icon: LucideIcon; off?: boolean }[] = [
   { to: '/programs', key: 'programs', icon: Activity },
   { to: '/food', key: 'food', icon: Utensils },
   { to: '/habits', key: 'habits', icon: ListChecks },
   { to: '/progress', key: 'progress', icon: Trophy },
   { to: '/medical', key: 'medical', icon: Stethoscope },
+  { to: '/gp-list', key: 'gpList', icon: ClipboardList, off: !appSettings.features.gpList },
+  { to: '/phone-coaching', key: 'phoneCoaching', icon: PhoneCall, off: !appSettings.features.phoneCoaching },
   { to: '/roster', key: 'roster', icon: CalendarClock },
   { to: '/settings/privacy', key: 'privacy', icon: ShieldCheck },
   { to: '/settings', key: 'settings', icon: SettingsIcon },
 ]
+
+const LINKS = ALL_LINKS.filter((link) => !link.off)
 
 const COMING = ['challenges', 'rewards', 'feed'] as const
 

@@ -21,7 +21,7 @@ import { words, wordsAnywhere, wordsAtStart } from './words.ts'
 /** Made up for the tests. Not a real person or a real password. */
 const EMAIL = 'test.driver@example.test'
 const PASSWORD = 'made-up-password-123'
-const HEALTH_TABLES = ['settings', 'shiftDays', 'checkins', 'taskDone', 'routineDone', 'habits', 'habitLogs', 'bodyEntries', 'ausdrisk', 'coachMessages']
+const HEALTH_TABLES = ['settings', 'shiftDays', 'checkins', 'taskDone', 'routineDone', 'habits', 'habitLogs', 'bodyEntries', 'ausdrisk', 'snoreChecks', 'followUps', 'coachMessages']
 
 function Router({ children }: { children: ReactNode }) {
   return <MemoryRouter>{children}</MemoryRouter>

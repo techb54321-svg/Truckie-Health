@@ -17,6 +17,7 @@ const meta: ContentMeta = {
   reviewNote: [
     'Placeholder programs. The names, lengths and plans are made up for the demo.',
     'Replace with real programs designed with coaches.',
+    'ADDED after the evidence review: the "Brisk bursts walk" routine joins the Move more program. In the studies, drivers who took part a lot in the first weeks did best, so every program starts small. The first-week goal is in the long haul section.',
   ].join('\n'),
   sources: [S.placeholder],
 }
@@ -66,7 +67,7 @@ export const programs = {
         ['move', 'move', 'checkups'],
         ['move', 'eat', 'mind'],
       ],
-      routines: ['loosen-up', 'strong-legs', 'back-reset', 'seat-reset', 'walk-loop'],
+      routines: ['loosen-up', 'strong-legs', 'back-reset', 'seat-reset', 'walk-loop', 'brisk-bursts'],
     },
     {
       id: 'eat-well-on-the-road',

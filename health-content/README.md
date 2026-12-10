@@ -55,6 +55,11 @@ If you forget one of the first two, a test fails and tells you which command to 
 | `pit-stop.ts` | The guided pit stop: which routines it offers at each point in a shift, and when it goes gently. |
 | `programs.ts` | The programs a driver can follow. |
 | `food-guide.ts` | The roadhouse and fast-food guide. |
+| `snore-check.ts` | The snore check: its five questions, the three results, and what it says about a sleep study, treatment and licences. |
+| `follow-up.ts` | My GP list: what goes on it, how long each reminder stays quiet, and the questions a driver could ask. |
+| `long-haul.ts` | The "next up" card on Today: the first-week goal, the welcome back, the monthly service and the yearly checks. |
+| `phone-coaching.ts` | The free phone coaching services: names, phone numbers and who each is for. |
+| `evidence.ts` | The "Why it is built this way" page: what the studies found and what the app does about it. |
 | `areas.ts` | The names of the five health areas. |
 | `sources.ts` | Every source used, with its link, the date it was looked at, and how well it was checked. |
 | `translations/` | Other languages, when they are added. |
@@ -106,9 +111,10 @@ If you forget one of the first two, a test fails and tells you which command to 
 7. Do not type the app's name. It comes from the settings file (`app.settings.ts`), so it can be changed in one place. Where a sentence needs the name, the file says `${appSettings.name}`, and the sentence sits inside backtick quote marks (`` ` ``). Leave that code as it is.
 8. Run the three commands in "After any change".
 
-Two files keep a version label that is saved with each driver's record. If you change them, change the label too:
+Three files keep a version label that is saved with each driver's record. If you change them, change the label too:
 
 - `ausdrisk.ts`: change `version` whenever a question, an answer or a point value changes.
+- `snore-check.ts`: change `version` whenever a question changes, or what leads to each result.
 - `ai-coach.ts`: change `version` whenever the standing instructions change.
 
 ## If you change the app's name

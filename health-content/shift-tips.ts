@@ -20,8 +20,25 @@ const meta: ContentMeta = {
     'DECIDE 2 (main sleep on night shift): both sources say to sleep just before work if you can, rather than straight after the shift. Is that realistic advice for drivers?',
     'DECIDE 3 (caffeine): healthdirect says caffeine can raise blood pressure in people who have high blood pressure. The caffeine tips in the app are about timing only (for example coffee early in the shift, and none in the 6 hours before sleep), with no amounts. Should they carry a line for drivers with high blood pressure?',
     'Heavy vehicle work and rest hours are set by law and are not covered here.',
+    'ADDED after the evidence review (night-shift eating): four reports from small Australian sleep laboratory studies found that a large meal in the middle of a night shift made simulated driving and sleepiness worse, and a snack did not. The people studied were healthy young adults, not shift workers and not truck drivers. This backs "keep it light overnight", which the app already said. It does not back any clock times, so none are shown.',
+    'DECIDE 4 (snoring tip): added after the evidence review. Each work shift now has one tip that says loud snoring and constant tiredness can be signs of sleep apnoea, and to ask a GP. It follows the healthdirect and Sleep Health Foundation pages. Is the wording right for a tip that every driver sees?',
   ].join('\n'),
-  sources: [S.placeholder, S.sleepHealthShiftWork, S.sleepHealthShiftPractices, S.sleepHealthDrowsyDriving, S.sleepHealthCaffeine, S.healthdirectSleep, S.healthdirectWater, S.dietaryGuidelines],
+  sources: [
+    S.placeholder,
+    S.sleepHealthShiftWork,
+    S.sleepHealthShiftPractices,
+    S.sleepHealthDrowsyDriving,
+    S.sleepHealthCaffeine,
+    S.healthdirectSleep,
+    S.healthdirectWater,
+    S.dietaryGuidelines,
+    S.healthdirectSleepApnoea,
+    S.sleepHealthApnoea,
+    S.gupta2017,
+    S.gupta2019Performance,
+    S.gupta2019Hunger,
+    S.gupta2021,
+  ],
 }
 
 export const shiftTips = {
@@ -40,6 +57,7 @@ export const shiftTips = {
         { id: 'day-2', area: 'sleep', text: 'Caffeine can hang around for hours. Make your last coffee an early-afternoon one.' },
         { id: 'day-3', area: 'eat', text: 'Keep water in reach. Sip through the day.' },
         { id: 'day-4', area: 'move', text: 'Every stop is a chance to move. Two minutes counts.' },
+        { id: 'day-5', area: 'sleep', text: 'Loud snoring and tired all the time? They can be signs of sleep apnoea, which can be treated. Ask your GP.' },
       ],
     },
     {
@@ -57,6 +75,7 @@ export const shiftTips = {
         { id: 'night-4', area: 'eat', text: 'Big meals in the middle of the night sit heavy. Keep it light.' },
         { id: 'night-5', area: 'mind', text: 'Tell family your sleep hours so they can help protect them.' },
         { id: 'night-6', area: 'sleep', text: 'Keep where you sleep cool, dark and quiet. Earplugs or a fan can help with noise.' },
+        { id: 'night-7', area: 'sleep', text: 'Loud snoring and tired all the time? They can be signs of sleep apnoea, which can be treated. Ask your GP.' },
       ],
     },
     {
@@ -74,6 +93,7 @@ export const shiftTips = {
         { id: 'long-4', area: 'eat', text: 'A small esky with fruit, wraps and yoghurt beats the bain-marie.' },
         { id: 'long-5', area: 'mind', text: 'Line up a call with someone at your next stop.' },
         { id: 'long-6', area: 'sleep', text: 'Loud music and an open window do not fix tired. Only sleep does.' },
+        { id: 'long-7', area: 'sleep', text: 'Loud snoring and tired all the time? They can be signs of sleep apnoea, which can be treated. Ask your GP.' },
       ],
     },
     {

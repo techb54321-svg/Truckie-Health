@@ -103,7 +103,9 @@ test.describe('The moving pictures', () => {
   async function play(page: Page) {
     await enterDemo(page)
     await goTo(page, `/routine/${routine.id}`)
-    await page.getByRole('button', { name: words('programs.startRoutine') }).click()
+    // Wait for the routine's own screen. Today has buttons that start things too.
+    await expect(page.getByRole('heading', { level: 1, name: routine.name })).toBeVisible()
+    await page.getByRole('button', { name: words('programs.startRoutine'), exact: true }).click()
     await expect(page.getByRole('timer')).toBeVisible()
     const drawing = page.getByRole('img', { name: shows(routine.steps[0]!.picture) })
     await expect(drawing).toBeVisible()

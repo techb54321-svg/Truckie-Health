@@ -2,14 +2,14 @@
 
 Everything to settle before real drivers use Truckie Health, and the questions that are still open.
 
-Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 10 December 2026 for the upgrade: the Stops map, the pit stop, the lap of Australia and the moving pictures. The new items are in [Part 10](#part-10-the-upgrade-map-pit-stop-lap-and-pictures).
+Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 10 December 2026 for the upgrade: the Stops map, the pit stop, the lap of Australia and the moving pictures. The new items are in [Part 10](#part-10-the-upgrade-map-pit-stop-lap-and-pictures). Updated again on 10 December 2026 after the evidence review: the snore check, the GP list, the "next up" card, free phone coaching and the "Why it is built this way" page. Those items are in [Part 11](#part-11-after-the-evidence-review).
 
 ## Read this first
 
 - **The app is a demo.** It is built to be shown to people with made-up data. It is not ready for real health information.
 - **This is not legal advice.** The legal points below came from search summaries or from memory, because the regulators' websites could not be opened from the build machine. Each one needs a lawyer or the regulator itself.
-- **No health content has been clinically reviewed.** On 10 December 2026, 0 of 19 sections were signed off. The top of the [review sheet](health-content/REVIEW.md) always shows the current count.
-- Every source was looked at on 9 December 2026. Web pages change, so check again before launch.
+- **No health content has been clinically reviewed.** On 10 December 2026, 0 of 24 sections were signed off. The top of the [review sheet](health-content/REVIEW.md) always shows the current count.
+- Every source was looked at on 9 or 10 December 2026. Web pages change, so check again before launch.
 - Most items say what we found, what the app does now, and what you need to do.
 
 ## The short list
@@ -20,17 +20,19 @@ Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 1
 2. Decide whether the food guide and the Stops map may name real businesses in a public demo. ([item 7](#7-business-names-in-the-food-guide-and-on-the-map))
 3. If the AI coach is switched on, read a good sample of real answers first. ([item 14](#14-ai-coach))
 4. Read the credits and licences for the map. ([item 25](#25-the-map-credits-and-licences))
+5. Decide whether the snore check goes in front of people before a clinician and a regulatory adviser have seen it. It is one setting. ([item 30](#30-the-snore-check-is-it-still-general-wellbeing))
 
 **Before any real driver uses it:**
 
-5. Check the AUSDRISK questions word for word against the official form. ([item 2](#2-ausdrisk-check-every-word-against-the-official-form))
-6. Get advice on whether the app is a "medical device". ([item 3](#3-is-the-app-a-medical-device-tga-rules))
-7. Get a privacy lawyer to check the app against Australian privacy law. ([item 4](#4-privacy-law))
-8. Have a clinician review all 19 sections and answer the 28 questions. ([item 5](#5-clinical-review-of-every-section))
-9. Replace or review the placeholder content. ([item 6](#6-placeholder-content))
-10. Check every phone number again. ([item 8](#8-phone-numbers-and-opening-hours))
-11. Finish the security and set-up jobs in [Part 2](#part-2-security-and-set-up-jobs).
-12. Finish the map jobs in [Part 10](#part-10-the-upgrade-map-pit-stop-lap-and-pictures): choose a map service for street detail, have the stops checked, and have the location wording checked.
+6. Check the AUSDRISK questions word for word against the official form. ([item 2](#2-ausdrisk-check-every-word-against-the-official-form))
+7. Get advice on whether the app is a "medical device". ([item 3](#3-is-the-app-a-medical-device-tga-rules))
+8. Get a privacy lawyer to check the app against Australian privacy law. ([item 4](#4-privacy-law))
+9. Have a clinician review all 24 sections and answer the 65 questions. ([item 5](#5-clinical-review-of-every-section))
+10. Replace or review the placeholder content. ([item 6](#6-placeholder-content))
+11. Check every phone number again. ([item 8](#8-phone-numbers-and-opening-hours))
+12. Finish the security and set-up jobs in [Part 2](#part-2-security-and-set-up-jobs).
+13. Finish the map jobs in [Part 10](#part-10-the-upgrade-map-pit-stop-lap-and-pictures): choose a map service for street detail, have the stops checked, and have the location wording checked.
+14. Finish the jobs in [Part 11](#part-11-after-the-evidence-review): have the licence wording checked, have a lawyer check the privacy promises, check the coaching lines, and plan how to measure whether the app works.
 
 ---
 
@@ -71,10 +73,11 @@ Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 1
   2. **The AUSDRISK score.** It predicts the risk of a disease. There may be an exclusion for digital versions of published calculators, but we could not confirm it.
   3. **The AI coach.** It is told to stay on general wellbeing. If it gave individual diagnosis or treatment suggestions, regulation becomes more likely.
   4. **Claims.** Words like "detects", "diagnoses", "treats", "monitors" or "prevents" a disease make regulation more likely.
+  5. **The snore check** (added after the evidence review). It asks about signs of a named condition, sleep apnoea, and suggests a GP visit. It gives no score and says it is not a test. Asking about signs of a condition may still count as screening. ([item 30](#30-the-snore-check-is-it-still-general-wellbeing))
 - **What the app does now:** it uses general wellbeing wording, says results are not a diagnosis, gives no medicine advice, and points to a GP.
 - **What you need to do:**
-  1. Get advice from a regulatory adviser, or ask the TGA, before launch. Show them the blood pressure screen, the diabetes risk check and the AI coach.
-  2. Decide whether each of those three features stays, changes or goes.
+  1. Get advice from a regulatory adviser, or ask the TGA, before launch. Show them the blood pressure screen, the diabetes risk check, the snore check, the GP list and the AI coach.
+  2. Decide whether each of those features stays, changes or goes.
   3. Keep the app store listing and all marketing to general wellbeing. No disease claims.
   4. Pages to give the adviser:
      - <https://www.tga.gov.au/resources/guidance/understanding-general-health-or-wellness-software-exclusion>
@@ -103,6 +106,8 @@ Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 1
   - Keeps accounts and health entries in Sydney, with a lock on every table.
   - Has no employer access of any kind yet. The fleet portal, with its "groups of 10 or more" rule, is Phase 3.
   - Uses the phone's location only if the driver says yes, only on the phone, and only to put the closest stops first. It is not saved and not sent. ([item 28](#28-location))
+  - Keeps two more kinds of health information since the evidence review: the result of the snore check (never the answers), and the driver's GP list. The consent wording names both, and its version number went up so every yes is recorded against the new wording.
+  - Makes stronger privacy promises on its screens than before, such as "Your employer never sees them". ([item 32](#32-the-privacy-promises-the-app-now-makes))
   - **There is no privacy policy yet.** The app shows short plain statements. A full policy needs writing and a lawyer's check.
 - **What you need to do:** ask a privacy lawyer to check:
   1. the consent wording and the notice shown when data is collected, and to help write the privacy policy
@@ -114,6 +119,7 @@ Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 1
   7. what actually happened with the two items dated 10 December 2026
   8. how long deleted information lingers in Supabase's own logs and backups ([item 12](#12-where-things-really-run-and-are-kept))
   9. the Stops map: the location wording ([item 28](#28-location)) and the outside map service used for street detail ([item 26](#26-street-detail-choose-a-proper-map-service))
+  10. the privacy promises the app now makes in one line on its screens, and whether "never" can be said ([item 32](#32-the-privacy-promises-the-app-now-makes))
   - Pages to give the lawyer:
     - <https://www.oaic.gov.au/privacy/australian-privacy-principles/australian-privacy-principles-guidelines/chapter-b-key-concepts>
     - <https://www.oaic.gov.au/privacy/your-privacy-rights/more-privacy-rights/statutory-tort-for-serious-invasions-of-privacy>
@@ -121,7 +127,7 @@ Written on 9 December 2026, at the end of Phase 1 (the driver app). Updated on 1
 
 ### 5. Clinical review of every section
 
-- **Where things stand:** 0 of 19 sections are marked "clinically reviewed". Two sections came with the upgrade: the drawings for the routines, and the pit stop. The app is built so nothing can be marked reviewed without a named reviewer, a date and a fingerprint of the exact content checked. If the content changes afterwards, a test fails until it is reviewed again.
+- **Where things stand:** 0 of 24 sections are marked "clinically reviewed". Two sections came with the upgrade: the drawings for the routines, and the pit stop. Five more came after the evidence review: the snore check, the GP list, the long haul cards, free phone coaching, and the "Why it is built this way" page. The app is built so nothing can be marked reviewed without a named reviewer, a date and a fingerprint of the exact content checked. If the content changes afterwards, a test fails until it is reviewed again.
 - **What you need to do:** review [health-content/REVIEW.md](health-content/REVIEW.md), starting with "Questions for the reviewer". Sign each section off by following "How to mark a file as clinically reviewed" in [health-content/README.md](health-content/README.md).
 - [Part 4](#part-4-for-the-clinical-reviewer) below gathers the points that are easy to miss.
 
@@ -139,6 +145,9 @@ These were made up for the demo. They are not from a source.
 | The daily tasks and habits | A clinician: safe, sensible and realistic for drivers? | 12. Daily tasks<br>13. Habits |
 | The daily check-in questions and follow-up messages | A clinician, especially Mind and Check-ups | 9. Daily check-in questions |
 | The red-flag words that set off a safety card in the chats | A clinician: add words a driver would really use | 2. Red-flag words for the coach chats |
+| The snore check's five questions. They are our own wording of the signs on two health pages, not a tested questionnaire | A GP or sleep physician | 20. Snore check: signs of sleep apnoea |
+| The GP list: how long each reminder stays quiet, and the questions a driver could ask | A GP | 21. GP list: follow-up after a red light |
+| The first-week goal, the welcome back and the monthly service. Every number is our own | A clinician, and a few drivers | 22. Long haul: first week, welcome back and regular checks |
 | The made-up demo driver and the sample AI replies in the demo | Nobody. They are only for the demo | |
 
 ### 7. Business names in the food guide and on the map
@@ -150,7 +159,8 @@ These were made up for the demo. They are not from a source.
 ### 8. Phone numbers and opening hours
 
 - **What we found:** every number and opening time in the app was read on a healthdirect or Lifeline page on 9 December 2026. Two exceptions: Quitline's hours were not checked (the app says "Check opening hours"), and the app does not say whether phone calls to these numbers are free. The app does call TIACS's counselling free, which was read on Lifeline's page.
-- **What you need to do:** ring or look up every number again just before launch, and then on a regular date. The list is in section 1 of the review sheet.
+- **Since the evidence review:** the Free phone coaching screen lists six services and their phone numbers. Each was read on the service's own website on 10 December 2026. ([item 34](#34-free-phone-coaching-the-numbers-and-the-rules))
+- **What you need to do:** ring or look up every number again just before launch, and then on a regular date. The lists are in sections 1 and 23 of the review sheet.
 
 ### 9. The name, and being original
 
@@ -243,6 +253,11 @@ Nothing has been tried by a driver yet. Before launch, watch a few drivers use i
 8. Should the Stops map show real fuel stops by name in the public demo? It is the same question as number 3.
 9. The Australian Government's national list of rest areas is now on the map. No licence is written on that list, so nothing says how it may be re-used. Is it all right to leave it in the demo while you ask, or should it come off the map until the answer is back? ([item 25](#25-the-map-credits-and-licences))
 10. Are the nine choices I made for the upgrade right? They are in [PLAN.md](PLAN.md), section 11.
+11. Are the eleven choices I made after the evidence review right? They are in [PLAN.md](PLAN.md), section 12.
+12. Should the snore check stay in the public demo before a clinician and a regulatory adviser have seen it? One switch takes it out. ([item 30](#30-the-snore-check-is-it-still-general-wellbeing))
+13. Do you want reminders? Drivers in one trial asked for more contact. My suggestion is one a day at most, switched on by the driver, at a time they pick. Today the app sends none.
+14. In Phase 2, should a coach ever see a driver's snore check result or GP list? The app now tells drivers "Only you can see this", so my plan is no. ([item 32](#32-the-privacy-promises-the-app-now-makes))
+15. How do you want to measure whether the app works, and with whom? ([item 36](#36-measuring-whether-it-works))
 
 ### Choices I made that are easy to change
 
@@ -250,7 +265,7 @@ Tell me if you want any of these changed.
 
 | Choice | Where it is set |
 | --- | --- |
-| Points: 5 for a check-in, 10 for a task, 15 for a routine, 5 for a habit, 10 for logging a body check, 20 for the diabetes risk check. Daily caps stop anyone farming points. | `src/domain/points-rules.json` |
+| Points: 5 for a check-in, 10 for a task, 15 for a routine, 5 for a habit, 10 for logging a body check, 20 for the diabetes risk check, 20 for the snore check (once a calendar year). Daily caps stop anyone farming points. | `src/domain/points-rules.json` |
 | Points are for taking part only. Logging a reading earns the same whatever the number is. A test checks this. | The same file |
 | A streak forgives one missed day a week. | The same file |
 | The five levels are named after trucks: ute, rigid, semi, B-double, road train. | `src/locales/en-AU/levels.json` |
@@ -270,28 +285,44 @@ Tell me if you want any of these changed.
 | One point moves the truck 1 km around the lap of Australia. | `lap.kmPerPoint` in `app.settings.ts` |
 | A pit stop is about 5 minutes and gives no points of its own. | `health-content/pit-stop.ts` |
 | The map's colours, and a pin colour for each kind of stop. | `colours.map` in `app.settings.ts` |
+| Each part added after the evidence review has its own off switch: `snoreCheck`, `gpList`, `longHaul`, `phoneCoaching`, `evidencePage`. | `app.settings.ts` |
+| The snore check is offered again after 12 months. Any one "yes" suggests a GP visit. | `health-content/snore-check.ts` |
+| The GP list: "Not now" hides a reminder for 14 days (3 days for "see your GP soon"). "Been yet?" is asked 14 days after "I've booked". The same thing stays quiet for 90 days after "I've been" and 180 days after "Stop reminding me". | `health-content/follow-up.ts` |
+| Nothing on the GP list earns points. | `src/domain/points-rules.json` has no award for it |
+| The first-week goal is 5 days out of 7. "Good to see you back" shows after 3 days away. The monthly service is every 28 days. "Not now" hides a card for 14 days. | `health-content/long-haul.ts` |
+| Today shows one "next up" card at a time, with a GP reminder always first. | `src/domain/long-haul.ts` |
+| The new trophies count weeks, not days in a row. | `src/domain/trophies.ts` |
 | You, as admin, cannot read a driver's health entries inside the app. | The database locks |
 
-The 13 assumptions in [PLAN.md](PLAN.md) (section 7) still stand, and section 11 adds nine choices made for the upgrade. Tell me if any are wrong.
+The 13 assumptions in [PLAN.md](PLAN.md) (section 7) still stand. Section 11 adds nine choices made for the upgrade, and section 12 adds eleven made after the evidence review. Tell me if any are wrong.
 
 ---
 
 ## Part 4. For the clinical reviewer
 
-The review sheet's "Questions for the reviewer" lists 26 points, each with its section. In short:
+The review sheet's "Questions for the reviewer" lists 65 points, each with its section. In short:
 
 | Topic | Questions | What they are about |
 | --- | --- | --- |
 | Emergencies and support | 1 and 2 | When to say "call 000" for a heart attack, and the warning-sign list |
-| Blood pressure | 3 to 8 | Readings taken by the driver, "very high" and "low" readings, what counts as normal, and a new guideline on its way |
-| Waist | 9 and 10 | A waist of exactly 94 or 80 cm, and people the numbers fit less well |
-| Weight | 11 and 12 | Whether a red light on weight is the right message, and people BMI fits less well |
-| Sleep | 13 and 14 | The cut-offs for the lights, and the "Sleepy? Stop and rest" card |
-| Diabetes risk check | 15 to 20 | Permission, the word-for-word check, a waist of exactly 100 cm, which waist list, under-25s, and the result messages |
-| Driver medical | 21 | The get-ready checklist, which was written from memory |
-| Shift tips | 22 to 24 | Nap length, when to sleep on night shift, and caffeine with high blood pressure |
-| Daily tasks | 25 | Whether to mention the Heart Health Check |
-| Food guide | 26 | Business names (a legal question) |
+| Red-flag words | 3 | Words about snoring and breathing in sleep, which can set off the 000 card or nothing at all |
+| Blood pressure | 4 to 9 | Readings taken by the driver, "very high" and "low" readings, what counts as normal, and a new guideline on its way |
+| Waist | 10 and 11 | A waist of exactly 94 or 80 cm, and people the numbers fit less well |
+| Weight | 12 and 13 | Whether a red light on weight is the right message, and people BMI fits less well |
+| Sleep | 14 and 15 | The cut-offs for the lights, and the "Sleepy? Stop and rest" card |
+| Diabetes risk check | 16 to 21 | Permission, the word-for-word check, a waist of exactly 100 cm, which waist list, under-25s, and the result messages |
+| AI coach | 22 | Whether the AI should give the coaching lines' phone numbers |
+| Driver medical | 23 | The get-ready checklist, which was written from memory |
+| Shift tips | 24 to 27 | Nap length, when to sleep on night shift, caffeine with high blood pressure, and the new snoring tip |
+| Daily tasks | 28 | Whether to mention the Heart Health Check |
+| 5-minute routines | 29 to 31 | Whether to offer anything harder than brisk walking, screening questions before exercise, and who should see a doctor first |
+| Pit stop | 32 and 33 | What the pit stop offers after a "Not right" or "Struggling" check-in |
+| Food guide | 34 | Business names (a legal question) |
+| Snore check | 35 to 41 | Which questions to use, how easily it says "see your GP", whether every driver should be told to ask, the lights, the licence lines, and naming CPAP |
+| GP list | 42 to 48 | When something comes off the list, short sleep, every timing number, the questions to ask, finding a GP far from home, and the Heart Health Check |
+| Long haul | 49 to 54 | The first-week goal, the welcome back, how often to log numbers, drivers with no blood pressure machine, the order of the cards, and reminders |
+| Free phone coaching | 55 to 60 | The numbers and "who it is for" lines, three places with no service confirmed, Western Australia, whether the services suit drivers, and people living with diabetes |
+| Why it is built this way | 61 to 65 | Every "found" line against its paper, how sure to sound, the crash figure, the gaps list, and who should see the page |
 
 ### Smaller choices of our own to confirm
 
@@ -305,6 +336,10 @@ None of these comes from a source. Each is noted in its section of the review sh
 - "Screens off 30 minutes before sleep" and "20 minutes to wind down".
 - The main meal before a night shift. The only Australian source found gives no clock times, so the app shows none.
 - Every stretching and walking amount.
+- "Worth doing again" 12 months after the snore check.
+- Every timing number on the GP list: 14, 3, 14, 90 and 180 days.
+- The first-week goal of 5 days out of 7, the welcome back after 3 days away, and the monthly service every 28 days.
+- "Some pharmacies can check it for you", for drivers with no blood pressure machine. healthdirect says pharmacies can measure blood pressure.
 
 ### Left out on purpose
 
@@ -315,6 +350,12 @@ Please confirm you agree with leaving these out.
 - Legal blood alcohol limits for drivers, and work and rest hours. They are set by law and differ by state and scheme.
 - How often a driver medical is due. It depends on the state, licence, age and scheme, so the driver types in their own date.
 - Healthy Heads in Trucks & Sheds as a helpline. No phone line could be confirmed.
+- A tested sleep apnoea questionnaire, such as STOP-Bang, the Epworth Sleepiness Scale or OSA50. They belong to other people and need permission.
+- Who is eligible for a Heart Health Check, a Medicare-funded sleep study, or each coaching service. The app suggests asking.
+- That a licence may be varied, suspended or cancelled in some cases. A New South Wales Government page says so. The app says licensing authorities look at each driver case by case.
+- Hard, out-of-breath exercise, like the short sessions in the Brisbane pilot study.
+- A habit for using a CPAP machine. Treatment is between the driver and their doctor.
+- Home sleep test kits, and booking a sleep study.
 
 ### Where sources disagree
 
@@ -332,6 +373,9 @@ Please confirm you agree with leaving these out.
 | 10 | Nap length | 15 minutes; 15 to 20 minutes; up to 20 minutes. | Says 15 to 20 minutes. |
 | 11 | How much caffeine is in a cup | healthdirect's cup counts do not add up against its own table. | Gives no caffeine amounts at all. The AI coach is told not to either. |
 | 12 | TGA and blood pressure tracking | Listed as a wellness measure in one place. Described as a regulated device in another. | See item 3. |
+| 13 | Seeing a doctor before starting to exercise | Better Health Channel: see a doctor first if you have a medical condition, are overweight, are over 40 or have not exercised in a long time. Heart Foundation: light to moderate activity is fine for most people. | Says "New to exercise, or have a health condition? Check with your GP first." Offers no hard, out-of-breath exercise. |
+| 14 | Free coaching in Western Australia | The service's Western Australian page: free for adults over 18 who live in WA. Its questions page carries the South Australian rules: aged 18 to 74 with a BMI of 27 or more. | Gives one short line and says "Ring and ask". |
+| 15 | How common sleep apnoea is in drivers | One Australian study (2012, 517 long-distance drivers, a one-night home test): 41% likely, on top of 4.4% already diagnosed. Another (2004, 161 drivers with a sleep study): 59.6% had disordered breathing in sleep and 15.8% had the full syndrome. | Says "about 4 in 10 were likely to have sleep apnoea", from the 2012 study, and names it as one study. |
 
 ---
 
@@ -371,6 +415,10 @@ Know these before launch.
 - **TIACS is not a crisis line.** It must never be the only number on a mental health screen. Lifeline 13 11 14 is always listed first, and a test checks that.
 - **A human coach may not read a message for hours.** The chat with a human coach still shows the 000 or Lifeline card at once when red-flag words are typed.
 - **Calling 000 with no coverage.** With no mobile coverage from any provider, 000 and 112 will not connect. The app says so. Nothing was checked about satellite messaging on newer phones.
+- **The snore check is not a test.** It is five questions. It will miss drivers who have sleep apnoea, and it will send some drivers to a GP who do not have it. In the Australian study, what drivers said about themselves picked up sleep apnoea poorly. So "No" to everything is never shown as an all-clear.
+- **The GP list is the driver's own word.** "I've booked" and "I've been" are taps, not proof. The app cannot know whether a visit happened or what the GP said. After "I've been" the same thing stays off the list for 90 days, even if its light is still red.
+- **"Not now" hides a reminder, not the advice.** A "see your GP" reminder can be put off for 14 days at a time, as often as the driver likes. The safety card still shows with every red reading. "See a doctor today" cannot be put off.
+- **Words about snoring in the chats.** "I wake up choking" or "not breathing in my sleep" sets off the 000 card, because "choking" and "not breathing" are emergency words. "My wife says I stop breathing in my sleep" sets off nothing. Question 3 on the review sheet asks what should happen.
 - **Other languages.** The wording can be translated, but three things need their own work in each language: the red-flag words, the checks on the AI's answers, and the AI coach's standing instructions. See "How to add another language" in [health-content/README.md](health-content/README.md).
 
 ---
@@ -379,7 +427,7 @@ Know these before launch.
 
 ### 21. Sources seen only as a search summary
 
-The website blocked automated reading, so only a search-result summary was seen. Open each page in a normal browser and compare it with the app. On 9 December 2026 that was 9 of the 53 sources. The review sheet lists them under "Sources that need a second look".
+The website blocked automated reading, so only a search-result summary was seen. Open each page in a normal browser and compare it with the app. On 10 December 2026 that was 9 of the 82 sources. The review sheet lists them under "Sources that need a second look".
 
 | Source | What it was used for | What you need to do |
 | --- | --- | --- |
@@ -389,7 +437,7 @@ The website blocked automated reading, so only a search-result summary was seen.
 | HealthyWA, "High blood pressure" | A report that 180/110 is called very high | Open it and check. <https://healthywa.health.wa.gov.au/Articles/F_I/High-blood-pressure> |
 | 24-hour movement guidelines (March 2026) | The activity wording | Item 18 |
 | Australian Dietary Guidelines (2013) | General eating ideas | Item 19 |
-| "Assessing Fitness to Drive", 2022 edition (Austroads) | The driver medical checklist | Check the checklist with a GP who does commercial driver medicals. <https://austroads.gov.au/publications/assessing-fitness-to-drive/ap-g56> |
+| "Assessing Fitness to Drive", 2022 edition (Austroads) | The driver medical checklist. Since the evidence review, also the two lines about licences in the snore check | Check the checklist with a GP who does commercial driver medicals. Check the licence lines word for word ([item 31](#31-what-the-app-says-about-licences)). <https://austroads.gov.au/publications/assessing-fitness-to-drive/ap-g56> |
 | How often fatigue-accredited drivers need a medical | One reported example: every 3 years up to age 49, every year from 50 | Nothing to fix. The app states no interval: the driver types in their own date. Keep it that way unless a source is confirmed. |
 | Healthy Heads in Trucks & Sheds | An industry wellbeing program | The app does not list it, because no phone line could be confirmed. Decide whether to add it once checked. |
 
@@ -412,7 +460,9 @@ No source was read for these. Treat each as a lead to check, not a fact.
 - **Sleep for people aged 65 and over.** No separate figure was confirmed. A figure of 7 to 8 hours was seen in a search summary only. The app uses 7 to 9 hours for all adults.
 - **Checked blood pressure monitors.** healthdirect says to use a monitor that has been validated, and points to a list kept by the Menzies Institute. That list was not opened. The app says to use an upper-arm cuff, not a wrist or finger monitor. Decide whether to add "use a validated monitor" and a link.
 - **TIACS.** Its number and hours were read on two pages (Lifeline's directory and healthdirect). Its own website was not opened.
-- **Websites that would not open:** health.gov.au, eatforhealth.gov.au, tga.gov.au, austroads.gov.au, nhvr.gov.au, oaic.gov.au, diabetesaustralia.com.au, and the Heart Foundation's document store, which holds the full 2016 blood pressure guideline and its home blood pressure guide.
+- **Websites that would not open:** health.gov.au, eatforhealth.gov.au, tga.gov.au, austroads.gov.au, nhvr.gov.au, oaic.gov.au, and the Heart Foundation's document store, which holds the full 2016 blood pressure guideline and its home blood pressure guide. On 10 December 2026 these would not open either: ntc.gov.au (the National Transport Commission), transport.vic.gov.au, racgp.org.au, act.gov.au, monash.edu and unisa.edu.au.
+- **Research papers.** Sixteen papers sit behind the "Why it is built this way" page and the new parts. Eight were read in full. For the other eight, only the published summary was read. The list of sources in the review sheet says which. ([item 35](#35-the-evidence-page-and-what-may-be-claimed))
+- **Coaching programs in Tasmania, the ACT and the Northern Territory** could not be confirmed. Drivers there are pointed to a national information line. ([item 34](#34-free-phone-coaching-the-numbers-and-the-rules))
 
 ### 24. Built but not yet tried for real
 
@@ -424,13 +474,16 @@ No source was read for these. Treat each as a lead to check, not a fact.
 - **The map on an old or cheap phone.** The map needs a graphics feature that nearly every phone has. Without it, the app shows the stops as a list. How smoothly the map moves on a slow phone was not measured.
 - **Street detail.** The switch was tested against a stand-in. No real street picture has been fetched, because the build machine may not reach that website.
 - **"Open in maps".** The link was checked, but not tapped on a real phone.
+- **The snore check and the GP list on the real server.** Their two new tables, with their locks, went through the same tests as the rest on a throwaway copy of the database. They have never run on your own project. The set-up button adds them when it is next pressed.
+- **The new parts with real drivers.** Nobody outside the build has used the snore check, the GP list or the "next up" card.
 
 ---
 
 ## Part 8. Keeping it current after launch
 
-- **Set a review date.** Web pages change. Every source was looked at on 9 December 2026.
-- **At every review:** check the phone numbers, the blood pressure guideline page, and every source the review sheet lists under "Sources that need a second look".
+- **Set a review date.** Web pages change. Every source was looked at on 9 or 10 December 2026.
+- **At every review:** check the phone numbers (the support lines and the six coaching services), the blood pressure guideline page, and every source the review sheet lists under "Sources that need a second look".
+- **When new research comes out:** update the "Why it is built this way" page. It should never claim more than the studies show.
 - **After any change to health content:** the changed section needs clinical review again. The app's checks enforce this (see [health-content/README.md](health-content/README.md)).
 - **After any change to what the AI is told:** update [AI-DATA.md](AI-DATA.md) and the consent wording. A test fails until the note and the code agree.
 - **When Supabase or Anthropic change their terms or prices:** read item 12 and item 14 again.
@@ -557,6 +610,112 @@ Added on 10 December 2026. What these parts are, and the choices made for them, 
 
 ---
 
+## Part 11. After the evidence review
+
+Added on 10 December 2026. What these parts are, and the choices made for them, is in [PLAN.md](PLAN.md), section 12. Each has its own off switch in `app.settings.ts`: `snoreCheck`, `gpList`, `longHaul`, `phoneCoaching` and `evidencePage`.
+
+### 30. The snore check: is it still "general wellbeing"?
+
+- **What the app does now:** Body check has a snore check. It asks five yes-or-no questions about snoring and tiredness. Any "yes" shows an amber light and the "See your GP" card. A "yes" to nodding off at the wheel shows a red light, the "See your GP soon" card and the "Sleepy? Stop and rest" card. "No" to everything shows no light, and says questions like these miss a lot of sleep apnoea. The screen says twice that it is not a test and not a diagnosis. It gives no score.
+- **Why it is there:** in one Australian study, a home sleep test found about 4 in 10 long-distance drivers were likely to have sleep apnoea, and fewer than 1 in 20 had been told.
+- **The risk:** the app's rule is "general wellbeing only, no diagnosis". Asking about the signs of a named condition sits close to that line, and may matter under the TGA's rules ([item 3](#3-is-the-app-a-medical-device-tga-rules)).
+- **What you need to do:**
+  1. Show the snore check to the regulatory adviser along with the other screens in item 3.
+  2. Have a GP or sleep physician answer questions 35 to 41 on the review sheet (section 20). The first is whether to use a tested questionnaire in place of our five questions. Those belong to other people and need permission.
+  3. Decide whether it stays in the public demo until both have looked. To take it out, set `snoreCheck` to `false` in `app.settings.ts`. The snoring tip in the shift tips, and the snore question the AI coach offers, are separate: they are in sections 11 and 8 of the review sheet.
+
+### 31. What the app says about licences
+
+Drivers fear that a sleep apnoea diagnosis costs them their licence. The app answers plainly, and makes no promise.
+
+- **What the app says,** under "What happens if I get checked?" in the snore check:
+  - "Licensing authorities look at each driver case by case and may ask for medical reports. A conditional licence is one option while sleep apnoea is being treated."
+  - "A long-term condition that may affect safe driving has to be reported to your state licensing authority. The rules differ by state. Your GP can explain what applies to you."
+- **What we found:** the two lines follow a Victorian Government health page and a New South Wales Government page, both opened and read on 10 December 2026. The national standard, "Assessing Fitness to Drive" (2022), would not open. Nor would the National Transport Commission's website or Transport Victoria's. No other state was checked.
+- **Left out:** the New South Wales page also says a licence may be varied, suspended or cancelled in some cases. The app does not say that. Question 40 on the review sheet asks whether it should.
+- **The AI coach** is told never to say what snoring or sleep apnoea could mean for a licence. It says that is one for the driver's GP.
+- **What you need to do:**
+  1. Check both lines word for word against the current national standard for commercial drivers, with a GP who does driver medicals.
+  2. Check that both lines are true in every state and territory.
+  3. Ask a lawyer whether the app should say anything at all about a driver's duty to report.
+
+### 32. The privacy promises the app now makes
+
+The review says drivers hold back when they think an employer or a licensing authority might see their health information. So the app now says who can see what, in one line, on the screens where it matters.
+
+- **What the app says:**
+  - Welcome screen: "Your numbers are yours. Your employer never sees them." "Not part of your driver medical." "Download or delete everything, any time."
+  - Consent screen and Privacy screen: "The app never sends anything to the doctor who does your medical, or to a licensing authority."
+  - Driver medical screen: "A reminder only. The app never sends anything to the doctor who does your medical, your employer or a licensing authority."
+  - Snore check: "Only you can see your result. The app never sends it to your employer, a licensing authority or a doctor."
+  - My GP list: "Only you can see this. The app never sends it to a GP, your employer or anyone else."
+- **Why they are true today:** nothing in the app sends health information to an employer, a doctor or a licensing authority. No employer or coach access exists yet. The two new tables are locked so only their owner can read them, and tests check that. The AI coach is not sent the snore check result or the GP list ([AI-DATA.md](AI-DATA.md)).
+- **Where "never" could be wrong:**
+  1. **A court or a regulator.** A subpoena, a court order or a regulator's notice could force whoever runs the service to hand over what the server holds. The app's words are about what the app does, not about what the law can require.
+  2. **The people who run the server.** "Only you can see it" means no other user of the app. Someone holding the server's master key can read the database. This was already true in Phase 1.
+  3. **Phase 2 (coaches).** The plan lets a coach see a driver's information if the driver says yes. The snore check and the GP list say "Only you", with no exception. So coaches must not see them, or the wording and the consent must change first.
+  4. **Phase 3 (fleets).** Company totals must leave out snore check results and GP list counts, even for groups of 10 or more. "Six drivers at this depot were told to see a GP about snoring" is the kind of total that could change how a depot is treated.
+- **What you need to do:** ask your privacy lawyer whether these promises can be made as written, and what the privacy policy must say beside them. Tell me the answer to question 14 in [Part 3](#part-3-open-questions-for-you) before Phase 2 is built.
+
+### 33. The GP list and the "next up" card
+
+- **What the app does now:** when a light says "see your GP", it goes on the driver's GP list, with their latest numbers and questions they could ask. The driver can tap "I've booked a visit", "I've been" or "Stop reminding me". Today shows one "next up" card at a time, and a GP reminder always comes first. Nothing on the list earns points.
+- **It adds no new health advice.** The list repeats what the lights already said. The safety cards still show with every red reading, whatever is on the list or put off.
+- **Every number is our own choice:** how long "Not now" lasts, when the app asks "Been to the GP yet?", and how long something stays quiet after "I've been". They are in sections 21 and 22 of the review sheet (questions 42 to 54).
+- **The lights behind it have not changed.** Whether a red light on weight or waist is the right message is still question 12 on the review sheet. With the GP list, those lights now also lead to a reminder.
+- **What you need to do:**
+  1. Have a GP answer questions 42 to 54.
+  2. Watch drivers use it. Is one card at a time right? Does "Been to the GP yet?" read as care, or as nagging?
+  3. Decide about reminders (question 13 in [Part 3](#part-3-open-questions-for-you)).
+
+### 34. Free phone coaching: the numbers and the rules
+
+- **What the app does now:** a screen under More, also linked from the GP list, lists free health coaching services that state governments pay for. Most are run for them by a health charity or a company. Each has a button to ring it. The app refers nobody and tells the services nothing.
+
+  | Where | Service | Number in the app |
+  | --- | --- | --- |
+  | New South Wales | Get Healthy Service | 1300 806 258 |
+  | Victoria | Life! program | 13 74 75 |
+  | Queensland | My health for life | 1800 006 445 |
+  | South Australia | Better Health Coaching Service | 1300 822 953 |
+  | Western Australia | Better Health Coaching Service | 1300 822 953 |
+  | Tasmania, ACT and Northern Territory | 1800PREVENT (Diabetes Australia), an information line | 1800 773 8368 |
+
+- **What we found:** each number was read on the service's own website on 10 December 2026. Each service has its own rules on who can join: age, weight, a risk score, where you live. The app gives one short line for each and says "Ring and ask". Programs for Tasmania, the ACT and the Northern Territory could not be confirmed. The Western Australian website gives two different sets of rules (row 14 under [Where sources disagree](#where-sources-disagree)).
+- **Not checked:** whether these services want to be listed in an app, whether a driver who lives in one state and works in another can join, and whether calls booked for set times suit drivers at all.
+- **What you need to do:**
+  1. Ring or look up every number again just before launch.
+  2. Ask each service whether it is happy to be listed, and how it handles drivers who are rarely home.
+  3. Have a clinician answer questions 55 to 60 on the review sheet (section 23).
+  - To take the screen out, set `phoneCoaching` to `false`.
+
+### 35. The evidence page and what may be claimed
+
+- **What the app does now:** "Why it is built this way", under Settings, sets out ten findings from studies of driver health programs, and what the app does about each. It says: "No app like this one has been proven to work."
+- **What we found:** the page started from the rapid evidence review done for this project (December 2026). Each figure was then checked against the paper's own published summary. Where the review and a paper differed, the page follows the paper. Sixteen papers are listed. Eight were read in full. For the other eight, only the summary was read.
+- **Be careful with two findings.** The "five times" crash figure comes from one United States trucking company where treatment was required by the employer. It is a look back at records, not a trial. The night-shift meal studies were of healthy young adults in a sleep laboratory, not truck drivers. The page says both.
+- **What you need to do:**
+  1. Check every "found" line against its paper (section 24 of the review sheet, questions 61 to 65). You know this research better than I do.
+  2. Keep all marketing inside what this page says. A claim that the app prevents, detects or treats anything would also matter under the TGA's rules ([item 3](#3-is-the-app-a-medical-device-tga-rules)).
+  3. Decide whether drivers should see the page, or only fleets and coaches. To take it out, set `evidencePage` to `false`.
+
+### 36. Measuring whether it works
+
+This is the honest gap. No trial has tested an app like this with Australian truck drivers.
+
+- **What the app does now:** nothing. It collects no usage statistics and measures no results. That was a privacy choice.
+- **What the studies suggest is worth measuring:** whether drivers keep using it past 6 and 12 months, because most programs had faded by then. Whether a red light leads to a GP visit, and a snore check to a sleep study and treatment. And who is missing: almost all the drivers studied were men at larger companies. The studies say little about women, owner-drivers, or drivers who speak a language other than English.
+- **What it would take:** a research plan, approval from a human research ethics committee, and a separate, clear consent from each driver for research use. None of that is built. The GP list ("booked", "been") could give counts, but only with that consent, and only ever as totals.
+- **What you need to do:** decide who would run an evaluation and when. Tell me before Phase 3, because the fleet portal is where group totals are built.
+
+### 37. Exercise: nothing harder without screening
+
+- **What the app does now:** one new routine, "Brisk bursts walk": five minutes of walking, with three short brisk bursts at an effort where "you can still talk". No routine in the app asks for a hard, out-of-breath effort. The others are stretches, an easy walk, slow squats and calf raises, and breathing.
+- **What we found:** a pilot study of 44 delivery drivers in Brisbane found one short, hard exercise session three times a week improved fitness. It began with supervision. The app has no supervision, so it does not copy it. Australian sources disagree on who should see a doctor before starting to exercise (row 13 under [Where sources disagree](#where-sources-disagree)).
+- **What you need to do:** have a physio or exercise physiologist answer questions 29 to 31 on the review sheet (section 14): whether to offer anything harder, and what screening should come first. A set of six screening questions exists (the Adult Pre-Exercise Screening System). It is other people's work and would need to be credited properly.
+
+---
+
 ## Later, not built
 
 You asked for these to be listed and not built: **wearables, voice mode, health check stations, and app store versions.**
@@ -564,5 +723,7 @@ You asked for these to be listed and not built: **wearables, voice mode, health 
 Also worth doing later: text-message sign-in, reminders (if drivers want them, and only when parked), an Australian-hosted route for the AI coach, real exercise videos, more languages, and password reset.
 
 Ideas that came with the upgrade: stops along a planned trip (it needs a route-planning service), opening hours and fuel prices at stops (they need a paid data feed), and letting drivers report a stop that has closed or changed.
+
+Ideas that came from the evidence review: home sleep test kits through a clinical partner, a one-page summary a driver can print for their GP, one opt-in reminder a day, workplace features for supervisors (inside the "groups of 10 or more" rule), and a research consent so the app can be properly evaluated.
 
 Still to come in the plan: **Phase 2** (coach console, challenges, the optional social feed) and **Phase 3** (fleet portal with group totals only, rewards).

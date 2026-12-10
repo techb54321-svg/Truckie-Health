@@ -1,0 +1,22 @@
+{
+  "tileHint": "Five quick questions about snoring and tiredness.",
+  "notDone": "Not done yet",
+  "start": "Start the check",
+  "startAgain": "Do the check again",
+  "stop": "Stop",
+  "questionOf": "Question {{number}} of {{total}}",
+  "resultTitle": "Your result",
+  "save": "Save my result",
+  "dontSave": "Close without saving",
+  "saveNote": "Only your result is saved. Your answers are not kept.",
+  "savedNote": "Saved. Your answers were not kept.",
+  "backToBody": "Back to Body check",
+  "pastTitle": "Past results",
+  "noPast": "No results yet.",
+  "deleteResult": "Delete this result",
+  "deleteTitle": "Delete this result?",
+  "repeat_one": "Worth doing again {{count}} month after {{date}}.",
+  "repeat_other": "Worth doing again {{count}} months after {{date}}.",
+  "pointsNote": "{{points}} points for doing the check, once a year. Never for the result.",
+  "privacy": "Only you can see your result. The app never sends it to your employer, a licensing authority or a doctor."
+}

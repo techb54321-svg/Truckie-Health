@@ -1,0 +1,24 @@
+{
+  "title": "My GP list",
+  "open": "Open my GP list",
+  "booked": "I've booked a visit",
+  "seen": "I've been",
+  "drop": "Stop reminding me",
+  "notYet": "Not yet",
+  "onListTitle": "On your list",
+  "bookedTag": "Booked",
+  "numbersTitle": "My numbers",
+  "noNumbers": "Nothing logged yet. Add your numbers in Body check.",
+  "toBody": "Open Body check",
+  "lastVisit": "You told the app you went to the GP on {{date}}.",
+  "dropTitle": "Stop these reminders?",
+  "dropText": "This clears your GP list. Your lights stay as they are. Something only comes back if a new reading is more serious, or after {{days}} days.",
+  "dropYes": "Yes, stop reminding me",
+  "noPoints": "No points for anything on this screen. Seeing a GP is not a game.",
+  "rowText": {
+    "open_one": "{{count}} thing to raise with your GP.",
+    "open_other": "{{count}} things to raise with your GP.",
+    "booked": "Visit booked. Take your numbers along.",
+    "empty": "Your numbers, ready to take to a check-up."
+  }
+}

@@ -97,6 +97,11 @@ test.describe('Big buttons', () => {
       '/settings/privacy',
       '/settings/ai-data',
       '/settings/about',
+      // Added after the evidence review. A screen that is switched off just shows Today again.
+      '/snore-check',
+      '/gp-list',
+      '/phone-coaching',
+      '/settings/evidence',
     ]
     for (const screen of screens) {
       await goTo(page, screen)
@@ -137,6 +142,34 @@ test.describe('Big buttons', () => {
       await page.getByRole('button', { name: new RegExp(`${words('diabetes.start')}|${words('diabetes.startAgain')}`) }).click()
       await expectBigButtons(page, 'the first diabetes question')
     }
+
+    if (appSettings.features.snoreCheck) {
+      const snore = content.snoreCheck
+      await goTo(page, '/snore-check')
+      await page.getByRole('button', { name: new RegExp(`^(${words('snore.start')}|${words('snore.startAgain')})$`) }).click()
+      await expectBigButtons(page, 'the first snore check question')
+      for (const question of snore.questions) {
+        await page.getByRole('radiogroup', { name: question.text }).getByRole('radio', { name: snore.answers.yes, exact: true }).click()
+      }
+      await expect(page.getByRole('heading', { level: 1, name: words('snore.resultTitle') })).toBeVisible()
+      await expectBigButtons(page, 'the snore check result')
+      await page.getByRole('button', { name: words('snore.save') }).click()
+      await expect(page.getByText(words('snore.savedNote'))).toBeVisible()
+      await expectBigButtons(page, 'the snore check result, once saved')
+    }
+
+    if (appSettings.features.gpList) {
+      // By now there is something on the list that is not booked, so every button on the screen shows.
+      await goTo(page, '/gp-list')
+      await expect(page.getByRole('heading', { level: 1, name: words('gp.title') })).toBeVisible()
+      await expectBigButtons(page, 'My GP list')
+      await page.getByRole('button', { name: words('gp.drop') }).click()
+      await expectBigButtons(page, 'the "Stop these reminders?" sheet')
+      await page.keyboard.press('Escape')
+      await goTo(page, '/')
+      await expect(page.getByRole('region', { name: words('today.nextUp.label') })).toBeVisible()
+      await expectBigButtons(page, 'Today with a GP reminder')
+    }
   })
 })
 
@@ -169,7 +202,7 @@ test.describe('Colours and text size', () => {
   test('nothing runs off the side of the screen, even with the biggest text', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('truckie.textSize', 'xl'))
     await enterDemo(page)
-    for (const screen of ['/', '/pitstop', '/lap', '/programs', '/food', '/body', '/coach', '/more', '/habits', '/progress', '/medical', '/roster', '/settings', '/settings/privacy']) {
+    for (const screen of ['/', '/pitstop', '/lap', '/programs', '/food', '/body', '/coach', '/more', '/habits', '/progress', '/medical', '/roster', '/settings', '/settings/privacy', '/snore-check', '/gp-list', '/phone-coaching', '/settings/evidence']) {
       await goTo(page, screen)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

@@ -10,7 +10,7 @@ import { DEMO_DB, TruckieDb, dbNameForUser, deleteLocalStore, deleteOtherUserSto
 import { seedDemo } from '../data/demo.ts'
 import { Repo } from '../data/repo.ts'
 import { SyncEngine, looksOnline, type SyncStatus } from '../data/sync.ts'
-import { clearMapChoices } from '../lib/prefs.ts'
+import { clearMapChoices, clearNotNow } from '../lib/prefs.ts'
 
 export type AppStatus = 'loading' | 'signedOut' | 'needsCode' | 'ready'
 export type AppMode = 'none' | 'demo' | 'user'
@@ -93,6 +93,7 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
   const showWelcome = useCallback(() => {
     // The next person on this phone starts fresh: street detail off, and the location question asked again.
     clearMapChoices()
+    clearNotNow()
     void navigateRef.current('/welcome', { replace: true })
     setSession(null)
     setMode('none')

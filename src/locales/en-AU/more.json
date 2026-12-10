@@ -20,6 +20,14 @@
     "title": "Driver medical",
     "text": "Countdown and get-ready checklist."
   },
+  "gpList": {
+    "title": "My GP list",
+    "text": "What to raise with your GP, and your numbers to take along."
+  },
+  "phoneCoaching": {
+    "title": "Free phone coaching",
+    "text": "Health coaching by phone, paid for by state governments."
+  },
   "roster": {
     "title": "Roster",
     "text": "Your usual week of shifts."

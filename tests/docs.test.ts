@@ -297,7 +297,21 @@ describe('The launch checklist keeps up with the review sheet and the map', () =
   })
 
   it('names the switches for the new parts, and they exist', () => {
-    for (const name of ['stopsMap', 'nearMe', 'onlineStreetDetail', 'pitStop', 'lapOfAustralia', 'animatedRoutines']) {
+    const switches = [
+      'stopsMap',
+      'nearMe',
+      'onlineStreetDetail',
+      'pitStop',
+      'lapOfAustralia',
+      'animatedRoutines',
+      // Added after the evidence review.
+      'snoreCheck',
+      'gpList',
+      'longHaul',
+      'evidencePage',
+      'phoneCoaching',
+    ]
+    for (const name of switches) {
       expect(appSettings.features, name).toHaveProperty(name)
       expect(checklist, name).toContain(`\`${name}\``)
       expect(read('PLAN.md'), name).toContain(`\`${name}\``)

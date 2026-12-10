@@ -115,6 +115,20 @@ export const TABLES: Record<PullTable, TableMap> = {
     key: ['id'],
     changedAt: 'updated_at',
   },
+  snoreChecks: {
+    remote: 'snore_checks',
+    owner: 'user_id',
+    columns: { ...SAME('id', 'outcome', 'deleted'), localDate: 'local_date', contentVersion: 'content_version', updatedAt: 'updated_at' },
+    key: ['id'],
+    changedAt: 'updated_at',
+  },
+  followUps: {
+    remote: 'follow_ups',
+    owner: 'user_id',
+    columns: { ...SAME('id', 'topic', 'status', 'deleted'), raisedOn: 'raised_on', statusOn: 'status_on', remindOn: 'remind_on', updatedAt: 'updated_at' },
+    key: ['id'],
+    changedAt: 'updated_at',
+  },
   coachMessages: {
     remote: 'coach_messages',
     owner: 'driver_id',
