@@ -2,7 +2,7 @@
 
 **Do not type on this page.** A script makes it from the files in the `health-content` folder, so anything typed here is lost the next time it is made. To change the content, see [README.md](README.md).
 
-**Where things stand:** 0 of 18 sections are marked "Clinically reviewed". 18 still need clinical review.
+**Where things stand:** 0 of 19 sections are marked "Clinically reviewed". 19 still need clinical review.
 
 ## How to review
 
@@ -58,10 +58,11 @@ The sources were looked at on 9 December 2026. Web pages change, so check again 
 | [12. Daily tasks](#12-daily-tasks) | `health-content/tasks.ts` | Needs clinical review | 11 | 2 | 0 | 1 |
 | [13. Habits](#13-habits) | `health-content/habits.ts` | Needs clinical review | 5 | 0 | 0 | 1 |
 | [14. 5-minute routines](#14-5-minute-routines) | `health-content/routines.ts` | Needs clinical review | 2 | 0 | 0 | 1 |
-| [15. Pit stop](#15-pit-stop) | `health-content/pit-stop.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
-| [16. Programs](#16-programs) | `health-content/programs.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
-| [17. Roadhouse and fast-food guide](#17-roadhouse-and-fast-food-guide) | `health-content/food-guide.ts` | Needs clinical review | 3 | 1 | 0 | 1 |
-| [18. The five health areas](#18-the-five-health-areas) | `health-content/areas.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
+| [15. Drawings for the 5-minute routines](#15-drawings-for-the-5-minute-routines) | `health-content/routine-pictures.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
+| [16. Pit stop](#16-pit-stop) | `health-content/pit-stop.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
+| [17. Programs](#17-programs) | `health-content/programs.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
+| [18. Roadhouse and fast-food guide](#18-roadhouse-and-fast-food-guide) | `health-content/food-guide.ts` | Needs clinical review | 3 | 1 | 0 | 1 |
+| [19. The five health areas](#19-the-five-health-areas) | `health-content/areas.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
 
 Counting each source once, 53 sources are used. Opened and read: 43. Search summary only: 9. Not opened: 0. Placeholder: 1. The full list is at the end of this sheet.
 
@@ -96,9 +97,9 @@ Counting each source once, 53 sources are used. Opened and read: 43. Search summ
 | 23 | [11. Shift tips: meal timing and sleep](#11-shift-tips-meal-timing-and-sleep) | Decision needed | **DECIDE 2 (main sleep on night shift):** both sources say to sleep just before work if you can, rather than straight after the shift. Is that realistic advice for drivers? |
 | 24 | [11. Shift tips: meal timing and sleep](#11-shift-tips-meal-timing-and-sleep) | Decision needed | **DECIDE 3 (caffeine):** healthdirect says caffeine can raise blood pressure in people who have high blood pressure. The caffeine tips in the app are about timing only (for example coffee early in the shift, and none in the 6 hours before sleep), with no amounts. Should they carry a line for drivers with high blood pressure? |
 | 25 | [12. Daily tasks](#12-daily-tasks) | Decision needed | **DECIDE:** the Heart Foundation says a Heart Health Check with a GP is covered by Medicare from age 45 (from 35 for people living with diabetes, and from 30 for First Nations peoples). The app does not mention it. Should a check-ups task or tip point drivers to it? |
-| 26 | [15. Pit stop](#15-pit-stop) | Decision needed | **DECIDE 1 (body not right):** if the driver answered "Not right" to "How does your body feel?" today, the pit stop offers only slow breathing in the seat, shows the "body not right" safety card again, and gives no button for the other routines. Is that the right call? |
-| 27 | [15. Pit stop](#15-pit-stop) | Decision needed | **DECIDE 2 (tough day):** if the driver answered "Struggling" to the Mind check-in today, the pit stop offers slow breathing first. The driver can still swap to another routine. Is that the right call? |
-| 28 | [17. Roadhouse and fast-food guide](#17-roadhouse-and-fast-food-guide) | Decision needed | **DECIDE:** the guide names real businesses and gives their food a green, amber or red light. The app is not connected to, or endorsed by, any of them. This is a legal question, not a clinical one: is naming them acceptable, or should the guide use general names only (such as "any servo")? |
+| 26 | [16. Pit stop](#16-pit-stop) | Decision needed | **DECIDE 1 (body not right):** if the driver answered "Not right" to "How does your body feel?" today, the pit stop offers only slow breathing in the seat, shows the "body not right" safety card again, and gives no button for the other routines. Is that the right call? |
+| 27 | [16. Pit stop](#16-pit-stop) | Decision needed | **DECIDE 2 (tough day):** if the driver answered "Struggling" to the Mind check-in today, the pit stop offers slow breathing first. The driver can still swap to another routine. Is that the right call? |
+| 28 | [18. Roadhouse and fast-food guide](#18-roadhouse-and-fast-food-guide) | Decision needed | **DECIDE:** the guide names real businesses and gives their food a green, amber or red light. The app is not connected to, or endorsed by, any of them. This is a legal question, not a clinical one: is naming them acceptable, or should the guide use general names only (such as "any servo")? |
 
 ### Sources that need a second look
 
@@ -113,7 +114,7 @@ These could not be opened, are about to change, disagree with another source, or
 | [Waist measurement and heart health](https://www.heartfoundation.org.au/your-heart/waist-measurement) | Opened and read | CONFLICT at the boundary. This page says "over" 94 cm (men) and 80 cm (women). healthdirect says 94 cm and 80 cm "or more". The app follows healthdirect. | section 4 |
 | [Shift Work](https://www.sleephealthfoundation.org.au/sleep-disorders/shift-work) | Opened and read | CONFLICTS. This page compares 24 hours awake to a blood alcohol level of 0.08; the same publisher's drowsy driving page says 0.10. The app uses neither figure. It also says 15 minutes is the best nap length, where other pages say 15 to 20. | sections 11, 12 |
 | [Australian 24-Hour Movement Guidelines for adults (18 to 64 years) and older adults (65 years and over), March 2026](https://www.health.gov.au/topics/physical-activity/24-hour-movement-guidelines-for-all-australians/recommendations-for-adults-18-to-64-years) | Search summary only | NEW in March 2026. The official page could not be opened, so the exact wording is not confirmed. Only third-party summaries were seen. | section 12 |
-| [Australian Dietary Guidelines (2013)](https://www.eatforhealth.gov.au) | Search summary only | ABOUT TO CHANGE. Not opened. A revised draft was reported out for public consultation in December 2026. The 2013 edition stays current until the new one is final. | sections 11, 12, 17 |
+| [Australian Dietary Guidelines (2013)](https://www.eatforhealth.gov.au) | Search summary only | ABOUT TO CHANGE. Not opened. A revised draft was reported out for public consultation in December 2026. The 2013 edition stays current until the new one is final. | sections 11, 12, 18 |
 | [The Australian Type 2 Diabetes Risk Assessment Tool (AUSDRISK)](https://www.health.gov.au/resources/apps-and-tools/the-australian-type-2-diabetes-risk-assessment-tool-ausdrisk) | Search summary only | PERMISSION NEEDED. The page could not be opened, so the question wording, the score bands and the copyright statement are NOT confirmed word for word. Reported: the Commonwealth holds the copyright, prefers people to link to its website, and asks anyone who wants to reproduce the tool to contact the department (AUSDRISK enquiries: https://www.health.gov.au/contacts/ausdrisk-enquiries). | section 7 |
 | [AUSDRISK: PDF version of the questionnaire](https://www.health.gov.au/sites/default/files/2025-03/the-australian-type-2-diabetes-risk-assessment-tool-ausdrisk-pdf-version.pdf) | Search summary only | The official form. Could not be opened. Every question, option and point value in the app must be checked against this form, word for word, before launch. | section 7 |
 | [Heart attack](https://www.healthdirect.gov.au/conditions/heart-diseases/heart-attack) | Opened and read | CONFLICT. This page says call 000 if symptoms are severe, getting worse or last longer than 10 minutes. The Heart Foundation says call straight away. The app says call now. This page also gives aspirin advice, which is NOT used (the app gives no medicine advice). | sections 1, 2 |
@@ -1163,105 +1164,166 @@ A driver can have up to 5 habits going at once, and ticks them off each day.
 
 #### Loosen up after a long drive
 
-Area: Move. Where: Standing beside the truck. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet (placeholder drawings).
+Area: Move. Where: Standing beside the truck. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet. Each step shows a moving drawing.
 
-| # | Step | Instruction | Seconds |
-| --- | --- | --- | --- |
-| 1 | March on the spot | Lift your knees and swing your arms. Easy pace. | 60 |
-| 2 | Shoulder rolls | Roll both shoulders back 10 times, then forward 10 times. | 45 |
-| 3 | Hip circles | Hands on hips. Make slow, big circles. Swap direction halfway. | 60 |
-| 4 | Calf raises | Hold the truck for balance. Rise up on your toes, then lower slowly. | 60 |
-| 5 | Chest opener | Clasp your hands behind your back. Gently lift and open your chest. | 45 |
-| 6 | Shake it out | Shake out your arms and legs. Take three slow breaths. | 30 |
+| # | Step | Instruction | Seconds | Drawing |
+| --- | --- | --- | --- | --- |
+| 1 | March on the spot | Lift your knees and swing your arms. Easy pace. | 60 | `march` |
+| 2 | Shoulder rolls | Roll both shoulders back 10 times, then forward 10 times. | 45 | `shoulders` |
+| 3 | Hip circles | Hands on hips. Make slow, big circles. Swap direction halfway. | 60 | `hips` |
+| 4 | Calf raises | Hold the truck for balance. Rise up on your toes, then lower slowly. | 60 | `calves` |
+| 5 | Chest opener | Clasp your hands behind your back. Gently lift and open your chest. | 45 | `chest` |
+| 6 | Shake it out | Shake out your arms and legs. Take three slow breaths. | 30 | `shake` |
 
 #### Neck and shoulders, in the seat
 
-Area: Move. Where: In the driver's seat, parked with the engine off. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet (placeholder drawings).
+Area: Move. Where: In the driver's seat, parked with the engine off. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet. Each step shows a moving drawing.
 
-| # | Step | Instruction | Seconds |
-| --- | --- | --- | --- |
-| 1 | Sit tall | Feet flat. Grow tall through the top of your head. Drop your shoulders. | 30 |
-| 2 | Ear to shoulder | Slowly tip your ear towards your shoulder. Hold, then swap sides. | 60 |
-| 3 | Look left, look right | Turn your head slowly to look over each shoulder. 5 times each side. | 60 |
-| 4 | Shoulder squeeze | Squeeze your shoulder blades together. Hold for 5, let go. 8 times. | 60 |
-| 5 | Reach up | Link your fingers and push your palms to the roof. Hold and breathe. | 45 |
-| 6 | Wrist circles | Circle your wrists 10 times each way. Open and close your hands. | 45 |
+| # | Step | Instruction | Seconds | Drawing |
+| --- | --- | --- | --- | --- |
+| 1 | Sit tall | Feet flat. Grow tall through the top of your head. Drop your shoulders. | 30 | `sit-tall` |
+| 2 | Ear to shoulder | Slowly tip your ear towards your shoulder. Hold, then swap sides. | 60 | `neck-side` |
+| 3 | Look left, look right | Turn your head slowly to look over each shoulder. 5 times each side. | 60 | `neck-turn` |
+| 4 | Shoulder squeeze | Squeeze your shoulder blades together. Hold for 5, let go. 8 times. | 60 | `squeeze` |
+| 5 | Reach up | Link your fingers and push your palms to the roof. Hold and breathe. | 45 | `reach` |
+| 6 | Wrist circles | Circle your wrists 10 times each way. Open and close your hands. | 45 | `wrists` |
 
 #### Lower back reset
 
-Area: Move. Where: Standing beside the truck. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet (placeholder drawings).
+Area: Move. Where: Standing beside the truck. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet. Each step shows a moving drawing.
 
-| # | Step | Instruction | Seconds |
-| --- | --- | --- | --- |
-| 1 | Stand tall | Feet apart. Soften your knees. Take three slow breaths. | 30 |
-| 2 | Gentle back bends | Hands on your lower back. Lean back a little, then return. 8 times. | 60 |
-| 3 | Knee hugs | Hold the truck. Lift one knee and hug it in. Hold, then swap. | 60 |
-| 4 | Side reach | Reach one arm overhead and lean to the side. Hold, then swap. | 60 |
-| 5 | Hip hinge | Hands on thighs. Push your hips back with a flat back. Stand up. 8 times. | 60 |
-| 6 | Easy walk | Walk a slow lap of the truck. | 30 |
+| # | Step | Instruction | Seconds | Drawing |
+| --- | --- | --- | --- | --- |
+| 1 | Stand tall | Feet apart. Soften your knees. Take three slow breaths. | 30 | `stand` |
+| 2 | Gentle back bends | Hands on your lower back. Lean back a little, then return. 8 times. | 60 | `back-bend` |
+| 3 | Knee hugs | Hold the truck. Lift one knee and hug it in. Hold, then swap. | 60 | `knee-hug` |
+| 4 | Side reach | Reach one arm overhead and lean to the side. Hold, then swap. | 60 | `side-reach` |
+| 5 | Hip hinge | Hands on thighs. Push your hips back with a flat back. Stand up. 8 times. | 60 | `hinge` |
+| 6 | Easy walk | Walk a slow lap of the truck. | 30 | `walk` |
 
 #### Strong legs
 
-Area: Move. Where: Standing beside the truck. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet (placeholder drawings).
+Area: Move. Where: Standing beside the truck. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet. Each step shows a moving drawing.
 
-| # | Step | Instruction | Seconds |
-| --- | --- | --- | --- |
-| 1 | Warm up | March on the spot. | 45 |
-| 2 | Squats | Hold the truck for balance. Sit back like sitting on a chair. Stand up. Go slow. | 60 |
-| 3 | Rest | Shake out your legs. Breathe. | 30 |
-| 4 | Calf raises | Rise up on your toes, then lower slowly. | 60 |
-| 5 | Squats again | Same as before. Only as low as feels comfortable. | 60 |
-| 6 | Thigh stretch | Hold the truck. Bend one knee and bring your heel towards your backside. Swap. | 45 |
+| # | Step | Instruction | Seconds | Drawing |
+| --- | --- | --- | --- | --- |
+| 1 | Warm up | March on the spot. | 45 | `march` |
+| 2 | Squats | Hold the truck for balance. Sit back like sitting on a chair. Stand up. Go slow. | 60 | `squat` |
+| 3 | Rest | Shake out your legs. Breathe. | 30 | `shake` |
+| 4 | Calf raises | Rise up on your toes, then lower slowly. | 60 | `calves` |
+| 5 | Squats again | Same as before. Only as low as feels comfortable. | 60 | `squat` |
+| 6 | Thigh stretch | Hold the truck. Bend one knee and bring your heel towards your backside. Swap. | 45 | `quad` |
 
 #### 5-minute walk loop
 
-Area: Move. Where: Standing beside the truck. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet (placeholder drawings).
+Area: Move. Where: Standing beside the truck. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet. Each step shows a moving drawing.
 
-| # | Step | Instruction | Seconds |
-| --- | --- | --- | --- |
-| 1 | Easy pace | Walk a loop of the parking bay. Stay well clear of moving vehicles. | 60 |
-| 2 | Pick it up | Walk a bit faster. You should still be able to talk. | 120 |
-| 3 | Swing your arms | Keep the pace. Let your arms swing. | 60 |
-| 4 | Slow down | Ease back to a stroll. Take slow breaths. | 60 |
+| # | Step | Instruction | Seconds | Drawing |
+| --- | --- | --- | --- | --- |
+| 1 | Easy pace | Walk a loop of the parking bay. Stay well clear of moving vehicles. | 60 | `walk` |
+| 2 | Pick it up | Walk a bit faster. You should still be able to talk. | 120 | `walk-fast` |
+| 3 | Swing your arms | Keep the pace. Let your arms swing. | 60 | `walk-fast` |
+| 4 | Slow down | Ease back to a stroll. Take slow breaths. | 60 | `walk` |
 
 #### Calm breathing
 
-Area: Mind. Where: In the driver's seat, parked with the engine off. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet (placeholder drawings).
+Area: Mind. Where: In the driver's seat, parked with the engine off. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet. Each step shows a moving drawing.
 
-| # | Step | Instruction | Seconds |
-| --- | --- | --- | --- |
-| 1 | Get comfortable | Sit back. Rest your hands in your lap. Let your shoulders drop. | 30 |
-| 2 | Slow breaths | Breathe in through your nose for 4. Out through your mouth for 6. | 90 |
-| 3 | Notice | Notice five things you can see. Four you can hear. | 60 |
-| 4 | Slow breaths again | In for 4. Out for 6. Let each breath out be long and easy. | 90 |
-| 5 | Finish | Stretch your arms. Have a sip of water. | 30 |
+| # | Step | Instruction | Seconds | Drawing |
+| --- | --- | --- | --- | --- |
+| 1 | Get comfortable | Sit back. Rest your hands in your lap. Let your shoulders drop. | 30 | `sit-tall` |
+| 2 | Slow breaths | Breathe in through your nose for 4. Out through your mouth for 6. | 90 | `breathe` |
+| 3 | Notice | Notice five things you can see. Four you can hear. | 60 | `notice` |
+| 4 | Slow breaths again | In for 4. Out for 6. Let each breath out be long and easy. | 90 | `breathe` |
+| 5 | Finish | Stretch your arms. Have a sip of water. | 30 | `reach` |
 
 #### Wind down for sleep
 
-Area: Sleep. Where: In the sleeper. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet (placeholder drawings).
+Area: Sleep. Where: In the sleeper. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet. Each step shows a moving drawing.
 
-| # | Step | Instruction | Seconds |
-| --- | --- | --- | --- |
-| 1 | Set up | Curtains shut. Phone on silent. Cab cool. | 45 |
-| 2 | Stretch out | Lie on your back. Reach your arms overhead and point your toes. Let go. | 45 |
-| 3 | Knees side to side | Knees bent. Let them fall gently to one side, then the other. | 60 |
-| 4 | Tense and let go | Tense your feet for 5, let go. Work up: legs, belly, hands, shoulders, face. | 90 |
-| 5 | Slow breaths | Breathe in for 4, out for 6. Let your body go heavy. | 60 |
+| # | Step | Instruction | Seconds | Drawing |
+| --- | --- | --- | --- | --- |
+| 1 | Set up | Curtains shut. Phone on silent. Cab cool. | 45 | `bunk` |
+| 2 | Stretch out | Lie on your back. Reach your arms overhead and point your toes. Let go. | 45 | `lie-stretch` |
+| 3 | Knees side to side | Knees bent. Let them fall gently to one side, then the other. | 60 | `knee-roll` |
+| 4 | Tense and let go | Tense your feet for 5, let go. Work up: legs, belly, hands, shoulders, face. | 90 | `relax` |
+| 5 | Slow breaths | Breathe in for 4, out for 6. Let your body go heavy. | 60 | `breathe` |
 
 #### Wake up before a shift
 
-Area: Sleep. Where: Standing beside the truck. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet (placeholder drawings).
+Area: Sleep. Where: Standing beside the truck. Listed as 5 minutes; the steps add up to 5 min 0 s. No video yet. Each step shows a moving drawing.
 
-| # | Step | Instruction | Seconds |
-| --- | --- | --- | --- |
-| 1 | Light and water | Get into bright light. Drink a glass of water. | 45 |
-| 2 | March on the spot | Lift your knees. Swing your arms. | 60 |
-| 3 | Arm circles | Big slow circles forward, then back. | 45 |
-| 4 | Squats | Hold the truck. Sit back and stand up, 10 times. | 60 |
-| 5 | Brisk lap | Walk two quick laps of the truck. | 60 |
-| 6 | Check in | Still feel sleepy? Do not drive. Rest first. | 30 |
+| # | Step | Instruction | Seconds | Drawing |
+| --- | --- | --- | --- | --- |
+| 1 | Light and water | Get into bright light. Drink a glass of water. | 45 | `water` |
+| 2 | March on the spot | Lift your knees. Swing your arms. | 60 | `march` |
+| 3 | Arm circles | Big slow circles forward, then back. | 45 | `shoulders` |
+| 4 | Squats | Hold the truck. Sit back and stand up, 10 times. | 60 | `squat` |
+| 5 | Brisk lap | Walk two quick laps of the truck. | 60 | `walk-fast` |
+| 6 | Check in | Still feel sleepy? Do not drive. Rest first. | 30 | `stop` |
 
-## 15. Pit stop
+## 15. Drawings for the 5-minute routines
+
+- **File:** `health-content/routine-pictures.ts`
+- **Used for:** The moving stick-person drawing shown with each step of a routine.
+- **Status:** Needs clinical review
+- **Fingerprint:** `fa39e252` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+
+### Please check
+
+- Placeholder drawings made for the demo. The poses and timings do not come from a source.
+- Have a physio or exercise physiologist watch every drawing in the app and check it shows the movement safely: joint positions, how far the body leans or bends, and the speed.
+- Check each drawing against its step in the routines section. One drawing can be used by more than one step.
+- The "shoulders" drawing shows shoulder rolls. The "Arm circles" step uses the same drawing, so it does not show full arm circles.
+- The drawings show one side only for knee hugs and the thigh stretch. The words tell the driver to swap sides.
+- The "quad" drawing follows the words of its step: the heel lifts towards the backside and the free hand does not hold the foot. Say if the hand should hold the foot.
+- The "wrists" drawing is a side view, so the circling hand is seen tipping up and down inside a dotted ring.
+- The "reach" drawing is also used for the "Finish" step of the calm breathing routine. It does not show the sip of water.
+
+### Sources
+
+- **Placeholder written for the demo.** Truckie Health (not from a source). Placeholder. Made up for the demo.
+  - Note: Made-up demo content. Replace or check before real drivers use it.
+
+### What the app shows
+
+29 drawings. Each step of a routine shows one: a simple stick person that moves slowly from one position to the next, then starts again. The moving body part is drawn in the app's highlight colour. If the phone is set to reduce motion, or the routine is paused, the drawing stands still in its clearest position.
+
+The drawings cannot be printed on this sheet. Watch each one in the app (More, Programs, pick a routine) and check it against the words below. The names in the first column are the ones in the "Drawing" column of the routines section.
+
+| Drawing | What it is meant to show | View | One round takes | Positions | Used by these steps |
+| --- | --- | --- | --- | --- | --- |
+| `march` | Seen from the side. Marching on the spot: one knee lifts while the opposite arm swings forward, then the other side. | Standing, from the side | 3.2 s | 4 | Loosen up after a long drive: March on the spot<br>Strong legs: Warm up<br>Wake up before a shift: March on the spot |
+| `shoulders` | Seen from the side, close up. The shoulders roll in a slow circle: up, back, down and forward. | Standing, from the side | 4 s | 4 | Loosen up after a long drive: Shoulder rolls<br>Wake up before a shift: Arm circles |
+| `hips` | Seen from the front. Hands on hips, feet apart. The hips move round in a slow, big circle. | Standing, from the front | 5 s | 4 | Loosen up after a long drive: Hip circles |
+| `calves` | Seen from the side. One hand holds the truck. The heels lift so the body rises onto the toes, then lowers slowly. | Standing, from the side | 5.5 s | 2 | Loosen up after a long drive: Calf raises<br>Strong legs: Calf raises |
+| `chest` | Seen from the side. Hands clasped behind the back. The arms lift gently away from the body and the chest opens. | Standing, from the side | 6 s | 2 | Loosen up after a long drive: Chest opener |
+| `shake` | Seen from the front. The arms hang loose and shake. One foot is lifted and shaken too. | Standing, from the front | 0.9 s | 2 | Loosen up after a long drive: Shake it out<br>Strong legs: Rest |
+| `stand` | Seen from the front. Standing tall with the feet apart and the knees soft, breathing slowly. The ring on the chest grows with each breath in. | Standing, from the front | 9 s | 2 | Lower back reset: Stand tall |
+| `back-bend` | Seen from the side. Hands on the lower back. The body leans back a little, then returns to upright. | Standing, from the side | 5.5 s | 2 | Lower back reset: Gentle back bends |
+| `knee-hug` | Seen from the side. One hand holds the truck. One knee lifts and the other hand hugs it in towards the chest. | Standing, from the side | 7 s | 2 | Lower back reset: Knee hugs |
+| `side-reach` | Seen from the front. One arm reaches overhead and the body leans to the side. Back to the middle, then the other side. | Standing, from the front | 10 s | 4 | Lower back reset: Side reach |
+| `hinge` | Seen from the side. Hands on thighs. The hips push back and the body tips forward with a flat back, then stands up again. | Standing, from the side | 6 s | 2 | Lower back reset: Hip hinge |
+| `walk` | Seen from the side. Walking at an easy pace with relaxed arms. | Standing, from the side | 2.6 s | 4 | Lower back reset: Easy walk<br>5-minute walk loop: Easy pace<br>5-minute walk loop: Slow down |
+| `walk-fast` | Seen from the side. Walking briskly: longer steps, a slight lean forward, and bent arms that swing. | Standing, from the side | 1.8 s | 4 | 5-minute walk loop: Pick it up<br>5-minute walk loop: Swing your arms<br>Wake up before a shift: Brisk lap |
+| `squat` | Seen from the side. One hand holds the truck. The hips sit back and down as if onto a chair, then the legs push back up to standing. | Standing, from the side | 6 s | 2 | Strong legs: Squats<br>Strong legs: Squats again<br>Wake up before a shift: Squats |
+| `quad` | Seen from the side. One hand holds the truck. One knee bends so the heel comes up behind, towards the backside. The other leg stays straight. | Standing, from the side | 7 s | 2 | Strong legs: Thigh stretch |
+| `water` | Seen from the side, standing in the sun. The arm lifts a glass of water to the mouth to drink. | Standing, from the side | 6 s | 2 | Wake up before a shift: Light and water |
+| `stop` | Seen from the side, beside a red stop sign. The person is sleepy: the head nods forward and the shoulders slump. Too tired to drive. | Standing, from the side | 6 s | 2 | Wake up before a shift: Check in |
+| `sit-tall` | Seen from the side, in the driver's seat. From a slump, the back grows tall and the shoulders drop. Hands rest in the lap, feet flat. | In the driver's seat, from the side | 7 s | 2 | Neck and shoulders, in the seat: Sit tall<br>Calm breathing: Get comfortable |
+| `neck-side` | Seen from the front, close up. The head tips slowly so the ear moves towards the shoulder, comes back up, then tips to the other side. The shoulders stay down. | In the driver's seat, from the front | 9 s | 4 | Neck and shoulders, in the seat: Ear to shoulder |
+| `neck-turn` | Seen from the front, close up. The head turns slowly to look over one shoulder, comes back to the middle, then turns to look over the other. | In the driver's seat, from the front | 9 s | 4 | Neck and shoulders, in the seat: Look left, look right |
+| `squeeze` | Seen from the side, in the seat. Elbows bent. The elbows draw back so the shoulder blades squeeze together, then let go. | In the driver's seat, from the side | 6 s | 2 | Neck and shoulders, in the seat: Shoulder squeeze |
+| `reach` | Seen from the front, in the seat. Fingers linked, the hands rise in front of the body and the palms push up towards the roof. Then the arms come back down. | In the driver's seat, from the front | 7 s | 2 | Neck and shoulders, in the seat: Reach up<br>Calm breathing: Finish |
+| `wrists` | Seen from the side, in the seat, close up. Elbows bent, hands held up in front. The hands circle slowly at the wrist: up, round, down and round. The far hand is hidden behind the near one. | In the driver's seat, from the side | 4 s | 4 | Neck and shoulders, in the seat: Wrist circles |
+| `breathe` | Seen from the front, close up. Slow breathing. The ring grows for a count of 4 as the breath comes in, and shrinks for a count of 6 as it goes out. | Standing, from the front | 10 s | 2 | Calm breathing: Slow breaths<br>Calm breathing: Slow breaths again<br>Wind down for sleep: Slow breaths |
+| `notice` | Seen from the side, in the seat. The head looks slowly around at things to see (the dots), then stays still to listen (the curved lines by the ear). | In the driver's seat, from the side | 9 s | 3 | Calm breathing: Notice |
+| `bunk` | Seen from the side. Lying in the sleeper bunk with the arms resting by the sides. The curtain slides shut over the window. | Lying in the bunk, from the side | 8 s | 2 | Wind down for sleep: Set up |
+| `lie-stretch` | Seen from the side, lying on the back. The arms reach overhead and the toes point, making the body long. Then everything lets go. | Lying in the bunk, from the side | 8 s | 2 | Wind down for sleep: Stretch out |
+| `knee-roll` | Seen from above, lying on the back with the knees bent. Both knees fall gently to one side, come back to the middle, then fall to the other side. | Lying in the bunk, from above | 9 s | 4 | Wind down for sleep: Knees side to side |
+| `relax` | Seen from the side, lying on the back. A ring moves slowly up the body from the feet to the face, showing which part to tense and then let go. | Lying in the bunk, from the side | 12 s | 4 | Wind down for sleep: Tense and let go |
+
+## 16. Pit stop
 
 - **File:** `health-content/pit-stop.ts`
 - **Used for:** Which 5-minute routine the guided pit stop offers at the start of a shift, on a break and after a shift, and when it offers slow breathing in place of stretches.
@@ -1302,7 +1364,7 @@ Each rule looks at today's check-in. Rules are checked from the top and only the
 | "Not right" to "How does your body feel?" | Calm breathing | Not offered | You said your body does not feel right today. Leave the stretches. A few minutes of slow breathing in the seat is plenty. | See your GP |
 | "Struggling" to "How's your head today?" | Calm breathing | Still offered | You said today is a tough one. A few minutes of slow breathing is a good place to start. | None |
 
-## 16. Programs
+## 17. Programs
 
 - **File:** `health-content/programs.ts`
 - **Used for:** The list of programs a driver can pick, and which areas each program draws its daily tasks from.
@@ -1343,7 +1405,7 @@ Each program has a short pattern of days that repeats.
 | Eat well on the road | Day 1: Eat, Eat, Move<br>Day 2: Eat, Sleep, Mind<br>Day 3: Eat, Eat, Check-ups<br>Day 4: Eat, Move, Mind |
 | Know your numbers | Day 1: Check-ups, Eat, Move<br>Day 2: Check-ups, Sleep, Mind<br>Day 3: Check-ups, Move, Eat |
 
-## 17. Roadhouse and fast-food guide
+## 18. Roadhouse and fast-food guide
 
 - **File:** `health-content/food-guide.ts`
 - **Used for:** The searchable food guide with a traffic-light rating for each pick.
@@ -1535,7 +1597,7 @@ When a driver opens a fuel stop or service centre on the Stops map, the app offe
 
 Any other service centre: Roadhouses. Any other fuel stop: Servo shops.
 
-## 18. The five health areas
+## 19. The five health areas
 
 - **File:** `health-content/areas.ts`
 - **Used for:** Names and one-line descriptions of the five areas shown across the driver app.
@@ -1567,7 +1629,7 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
 
 - **Placeholder written for the demo.** Truckie Health (not from a source). Placeholder. Made up for the demo.
   - Note: Made-up demo content. Replace or check before real drivers use it.
-  - Used in: sections 2, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
+  - Used in: sections 2, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
 - **[Guideline for the diagnosis and management of hypertension in adults — 2016 (MJA 2016; 205 (2))](https://www.mja.com.au/journal/2016/205/2/guideline-diagnosis-and-management-hypertension-adults-2016).** Medical Journal of Australia. Opened and read on 9 December 2026. The page's own date: 2016.
   - Note: Summary of the Heart Foundation 2016 guideline. The category table and the thresholds for clinic and home readings were read here. It gives no numbers for a blood pressure emergency.
   - Used in: section 3
@@ -1629,17 +1691,17 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
   - Note: NEW in March 2026. The official page could not be opened, so the exact wording is not confirmed. Only third-party summaries were seen.
   - Used in: section 12
 - **[Balanced diet](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/balanced-diet).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Jan 2025.
-  - Used in: sections 8, 12, 13, 17
+  - Used in: sections 8, 12, 13, 18
 - **[Drinking water and your health](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/drinking-water-and-your-health).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Dec 2025.
   - Used in: sections 11, 12
 - **[Caffeine](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/caffeine).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Aug 2025.
   - Note: Its "cups of coffee" examples do not add up against its own table. If a caffeine amount is ever shown, use milligrams, not cups.
-  - Used in: section 17
+  - Used in: section 18
 - **[The best (and worst) drinks for heart health](https://www.heartfoundation.org.au/healthy-living/healthy-eating/heart-healthy-drinks).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
-  - Used in: sections 8, 12, 13, 17
+  - Used in: sections 8, 12, 13, 18
 - **[Australian Dietary Guidelines (2013)](https://www.eatforhealth.gov.au).** National Health and Medical Research Council (eatforhealth.gov.au). Search summary only, seen on 9 December 2026. The page itself was not opened.
   - Note: ABOUT TO CHANGE. Not opened. A revised draft was reported out for public consultation in December 2026. The 2013 edition stays current until the new one is final.
-  - Used in: sections 11, 12, 17
+  - Used in: sections 11, 12, 18
 - **[Tips for safe and responsible drinking](https://www.healthdirect.gov.au/healthy-living/alcohol-and-drugs/tips-for-safe-drinking).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Apr 2026.
   - Note: Gives the national advice (no more than 10 standard drinks a week and no more than 4 on any one day). The NHMRC guideline itself was not opened. No legal blood alcohol figure for heavy vehicle drivers was checked, and the app does not state one.
   - Used in: section 8
@@ -1721,7 +1783,8 @@ For a printed copy. To record a review in the app itself, see [README.md](README
 | 12. Daily tasks |  |  |  |
 | 13. Habits |  |  |  |
 | 14. 5-minute routines |  |  |  |
-| 15. Pit stop |  |  |  |
-| 16. Programs |  |  |  |
-| 17. Roadhouse and fast-food guide |  |  |  |
-| 18. The five health areas |  |  |  |
+| 15. Drawings for the 5-minute routines |  |  |  |
+| 16. Pit stop |  |  |  |
+| 17. Programs |  |  |  |
+| 18. Roadhouse and fast-food guide |  |  |  |
+| 19. The five health areas |  |  |  |

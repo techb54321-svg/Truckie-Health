@@ -27,6 +27,7 @@ import { Disclaimer, SafetyCardView } from '../../ui/SafetyCard.tsx'
 import { LapStrip } from '../lap/LapStrip.tsx'
 import { useLapWords } from '../lap/use-lap.ts'
 import { RoutineSafety, RoutineSteps } from '../programs/RoutineSteps.tsx'
+import { StepPicture } from '../programs/StepPicture.tsx'
 import { QuickCheckin } from '../today/QuickCheckin.tsx'
 import { TaskList, useTodayTasks } from '../today/TodayTasks.tsx'
 
@@ -186,6 +187,9 @@ export function PitStop() {
         {routine ? (
           <>
             <Card className="mt-4">
+              {routine.steps[0] ? (
+                <StepPicture picture={routine.steps[0].picture} decorative className="mb-3 block aspect-video w-full overflow-hidden rounded-xl bg-raised [--figure-bg:var(--c-raised)]" />
+              ) : null}
               <p className="text-2xl font-bold">{routine.name}</p>
               <p className="mt-1 text-muted">
                 {t(`programs.where.${routine.where}`)} · {t('programs.minutes', { count: routine.minutes })} · {t('pitstop.move.steps', { count: routine.steps.length })}

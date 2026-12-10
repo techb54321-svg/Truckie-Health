@@ -13,6 +13,7 @@ import { medical } from './medical.ts'
 import { pitStop } from './pit-stop.ts'
 import { programs } from './programs.ts'
 import { redFlags } from './red-flags.ts'
+import { routinePictures } from './routine-pictures.ts'
 import { routines } from './routines.ts'
 import { safety } from './safety.ts'
 import { shiftTips } from './shift-tips.ts'
@@ -37,6 +38,7 @@ export const content = {
   tasks,
   programs,
   routines,
+  routinePictures,
   pitStop,
   habits,
   shiftTips,

@@ -3,7 +3,7 @@
  * Steps move on by themselves, so the driver does not need to touch the phone mid-routine.
  * The routine screen and the pit stop both use it.
  */
-import { Check, ChevronLeft, ChevronRight, Pause, PersonStanding, Play, ShieldAlert } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Pause, Play, ShieldAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Content } from '../../../health-content/index.ts'
@@ -12,6 +12,7 @@ import { clock } from '../../lib/format.ts'
 import { Button } from '../../ui/Button.tsx'
 import { Card } from '../../ui/Card.tsx'
 import { ProgressBar } from '../../ui/Controls.tsx'
+import { StepPicture } from './StepPicture.tsx'
 
 export type Routine = Content['routines']['items'][number]
 
@@ -127,9 +128,8 @@ export function RoutineSteps({ routine, onFinished, onStop }: RoutineStepsProps)
       {step.video ? (
         <video key={step.video} src={step.video} controls playsInline muted loop autoPlay className="aspect-video w-full rounded-2xl bg-raised" />
       ) : (
-        <Card className="flex aspect-video w-full flex-col items-center justify-center gap-2 text-muted">
-          <PersonStanding aria-hidden className="size-16" />
-          <span className="text-sm">{t('programs.picturePlaceholder')}</span>
+        <Card className="aspect-video w-full shrink-0 overflow-hidden p-0!">
+          <StepPicture picture={step.picture} moving={running} className="block h-full w-full" />
         </Card>
       )}
 

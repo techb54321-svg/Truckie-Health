@@ -14,6 +14,7 @@ import { Button } from '../../ui/Button.tsx'
 import { useToast } from '../../ui/PointsToast.tsx'
 import { Screen } from '../../ui/Screen.tsx'
 import { RoutineSafety, RoutineSteps } from './RoutineSteps.tsx'
+import { StepPicture } from './StepPicture.tsx'
 
 type Phase = 'intro' | 'steps' | 'done'
 
@@ -58,11 +59,11 @@ export function RoutinePlayer() {
         <h2 className="mb-2 mt-6 text-lg font-bold">{t('programs.stepsTitle', { count: routine.steps.length })}</h2>
         <ol className="flex flex-col gap-2">
           {routine.steps.map((s, i) => (
-            <li key={s.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
-              <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-raised font-bold">
-                {i + 1}
+            <li key={s.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-2 pr-3">
+              <StepPicture picture={s.picture} decorative className="block aspect-video w-24 shrink-0 overflow-hidden rounded-xl bg-raised [--figure-bg:var(--c-raised)]" />
+              <span className="min-w-0 flex-1 font-bold">
+                {i + 1}. {s.title}
               </span>
-              <span className="min-w-0 flex-1 font-bold">{s.title}</span>
               <span className="shrink-0 text-muted tabular-nums">{clock(s.seconds)}</span>
             </li>
           ))}

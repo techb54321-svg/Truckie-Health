@@ -193,6 +193,25 @@ describe('The pit stop', () => {
     expect(within(card).getByText(words('today.pitStop.count', { done: 5, total: 5 }))).toBeInTheDocument()
   })
 
+  it('shows a drawing with every step of the stretch, and tells screen readers what it shows', async () => {
+    const user = await openToday('day')
+    await startPitStop(user, 'break')
+    await user.click(await screen.findByRole('button', { name: words('pitstop.checkin.skip') }))
+    await screen.findByRole('heading', { level: 1, name: words('pitstop.move.title') })
+    const routine = content.routines.items.find((r) => screen.queryByText(r.name) !== null)!
+    const shows = (picture: string) => (content.routinePictures.items as Record<string, { shows: string }>)[picture]!.shows
+    // The small picture on the card is for looks only: the words beside it already name the routine.
+    expect(screen.queryByRole('img', { name: shows(routine.steps[0]!.picture) })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: words('pitstop.move.start') }))
+    await screen.findByRole('timer')
+    for (const [i, step] of routine.steps.entries()) {
+      expect(screen.getByRole('heading', { level: 1, name: step.title })).toBeInTheDocument()
+      expect(screen.getByRole('img', { name: shows(step.picture) })).toBeInTheDocument()
+      if (i < routine.steps.length - 1) await user.click(screen.getByRole('button', { name: words('programs.nextStep') }))
+    }
+  })
+
   it('goes gently when the driver says their body does not feel right: slow breathing only, with the GP card', async () => {
     const user = await openToday('day')
     await startPitStop(user, 'break')

@@ -51,6 +51,8 @@ If you forget one of the first two, a test fails and tells you which command to 
 | `tasks.ts` | The small daily tasks. |
 | `habits.ts` | The habits a driver can pick. |
 | `routines.ts` | The 5-minute routines, step by step. |
+| `routine-pictures.ts` | The moving drawing for each routine step: what it shows, and the poses the stick person moves between. |
+| `pit-stop.ts` | The guided pit stop: which routines it offers at each point in a shift, and when it goes gently. |
 | `programs.ts` | The programs a driver can follow. |
 | `food-guide.ts` | The roadhouse and fast-food guide. |
 | `areas.ts` | The names of the five health areas. |

@@ -30,7 +30,7 @@
   "stepsTitle_one": "{{count}} step",
   "stepsTitle_other": "{{count}} steps",
   "stepOf": "Step {{step}} of {{total}}",
-  "picturePlaceholder": "Picture coming soon",
+  "pictureLabel": "A drawing of this move",
   "pause": "Pause",
   "resume": "Go",
   "previousStep": "Previous step",

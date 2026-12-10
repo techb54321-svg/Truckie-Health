@@ -641,11 +641,35 @@ function routinesLayout(f: Content['routines'], c: Content): string[] {
         `#### ${routine.name}`,
         '',
         ...para(
-          `Area: ${areaName(c, routine.area)}. Where: ${WHERE_WORDS[routine.where] ?? routine.where}. Listed as ${routine.minutes} minutes; the steps add up to ${Math.floor(seconds / 60)} min ${seconds % 60} s. ${video ? `Video: ${video}` : 'No video yet (placeholder drawings).'}`,
+          `Area: ${areaName(c, routine.area)}. Where: ${WHERE_WORDS[routine.where] ?? routine.where}. Listed as ${routine.minutes} minutes; the steps add up to ${Math.floor(seconds / 60)} min ${seconds % 60} s. ${video ? `Video: ${video}` : 'No video yet. Each step shows a moving drawing.'}`,
         ),
-        ...table(['#', 'Step', 'Instruction', 'Seconds'], routine.steps.map((step, i) => [i + 1, step.title, step.text, step.seconds])),
+        ...table(['#', 'Step', 'Instruction', 'Seconds', 'Drawing'], routine.steps.map((step, i) => [i + 1, step.title, step.text, step.seconds, `\`${step.picture}\``])),
       ]
     }),
+  ]
+}
+
+const SCENE_WORDS: Record<string, string> = {
+  'stand-side': 'Standing, from the side',
+  'stand-front': 'Standing, from the front',
+  'sit-side': "In the driver's seat, from the side",
+  'sit-front': "In the driver's seat, from the front",
+  'lie-side': 'Lying in the bunk, from the side',
+  'lie-above': 'Lying in the bunk, from above',
+}
+
+function routinePicturesLayout(f: Content['routinePictures'], c: Content): string[] {
+  const pictures: Record<string, { shows: string; scene: string; loop: number; poses: readonly unknown[] }> = f.items
+  const usedBy = (id: string): string[] => c.routines.items.flatMap((routine) => routine.steps.filter((step) => step.picture === id).map((step) => `${routine.name}: ${step.title}`))
+  return [
+    ...para(
+      `${Object.keys(pictures).length} drawings. Each step of a routine shows one: a simple stick person that moves slowly from one position to the next, then starts again. The moving body part is drawn in the app's highlight colour. If the phone is set to reduce motion, or the routine is paused, the drawing stands still in its clearest position.`,
+    ),
+    ...para('The drawings cannot be printed on this sheet. Watch each one in the app (More, Programs, pick a routine) and check it against the words below. The names in the first column are the ones in the "Drawing" column of the routines section.'),
+    ...table(
+      ['Drawing', 'What it is meant to show', 'View', 'One round takes', 'Positions', 'Used by these steps'],
+      Object.entries(pictures).map(([id, picture]) => [`\`${id}\``, picture.shows, SCENE_WORDS[picture.scene] ?? picture.scene, `${num(picture.loop)} s`, picture.poses.length, usedBy(id).join('<br>')]),
+    ),
   ]
 }
 
@@ -750,6 +774,7 @@ const SECTIONS: readonly Section[] = [
   section('tasks', 'health-content/tasks.ts', tasksLayout),
   section('habits', 'health-content/habits.ts', habitsLayout),
   section('routines', 'health-content/routines.ts', routinesLayout),
+  section('routinePictures', 'health-content/routine-pictures.ts', routinePicturesLayout),
   section('pitStop', 'health-content/pit-stop.ts', pitStopLayout),
   section('programs', 'health-content/programs.ts', programsLayout),
   section('foodGuide', 'health-content/food-guide.ts', foodGuideLayout),
