@@ -1,6 +1,7 @@
 /**
  * The pit stop and the lap of Australia, in a real phone browser:
  * one guided run from "Start pit stop" to the truck moving along the lap.
+ * Then the moving pictures that go with each step of a routine.
  */
 import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
@@ -91,5 +92,44 @@ test.describe('The pit stop', () => {
     await expect(page.getByRole('alert')).toBeVisible()
     await expect(page.getByText(content.routines.items.find((r) => r.id === rule.routine)!.name)).toBeVisible()
     await expect(page.getByRole('button', { name: words('pitstop.move.swap') })).toHaveCount(0)
+  })
+})
+
+test.describe('The moving pictures', () => {
+  const routine = content.routines.items[0]!
+  const shows = (picture: string) => (content.routinePictures.items as Record<string, { shows: string }>)[picture]!.shows
+
+  /** Opens the first routine and starts it. Gives back the drawing for its first step. */
+  async function play(page: Page) {
+    await enterDemo(page)
+    await goTo(page, `/routine/${routine.id}`)
+    await page.getByRole('button', { name: words('programs.startRoutine') }).click()
+    await expect(page.getByRole('timer')).toBeVisible()
+    const drawing = page.getByRole('img', { name: shows(routine.steps[0]!.picture) })
+    await expect(drawing).toBeVisible()
+    return drawing
+  }
+
+  test('the drawing moves while the routine plays, and stands still when it is paused', async ({ page }) => {
+    test.skip(!appSettings.features.animatedRoutines, 'The moving is switched off in app.settings.ts')
+    const drawing = await play(page)
+    const first = await drawing.innerHTML()
+    await expect.poll(() => drawing.innerHTML(), { timeout: 5000 }).not.toBe(first)
+
+    await page.getByRole('button', { name: words('programs.pause') }).click()
+    await expect(page.getByRole('button', { name: words('programs.resume'), exact: true })).toBeVisible()
+    const paused = await drawing.innerHTML()
+    await page.waitForTimeout(600)
+    expect(await drawing.innerHTML()).toBe(paused)
+  })
+
+  test('the drawing stands still when the phone is set to reduce motion, and the timer still counts', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const drawing = await play(page)
+    const timer = page.getByRole('timer')
+    const first = await drawing.innerHTML()
+    const time = await timer.innerText()
+    await expect.poll(() => timer.innerText(), { timeout: 5000 }).not.toBe(time)
+    expect(await drawing.innerHTML()).toBe(first)
   })
 })
