@@ -276,7 +276,7 @@ describe('The launch checklist keeps up with the review sheet and the map', () =
       11: 'Shift tips: meal timing and sleep',
       14: '5-minute routines',
       15: 'Drawings for the 5-minute routines',
-      16: 'Pit stop',
+      16: 'Guided stretch (pit stop)',
     }
     for (const [number, title] of Object.entries(meant)) expect(sheet, `The review sheet's section ${number} is no longer "${title}".`).toContain(heading(number, title))
   })

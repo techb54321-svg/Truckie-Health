@@ -42,6 +42,7 @@ import { Today } from '../features/today/Today.tsx'
 import { useOnline } from '../lib/online.ts'
 import { ToastProvider } from '../ui/PointsToast.tsx'
 import { AppStateProvider, useAppState } from './AppState.tsx'
+import { DemoChanged } from './DemoChanged.tsx'
 import { useConsents, useSettings } from './hooks.ts'
 import { TabsLayout } from './Layout.tsx'
 import { ParkedGate } from './ParkedGate.tsx'
@@ -139,6 +140,7 @@ function ReadyRoutes() {
       {/* Keeps the GP list in step with the lights, whichever screen is showing. */}
       <GpListKeeper />
       <ReadyScreens />
+      <DemoChanged />
     </>
   )
 }

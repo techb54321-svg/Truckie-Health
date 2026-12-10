@@ -2,8 +2,9 @@
  * The driver app with only the 2-minute starting check switched OFF in app.settings.ts
  * (startingCheck: false), and the rest of the new front door left on.
  *
- * A visitor to the demo can still start as a new driver, through the short set-up. The two
- * lights still show on Today. The checks are asked for by the "next up" card, as they were before.
+ * A visitor to the demo can still start as a new driver, through the short set-up. Today still
+ * leads with the day's steps, and the first check is offered as the one other thing under them.
+ * The two groups of lights are on Body check, with nothing checked yet.
  */
 import { render, screen, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
@@ -63,12 +64,22 @@ describe('With only the starting check switched off', () => {
     expect(screen.getByText(words('auth.demoFreshWarning'))).toBeInTheDocument()
     await agreeAndSetUp(user, { roster: 'day' })
 
-    // Today: the two lights are there, with nothing checked yet. No starting-checks card.
+    // Today: the day's steps first, with a word of welcome on the first day.
     expect(screen.getByText(words('common.demoStripFresh'))).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { level: 2, name: door.report.title })).toBeInTheDocument()
-    for (const goal of door.goals) expect(within(await screen.findByRole('button', { name: new RegExp(`^${goal.name}`) })).getByText(words('body.light.none'))).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: door.starting.title })).toBeNull()
-    // The snore check is asked for by the "next up" card instead.
-    expect(await screen.findByRole('heading', { level: 2, name: content.longHaul.yearly.snoreCheck.title })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: words('today.steps.title') })).toBeInTheDocument()
+    expect(screen.getByText(words('today.firstDay'))).toBeInTheDocument()
+    // The one other thing is the snore check, asked for on its own.
+    const card = within(await screen.findByRole('region', { name: words('today.oneMore.title') }))
+    expect(await card.findByRole('heading', { level: 3, name: content.snoreCheck.name })).toBeInTheDocument()
+    expect(card.getByText(door.starting.title)).toBeInTheDocument()
+    expect(card.getByText(content.longHaul.yearly.snoreCheck.text)).toBeInTheDocument()
+    // No lights on Today. They are on Body check, with nothing checked yet.
+    expect(screen.queryByRole('heading', { level: 2, name: door.report.title })).toBeNull()
+    await user.click(within(screen.getByRole('navigation', { name: words('nav.label') })).getByRole('link', { name: words('nav.body') }))
+    await screen.findByRole('heading', { level: 1, name: words('body.title') })
+    for (const goal of door.goals) {
+      const heading = within(await screen.findByRole('region', { name: goal.name })).getByRole('heading', { level: 2, name: goal.name }).parentElement!
+      expect(within(heading).getByText(words('body.light.none'))).toBeInTheDocument()
+    }
   })
 })

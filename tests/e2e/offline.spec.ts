@@ -2,7 +2,7 @@
  * Poor signal: once the app has been opened one time with signal, it opens and works with none.
  */
 import { expect, test } from '@playwright/test'
-import { goTo, openTab, park, parkedCheck, reopen, todayHeading, todayTasks, typeInto, words } from './helpers.ts'
+import { goTo, openTab, park, parkedCheck, reopen, todayHeading, todayTasks, typeInto, untickedTasks, words } from './helpers.ts'
 
 test.describe('No signal', () => {
   test('the app opens and keeps working with no signal, after one visit with signal', async ({ page, context }) => {
@@ -23,7 +23,8 @@ test.describe('No signal', () => {
     // The demo starts, and a tap is saved, all with no signal.
     await page.getByRole('button', { name: words('auth.tryDemo') }).click()
     await expect(todayHeading(page)).toBeVisible()
-    const task = todayTasks(page).nth(1)
+    const [place] = await untickedTasks(page)
+    const task = todayTasks(page).nth(place!)
     await task.click()
     await expect(task).toHaveAttribute('aria-pressed', 'true')
 
@@ -36,7 +37,7 @@ test.describe('No signal', () => {
     await goTo(page, '/programs')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
-    // A pit stop starts, and the lap of Australia has its map.
+    // The day's guided steps open, and the lap of Australia has its map.
     await goTo(page, '/pitstop')
     await expect(page.getByRole('button', { name: words('pitstop.leave') })).toBeVisible()
     await goTo(page, '/lap')
@@ -51,7 +52,7 @@ test.describe('No signal', () => {
     await reopen(page)
     await openTab(page, 'today')
     await expect(todayHeading(page)).toBeVisible()
-    await expect(todayTasks(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
+    await expect(todayTasks(page).nth(place!)).toHaveAttribute('aria-pressed', 'true')
 
     // Signal comes back: the "no signal" strip goes away.
     await context.setOffline(false)

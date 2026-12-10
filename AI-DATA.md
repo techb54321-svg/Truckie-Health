@@ -2,7 +2,7 @@
 
 This note answers one question in plain words: **when a driver uses the AI coach, what information goes to the AI company, and what never does?**
 
-Give this note to your privacy lawyer. It was written on 9 December 2026 for the Phase 1 build, and updated on 10 December 2026 when the Stops map, the pit stop and the lap of Australia were added. None of those changed what is sent to the AI. An automated test (`tests/docs.test.ts`) fails if this note and the code stop agreeing, so it cannot quietly go out of date.
+Give this note to your privacy lawyer. It was written on 9 December 2026 for the Phase 1 build, and updated on 10 December 2026 when the Stops map, the pit stop and the lap of Australia were added. None of those changed what is sent to the AI. Nor did the step-by-step layout that came later the same day. An automated test (`tests/docs.test.ts`) fails if this note and the code stop agreeing, so it cannot quietly go out of date.
 
 ## The short version
 

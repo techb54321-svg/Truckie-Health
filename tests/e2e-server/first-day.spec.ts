@@ -12,7 +12,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { devices, expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { checkinChip, checkinQuestion, goTo, leavePitStop, openCheckin, openTab, park, pointsFor, pointsOnToday, setUp, todayHeading, todayTasks, words } from '../e2e/helpers.ts'
+import { checkinChip, checkinQuestion, closeStep, dayCount, goTo, keptRows, openCheckin, openTab, park, pointsFor, pointsOnToday, setUp, todayHeading, todayTasks, words } from '../e2e/helpers.ts'
 
 const SERVER = process.env.TRUCKIE_TEST_SUPABASE_URL!
 const PUBLIC_KEY = process.env.TRUCKIE_TEST_SUPABASE_KEY!
@@ -119,7 +119,13 @@ test('a new driver signs up, saves to the server, sees it on a second phone, the
   await test.step('a ticked task and a check-in reach the server, with their points', async () => {
     await todayTasks(page).first().click()
     await expect(todayTasks(page).first()).toHaveAttribute('aria-pressed', 'true')
-    // The check-in is the pit stop's first step, and shows one question at a time, so the helpers
+    await expect(dayCount(page, 1)).toBeVisible()
+    // The small things are listed in the order of a shift, so the first one on the screen is not
+    // always the first of the program's three. The phone knows which one it was.
+    const ticked = (await keptRows(page, 'taskDone')).filter((row) => row.done === true)
+    expect(ticked).toHaveLength(1)
+    const slot = ticked[0]!.slot
+    // The check-in is step 1 of the day, and shows one question at a time, so the helpers
     // open it and tap the area first. They are the same helpers the ordinary phone-browser tests
     // use, so a change to the check-in is caught there too.
     const mind = content.checkins.items.find((i) => i.area === 'mind')!
@@ -128,13 +134,13 @@ test('a new driver signs up, saves to the server, sees it on a second phone, the
     const question = await checkinQuestion(page, mindName, mind.question)
     await question.getByRole('button').nth(2).click()
     await expect(checkinChip(page, mindName)).toHaveAccessibleName(words('today.checkin.chip', { area: mindName, answer: mind.options[3] }))
-    await leavePitStop(page)
+    await closeStep(page)
     await expect.poll(() => pointsOnToday(page)).toBe(pointsFor('task') + pointsFor('checkin'))
     await saveNow(page)
 
     await expectOnServer('profiles', 'display_name', [{ display_name: NAME }])
     await expectOnServer('consents', 'kind, granted', [{ kind: 'core', granted: true }])
-    await expectOnServer('task_done', 'slot, done', [{ slot: 1, done: true }])
+    await expectOnServer('task_done', 'slot, done', [{ slot, done: true }])
     await expectOnServer('checkins', 'area, value', [{ area: 'mind', value: 3 }])
     // The server works the points out for itself, and gets the same answer as the phone.
     await expect

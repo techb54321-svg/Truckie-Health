@@ -142,7 +142,13 @@ export const appSettings = {
      */
     onlineStreetDetail: true,
 
-    /** The guided "pit stop" on the Today screen: a stretch, the day's tasks and a check-in in one go. */
+    /**
+     * The two guided steps on the Today screen: step 1 (check in) and step 2 (stretch) each open
+     * a screen that walks the driver through it, and a finish screen shows what the day earned.
+     * (Drivers never see the words "pit stop". It is only this switch's name.)
+     * false = the check-in is answered on the Today screen itself, the day has no stretch step,
+     * and the day's tip shows on Today instead.
+     */
     pitStop: true,
 
     /** The lap of Australia: points move the driver along a real route around the country. */
@@ -158,14 +164,16 @@ export const appSettings = {
     snoreCheck: true,
 
     /**
-     * "My GP list": keeps track of what the app has suggested a GP visit about, with a
-     * reminder on the Today screen and the driver's latest numbers to take along.
+     * "My GP list": keeps track of what the app has suggested a GP visit about, and lays the
+     * visit out as four numbered steps (book, take your numbers, questions to ask, say when you
+     * have been). Its reminder is the first thing offered as Today's "one more thing".
      */
     gpList: true,
 
     /**
-     * Built for the long haul: the one "next up" card on the Today screen (first-week goal,
-     * welcome back, monthly service, yearly checks) and the "due" notes on Body check.
+     * Built for the long haul: the yearly checks and the monthly service, offered one at a time
+     * as Today's "one more thing"; the no-guilt welcome back after a break; the first-week goal
+     * on the stretch's finish screen; and the "due" notes on Body check.
      */
     longHaul: true,
 
@@ -180,15 +188,17 @@ export const appSettings = {
 
     /**
      * The starting check: when a driver first opens the app it asks about their last sleep and
-     * the snore check questions, shows "Where you stand", and suggests a program. After that a
-     * "Your starting checks" card on Today leads to the other three (diabetes risk, waist and
-     * blood pressure). false = set-up is only consent, the usual week and picking a program.
+     * the snore check questions, shows "Where you stand", and suggests a program. After that
+     * Today offers the other three one at a time, under "Your next check" (diabetes risk, waist
+     * and blood pressure). false = set-up is only consent, the usual week and picking a program.
      */
     startingCheck: true,
 
     /**
-     * "Where you stand" at the top of Today: one light for Sleep and one for Waist and heart.
-     * Each shows the worst light of the numbers in its group. Body check is grouped the same way.
+     * The two goals, Sleep and Waist and heart: Body check groups its numbers under them, and
+     * each group shows one light, the worst light of the numbers in it. The check-in also asks
+     * for last night's sleep hours with one tap. (The lights are on Body check, not on Today.)
+     * false = Body check is one plain list, and the check-in does not ask for hours.
      */
     whereYouStand: true,
 
@@ -198,6 +208,8 @@ export const appSettings = {
     /**
      * In a demo, lets a visitor start as a brand-new driver ("Start my 2-minute check") as well
      * as looking at the made-up driver. What they enter stays on their own phone and is never sent.
+     * It also asks someone who comes back to a demo an earlier version left on their phone, once,
+     * whether they want to start again from the beginning ("This demo has changed").
      * false = the demo only shows the made-up driver.
      */
     demoFreshStart: true,

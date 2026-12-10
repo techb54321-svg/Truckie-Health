@@ -4,14 +4,13 @@
  * Programs for drivers tend to work for a few months and then fade. So the app has a few
  * small things that keep going after the first burst: a first-week goal, a no-guilt
  * "welcome back", a monthly service for the body check numbers, and yearly checks.
- * Only ONE of them shows on the Today screen at a time (see nextUp).
+ * The Today screen asks for one check at a time (see oneMore in today-plan.ts).
  *
  * The numbers live in health-content/long-haul.ts. This file only applies them.
  * Like points, everything here is about taking part. Nothing looks at a health result.
  */
 import type { BodyEntry } from '../data/types.ts'
 import { daysBetween, isoWeek, type LocalDate } from './dates.ts'
-import type { FollowUpCard } from './follow-up.ts'
 import { BODY_MEASURES, type Award, type BodyMeasure } from './points.ts'
 
 /** The part of health-content/long-haul.ts this file needs. */
@@ -88,48 +87,4 @@ export function serviceDue(rules: LongHaulRules, entries: readonly BodyEntry[], 
     for (const e of entries) if (e.measure === measure && !e.deleted && (!last || e.localDate > last)) last = e.localDate
     return !last || daysBetween(last, today) >= rules.service.everyDays
   })
-}
-
-/** The one card shown near the top of the Today screen. */
-export type NextUp =
-  | { kind: 'gp'; card: FollowUpCard }
-  | { kind: 'welcome-back'; daysAway: number }
-  | { kind: 'snore-check' }
-  | { kind: 'first-week'; week: FirstWeek }
-  | { kind: 'diabetes-check' }
-  | { kind: 'service'; due: BodyMeasure[] }
-
-export type NextUpKind = NextUp['kind']
-
-export interface NextUpInput {
-  /** The GP reminder, already worked out (see follow-up.ts). */
-  gp: FollowUpCard | null
-  welcomeBack: { daysAway: number } | null
-  firstWeek: FirstWeek
-  snoreCheckDue: boolean
-  diabetesCheckDue: boolean
-  serviceDue: BodyMeasure[]
-  /** Cards the driver has put off with "Not now", and the day each one may come back. */
-  hiddenUntil: Partial<Record<NextUpKind, LocalDate>>
-  today: LocalDate
-}
-
-/**
- * Picks the one card to show, most important first:
- * a GP visit, then a welcome back, then the snore check, the first-week goal,
- * the diabetes check and the monthly service. null when there is nothing to show.
- */
-export function nextUp(input: NextUpInput): NextUp | null {
-  const hidden = (kind: NextUpKind) => {
-    const until = input.hiddenUntil[kind]
-    return until !== undefined && until > input.today
-  }
-  // The GP reminder has its own "Not now", kept with the GP list, so it is never hidden here.
-  if (input.gp) return { kind: 'gp', card: input.gp }
-  if (input.welcomeBack) return { kind: 'welcome-back', daysAway: input.welcomeBack.daysAway }
-  if (input.snoreCheckDue && !hidden('snore-check')) return { kind: 'snore-check' }
-  if (input.firstWeek.running) return { kind: 'first-week', week: input.firstWeek }
-  if (input.diabetesCheckDue && !hidden('diabetes-check')) return { kind: 'diabetes-check' }
-  if (input.serviceDue.length > 0 && !hidden('service')) return { kind: 'service', due: input.serviceDue }
-  return null
 }

@@ -11,19 +11,20 @@
 import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { agree, answerStartingCheck, goTo, keptRows, park, pickWeek, reopen, setUp, SNORE_ROW_FIELDS, startAsNew, storesOnPhone, todayHeading, todayTasks, welcomeMainButton, words } from './helpers.ts'
+import { agree, answerStartingCheck, dayCount, goTo, keptRows, mainButtons, nextStepCard, oneMore, openTab, park, pickWeek, reopen, setUp, SNORE_ROW_FIELDS, startAsNew, storesOnPhone, todayHeading, todayTasks, welcomeMainButton, words } from './helpers.ts'
 
 const f = appSettings.features
 const door = content.frontDoor
 const goalName = (id: 'sleep' | 'heart') => door.goals.find((g) => g.id === id)!.name
 const program = (id: string) => content.programs.items.find((p) => p.id === id)!
-/** The starting checks on offer. One that is switched off in app.settings.ts is left out. */
-const startingChecks = door.starting.order.filter((id) => id !== 'snore' || f.snoreCheck)
-const LIGHT_WORDS = new RegExp(['green', 'amber', 'red', 'none'].map((light) => words(`body.light.${light}`)).join('|'))
+/** The line beside a goal's name on Body check. It says how the goal's light stands. */
+function goalLight(page: Page, id: 'sleep' | 'heart') {
+  return page.getByRole('region', { name: goalName(id), exact: true }).getByRole('heading', { level: 2, name: goalName(id), exact: true }).locator('xpath=..')
+}
 
-/** One of the two tiles under "Where you stand" on Today: a button that starts with the goal's name and says how its light stands. */
-function tile(page: Page, id: 'sleep' | 'heart') {
-  return page.getByRole('button', { name: new RegExp(`^${goalName(id)}`) }).filter({ hasText: LIGHT_WORDS })
+/** The check Today offers as its one other thing, under "Your next check". */
+function nextCheck(page: Page, check: string) {
+  return oneMore(page).filter({ hasText: door.starting.title }).getByRole('heading', { level: 3, name: check, exact: true })
 }
 
 /** What the visitor's answers have left on the phone. */
@@ -92,20 +93,30 @@ test.describe('The 2-minute check, as a visitor to the demo', () => {
     await page.getByRole('button', { name: words('onboarding.program.start'), exact: true }).click()
     await expect(todayHeading(page)).toBeVisible()
 
-    // Today: the strip no longer says "fake data", and the two lights show what was just entered.
+    // Today: the strip no longer says "fake data", and the day starts at step 1.
     await expect(page.getByText(words('common.demoStripFresh'), { exact: true })).toBeVisible()
     await expect(page.getByText(words('common.demoStrip'), { exact: true })).toHaveCount(0)
-    if (f.whereYouStand) {
-      await expect(tile(page, 'sleep')).toContainText(words('body.light.red'))
-      await expect(tile(page, 'heart')).toContainText(words('body.light.none'))
-    }
-    // One starting check is asked for at a time. The ones just answered are counted as done.
-    const done = f.snoreCheck ? 2 : 1
-    const starting = page.getByRole('region', { name: door.starting.title })
-    await expect(starting.getByText(words('today.starting.count', { done, total: startingChecks.length }), { exact: true })).toBeVisible()
-    await expect(starting.getByRole('button', { name: words('common.notNow') })).toHaveCount(1)
+    await expect(page.getByText(words('today.firstDay'), { exact: true })).toBeVisible()
     await expect(todayTasks(page)).toHaveCount(3)
-    if (f.pitStop) await expect(page.getByRole('button', { name: words('today.pitStop.start') })).toBeVisible()
+    await expect(dayCount(page, 0)).toBeVisible()
+    if (f.pitStop) {
+      // Step 1 is opened up, on the screen without scrolling, and it holds the only main button.
+      await expect(nextStepCard(page, 'checkin').getByRole('button', { name: words('common.start'), exact: true })).toBeInViewport({ ratio: 1 })
+      await expect(mainButtons(page)).toHaveCount(1)
+    }
+    // One other thing is offered at a time. The snore answer said "see your GP", so that reminder comes first.
+    if (f.snoreCheck && f.gpList) {
+      await expect(oneMore(page).getByRole('button', { name: words('gp.open') })).toBeVisible()
+      await expect(oneMore(page)).toHaveCount(1)
+      await oneMore(page).getByRole('button', { name: words('common.notNow') }).click()
+    }
+    // Then one check at a time. The two just answered are done, so the next in line is on offer.
+    const next = f.snoreCheck ? words('body.measure.diabetes') : content.snoreCheck.name
+    await expect(nextCheck(page, next)).toBeVisible()
+    await expect(oneMore(page)).toHaveCount(1)
+    await expect(oneMore(page).getByRole('button', { name: words('common.notNow') })).toHaveCount(1)
+    // Whatever is on offer, step 1 keeps the one main button.
+    await expect(mainButtons(page)).toHaveCount(1)
 
     // On the phone: one sleep, and one snore result that holds no answers, only which result it was.
     expect((await kept(page)).sleep).toEqual([5])
@@ -113,13 +124,24 @@ test.describe('The 2-minute check, as a visitor to the demo', () => {
     expect(snoreRows).toHaveLength(f.snoreCheck ? 1 : 0)
     for (const row of snoreRows) expect(Object.keys(row).sort()).toEqual([...SNORE_ROW_FIELDS].sort())
 
+    // The lights for the two goals are on Body check, and they show what was just entered.
+    if (f.whereYouStand) {
+      await openTab(page, 'body')
+      await expect(goalLight(page, 'sleep')).toContainText(words('body.light.red'))
+      await expect(goalLight(page, 'heart')).toContainText(words('body.light.none'))
+      await openTab(page, 'today')
+    }
+
     // Closing the app and opening it again loses none of it.
     await reopen(page)
     await expect(todayHeading(page)).toBeVisible()
     await expect(page.getByText(words('common.demoStripFresh'), { exact: true })).toBeVisible()
-    await expect(starting.getByText(words('today.starting.count', { done, total: startingChecks.length }), { exact: true })).toBeVisible()
-    if (f.whereYouStand) await expect(tile(page, 'sleep')).toContainText(words('body.light.red'))
+    await expect(nextCheck(page, next)).toBeVisible()
     expect((await kept(page)).sleep).toEqual([5])
+    if (f.whereYouStand) {
+      await openTab(page, 'body')
+      await expect(goalLight(page, 'sleep')).toContainText(words('body.light.red'))
+    }
   })
 
   test('"Don\'t save" keeps nothing on the phone', async ({ page }) => {
@@ -132,9 +154,12 @@ test.describe('The 2-minute check, as a visitor to the demo', () => {
     await expect(todayHeading(page)).toBeVisible()
 
     expect(await kept(page)).toEqual({ sleep: [], snore: [] })
-    const starting = page.getByRole('region', { name: door.starting.title })
-    await expect(starting.getByText(words('today.starting.count', { done: 0, total: startingChecks.length }), { exact: true })).toBeVisible()
-    if (f.whereYouStand) await expect(tile(page, 'sleep')).toContainText(words('body.light.none'))
+    // Nothing was kept, so the first check in line is the one on offer.
+    await expect(nextCheck(page, words('body.measure.sleep'))).toBeVisible()
+    if (f.whereYouStand) {
+      await openTab(page, 'body')
+      await expect(goalLight(page, 'sleep')).toContainText(words('body.light.none'))
+    }
   })
 
   test('leaving the demo wipes what the visitor entered', async ({ page }) => {

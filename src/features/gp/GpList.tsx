@@ -1,13 +1,14 @@
 /**
- * My GP list: what the app has suggested seeing a GP about, the driver's latest numbers to
- * take along, and three buttons: "I've booked a visit", "I've been" and "Stop reminding me".
+ * My GP list: what the app has suggested seeing a GP about, and the visit laid out as four
+ * numbered steps: book a visit, take your numbers, questions you could ask, and tell the app
+ * when you have been. "Stop reminding me" sits under the steps.
  *
  * Nothing on this screen is new advice. It repeats what the lights on Body check already say.
  * Nothing here earns points, and nothing is sent to anyone. The wording and the timing live
  * in health-content/follow-up.ts.
  */
 import { CalendarCheck, ChevronRight, Lock, Phone, PhoneCall } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { appSettings } from '../../../app.settings.ts'
@@ -22,6 +23,7 @@ import { Lamp } from '../../ui/Lamp.tsx'
 import { cardForAction, Disclaimer, SafetyCardView } from '../../ui/SafetyCard.tsx'
 import { Screen } from '../../ui/Screen.tsx'
 import { Sheet } from '../../ui/Sheet.tsx'
+import { StepBadge } from '../../ui/StepBadge.tsx'
 import type { GpNumber } from './picture.ts'
 import { useGp } from './use-gp.ts'
 
@@ -61,6 +63,52 @@ export function GpList() {
     if (changed > 0) setJustSeen(true)
   }
 
+  // The driver's latest numbers, and who can see them.
+  const numbers = (
+    <>
+      {gp.numbers.length === 0 ? (
+        <div className="flex flex-col gap-3">
+          <p className="text-muted">{t('gp.noNumbers')}</p>
+          <Button variant="secondary" full onClick={() => navigate('/body')}>
+            {t('gp.toBody')}
+          </Button>
+        </div>
+      ) : (
+        <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface">
+          {gp.numbers.map((n) => (
+            <li key={n.topic} className="flex items-center gap-3 px-4 py-3">
+              <Lamp light={n.light} size="sm" />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-3 text-sm text-muted">
+                  <span>{label(n.topic)}</span>
+                  <span className="shrink-0">{agoLabel(n.date, today, t, i18n.language)}</span>
+                </span>
+                <span className="block font-bold">{reading(n)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-3 flex items-start gap-2 text-sm text-muted">
+        <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
+        {c.screen.privacy}
+      </p>
+    </>
+  )
+
+  /** One numbered step of the visit. */
+  const step = (number: number, title: string, body: ReactNode, state: { done?: boolean; next?: boolean; tag?: string } = {}) => (
+    <li className="rounded-2xl border border-line bg-surface p-4">
+      <div className="flex items-center gap-3">
+        <StepBadge number={number} done={state.done === true} next={state.next} />
+        <h3 className="min-w-0 flex-1 text-lg font-bold leading-tight">{title}</h3>
+        {state.tag ? <span className="shrink-0 rounded-full border border-brand px-3 py-1 text-sm font-bold">{state.tag}</span> : null}
+      </div>
+      {body ? <div className="mt-3">{body}</div> : null}
+    </li>
+  )
+  const booked = open.length === 0
+
   return (
     <Screen title={t('gp.title')} back>
       <p className="text-muted">{c.screen.intro}</p>
@@ -93,72 +141,59 @@ export function GpList() {
                   <span className="block font-bold">{x.info.name}</span>
                   {x.number ? <span className="block text-sm text-muted">{reading(x.number)}</span> : null}
                 </span>
-                {x.row.status === 'booked' ? <span className="shrink-0 rounded-full border border-brand px-3 py-1 text-sm font-bold">{t('gp.bookedTag')}</span> : null}
+                {x.row.status === 'booked' && !booked ? <span className="shrink-0 rounded-full border border-brand px-3 py-1 text-sm font-bold">{t('gp.bookedTag')}</span> : null}
               </li>
             ))}
           </ul>
 
-          <div className="mt-4 flex flex-col gap-3">
-            {open.length > 0 ? (
-              <Button size="xl" full icon={<CalendarCheck aria-hidden className="size-7" />} onClick={() => void repo.markFollowUps('booked', c)}>
-                {t('gp.booked')}
-              </Button>
-            ) : null}
-            <Button size={open.length > 0 ? 'lg' : 'xl'} variant={open.length > 0 ? 'secondary' : 'primary'} full onClick={() => void markSeen()}>
-              {t('gp.seen')}
-            </Button>
-            <Button variant="ghost" size="lg" full onClick={() => setDropping(true)}>
-              {t('gp.drop')}
-            </Button>
-          </div>
-
-          <SectionTitle>{c.screen.askTitle}</SectionTitle>
-          <Card>
-            <ul className="list-disc space-y-2 pl-5">
-              {onList.map((x) => (
-                <li key={x.topic}>{x.info.ask}</li>
-              ))}
-              <li>{c.screen.heartAsk}</li>
-              <li>{c.screen.alwaysAsk}</li>
-            </ul>
-          </Card>
+          {/* The visit, one step at a time. The next thing to do holds the screen's one main button. */}
+          <SectionTitle>{c.screen.steps.title}</SectionTitle>
+          <ol className="flex flex-col gap-2">
+            {step(
+              1,
+              c.screen.steps.book,
+              booked ? null : (
+                <Button size="xl" full icon={<CalendarCheck aria-hidden className="size-7" />} onClick={() => void repo.markFollowUps('booked', c)}>
+                  {t('gp.booked')}
+                </Button>
+              ),
+              { done: booked, next: !booked, tag: booked ? t('gp.bookedTag') : undefined },
+            )}
+            {step(2, c.screen.steps.numbers, numbers)}
+            {step(
+              3,
+              c.screen.askTitle,
+              <ul className="list-disc space-y-2 pl-5">
+                {onList.map((x) => (
+                  <li key={x.topic}>{x.info.ask}</li>
+                ))}
+                <li>{c.screen.heartAsk}</li>
+                <li>{c.screen.alwaysAsk}</li>
+              </ul>,
+            )}
+            {step(
+              4,
+              c.screen.steps.been,
+              <Button size={booked ? 'xl' : 'lg'} variant={booked ? 'primary' : 'secondary'} full onClick={() => void markSeen()}>
+                {t('gp.seen')}
+              </Button>,
+              { next: booked },
+            )}
+          </ol>
+          <Button className="mt-3" variant="ghost" size="lg" full onClick={() => setDropping(true)}>
+            {t('gp.drop')}
+          </Button>
         </>
       ) : (
-        <Card className="mt-3">
-          <p>{c.screen.empty}</p>
-          {lastSeen ? <p className="mt-2 text-sm text-muted">{t('gp.lastVisit', { date: formatDate(lastSeen, i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }) })}</p> : null}
-        </Card>
+        <>
+          <Card className="mt-3">
+            <p>{c.screen.empty}</p>
+            {lastSeen ? <p className="mt-2 text-sm text-muted">{t('gp.lastVisit', { date: formatDate(lastSeen, i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }) })}</p> : null}
+          </Card>
+          <SectionTitle>{t('gp.numbersTitle')}</SectionTitle>
+          {numbers}
+        </>
       )}
-
-      <SectionTitle>{t('gp.numbersTitle')}</SectionTitle>
-      {gp.numbers.length === 0 ? (
-        <Card className="flex flex-col gap-3">
-          <p className="text-muted">{t('gp.noNumbers')}</p>
-          <Button variant="secondary" full onClick={() => navigate('/body')}>
-            {t('gp.toBody')}
-          </Button>
-        </Card>
-      ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface">
-          {gp.numbers.map((n) => (
-            <li key={n.topic} className="flex items-center gap-3 px-4 py-3">
-              <Lamp light={n.light} size="sm" />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-baseline justify-between gap-3 text-sm text-muted">
-                  <span>{label(n.topic)}</span>
-                  <span className="shrink-0">{agoLabel(n.date, today, t, i18n.language)}</span>
-                </span>
-                <span className="block font-bold">{reading(n)}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <p className="mt-4 flex items-start gap-2 text-sm text-muted">
-        <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
-        {c.screen.privacy}
-      </p>
 
       <SectionTitle>{c.findGp.title}</SectionTitle>
       <Card>

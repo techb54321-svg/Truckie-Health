@@ -1,12 +1,13 @@
 /**
  * The demo, the way someone trying the app on their phone would use it:
- * the Today screen, one-tap check-ins, points, and getting your information out or wiped.
+ * the Today screen with its numbered steps, one-tap check-ins, points, and getting your
+ * information out or wiped.
  */
 import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { checkinChip, checkinQuestion, enterDemo, goTo, leavePitStop, openCheckin, pointsFor, pointsOnToday, reopen, storesOnPhone, todayHeading, todayTasks, words } from './helpers.ts'
+import { checkinChip, checkinQuestion, closeStep, dayCount, enterDemo, goTo, mainButtons, openCheckin, park, parkedCheck, pointsFor, pointsOnToday, reopen, storesOnPhone, todayHeading, todayTasks, untickedTasks, welcomeMainButton, words } from './helpers.ts'
 
 const areaName = (area: string) => content.areas.items.find((a) => a.id === area)!.name
 
@@ -15,14 +16,18 @@ test.describe('The demo driver', () => {
     await enterDemo(page)
   })
 
-  test('Today shows three small tasks, and a one-tap check-in for each health area is one tap away', async ({ page }) => {
+  test('Today is one numbered list with three small tasks, and a one-tap check-in for each health area is one tap away', async ({ page }) => {
     await expect(todayTasks(page)).toHaveCount(3)
+    // One list, one count, and never more than one main button.
+    await expect(page.getByRole('heading', { level: 2, name: words('today.steps.title') })).toBeVisible()
+    await expect(dayCount(page, 1)).toBeVisible()
+    await expect(mainButtons(page)).toHaveCount(1)
     // No calorie counting anywhere on the screen a driver sees every day.
     await expect(page.locator('main')).not.toContainText(/calorie|kilojoule/i)
     // Every screen in a demo says it is a demo.
     await expect(page.getByText(words('common.demoStrip'))).toBeVisible()
 
-    // The check-in is the pit stop's first step.
+    // The check-in is step 1.
     await openCheckin(page)
     const areas = content.areas.items.map((a) => a.id)
     expect(areas).toHaveLength(5)
@@ -39,34 +44,39 @@ test.describe('The demo driver', () => {
   test('one tap ticks a task and adds points, and it is all still there when the app is opened again', async ({ page }) => {
     const before = await pointsOnToday(page)
     expect(before).toBeGreaterThan(0)
-    const task = todayTasks(page).nth(1)
+    // The demo driver has ticked one of the three already.
+    const [place] = await untickedTasks(page)
+    const task = todayTasks(page).nth(place!)
     await expect(task).toHaveAttribute('aria-pressed', 'false')
 
     await task.click()
     await expect(task).toHaveAttribute('aria-pressed', 'true')
+    await expect(dayCount(page, 2)).toBeVisible()
     await expect.poll(() => pointsOnToday(page)).toBeGreaterThan(before)
     const after = await pointsOnToday(page)
 
     await reopen(page)
     await expect(todayHeading(page)).toBeVisible()
-    await expect(todayTasks(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
+    await expect(todayTasks(page).nth(place!)).toHaveAttribute('aria-pressed', 'true')
+    await expect(dayCount(page, 2)).toBeVisible()
     await expect.poll(() => pointsOnToday(page)).toBe(after)
   })
 
   test('un-ticking a task does not take the points away, and ticking it again does not pay twice', async ({ page }) => {
     const before = await pointsOnToday(page)
-    const third = todayTasks(page).nth(2)
-    await third.click()
+    const [one, other] = await untickedTasks(page)
+    const task = todayTasks(page).nth(one!)
+    await task.click()
     await expect.poll(() => pointsOnToday(page)).toBe(before + pointsFor('task'))
 
-    await third.click()
-    await expect(third).toHaveAttribute('aria-pressed', 'false')
+    await task.click()
+    await expect(task).toHaveAttribute('aria-pressed', 'false')
     await expect.poll(() => pointsOnToday(page)).toBe(before + pointsFor('task'))
-    await third.click()
-    await expect(third).toHaveAttribute('aria-pressed', 'true')
+    await task.click()
+    await expect(task).toHaveAttribute('aria-pressed', 'true')
 
     // Ticking a different task adds exactly one more lot of points, so the first was not paid twice.
-    await todayTasks(page).nth(1).click()
+    await todayTasks(page).nth(other!).click()
     await expect.poll(() => pointsOnToday(page)).toBe(before + 2 * pointsFor('task'))
   })
 
@@ -84,7 +94,7 @@ test.describe('The demo driver', () => {
     const mind = content.checkins.items.find((i) => i.area === 'mind')!
     await expect(page.getByRole('group', { name: mind.question })).toBeVisible()
     // Back on Today, the points are in.
-    await leavePitStop(page)
+    await closeStep(page)
     await expect.poll(() => pointsOnToday(page)).toBe(before + pointsFor('checkin'))
   })
 
@@ -135,6 +145,58 @@ test.describe('The demo driver', () => {
 
     await page.goBack()
     await expect(page.getByRole('button', { name: words('auth.tryDemo') })).toBeVisible()
+    await expect(todayHeading(page)).toHaveCount(0)
+  })
+})
+
+test.describe('Coming back to a demo an earlier version left on the phone', () => {
+  test.skip(!appSettings.features.demoFreshStart, 'Starting as a new driver is switched off in app.settings.ts')
+
+  const question = (page: Page) => page.getByRole('dialog', { name: words('auth.demoChanged.title') })
+  /** Makes the phone look the way an earlier version of the demo left it. */
+  const forgetWhichDemo = (page: Page) => page.evaluate(() => localStorage.removeItem('truckie.demoTour'))
+
+  test('asks once whether to start from the beginning, and "Keep going" changes nothing', async ({ page }) => {
+    await enterDemo(page)
+    await expect(todayTasks(page)).toHaveCount(3)
+    // A demo started on this version is not asked.
+    await expect(question(page)).toHaveCount(0)
+    const [place] = await untickedTasks(page)
+    await todayTasks(page).nth(place!).click()
+    await expect(dayCount(page, 2)).toBeVisible()
+
+    await forgetWhichDemo(page)
+    await page.reload()
+    // "Are you parked?" still comes first. Nothing behind it can be used, with a thumb or a key.
+    await expect(parkedCheck(page)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await park(page)
+    await expect(question(page)).toBeVisible()
+    await expect(question(page).getByText(words('auth.demoChanged.clears'))).toBeVisible()
+    await question(page).getByRole('button', { name: words('auth.demoChanged.keep') }).click()
+    await expect(question(page)).toHaveCount(0)
+    // Still on Today, with the tick from before.
+    await expect(dayCount(page, 2)).toBeVisible()
+
+    // Asked once: it does not come back the next time the app is opened.
+    await reopen(page)
+    await expect(todayTasks(page)).toHaveCount(3)
+    await expect(question(page)).toHaveCount(0)
+  })
+
+  test('"Start from the beginning" wipes the demo and goes back to the welcome screen', async ({ page }) => {
+    await enterDemo(page)
+    await expect(todayTasks(page)).toHaveCount(3)
+    await forgetWhichDemo(page)
+    await reopen(page)
+    await question(page).getByRole('button', { name: words('auth.demoChanged.restart') }).click()
+
+    await expect(page.getByRole('button', { name: welcomeMainButton() })).toBeVisible()
+    await expect(question(page)).toHaveCount(0)
+    expect((await storesOnPhone(page)).filter((name) => name.startsWith('truckie-'))).toEqual([])
+    // And the app opens on the welcome screen next time, not in the old demo.
+    await reopen(page)
+    await expect(page.getByRole('button', { name: welcomeMainButton() })).toBeVisible()
     await expect(todayHeading(page)).toHaveCount(0)
   })
 })

@@ -8,7 +8,7 @@
 import { expect, test } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { agree, checkinQuestion, enterDemo, goTo, keptRows, openCheckin, openTab, setUp, startAsNew, startPitStop, todayTasks, typeInto, words } from './helpers.ts'
+import { agree, answerMoment, checkinQuestion, enterDemo, finishCheckin, goTo, keptRows, openCheckin, openTab, setUp, startAsNew, todayTasks, typeInto, untickedTasks, words } from './helpers.ts'
 
 test.describe('Nothing leaves the phone in the demo', () => {
   // The app's own file store is switched off here so that every request shows up in the test.
@@ -31,27 +31,29 @@ test.describe('Nothing leaves the phone in the demo', () => {
     page.on('websocket', (socket) => elsewhere.push(socket.url()))
 
     await enterDemo(page)
-    await todayTasks(page).nth(1).click()
+    // One of the day's small things, ticked.
+    const [place] = await untickedTasks(page)
+    await todayTasks(page).nth(place!).click()
 
-    // A whole pit stop: check-in, a routine and the tasks. The lap picture at the end is the app's own file.
-    await startPitStop(page, content.pitStop.moments[1].name)
-    const mind = content.checkins.items.find((i) => i.area === 'mind')!
-    const mindName = content.areas.items.find((a) => a.id === 'mind')!.name
-    await (await checkinQuestion(page, mindName, mind.question)).getByRole('button').nth(1).click()
-    await page.getByRole('button', { name: words('pitstop.checkin.skip') }).click()
-    await page.getByRole('button', { name: words('pitstop.move.start') }).click()
-    await expect(page.getByRole('timer')).toBeVisible()
-    for (;;) {
-      const finish = page.getByRole('button', { name: words('programs.finishRoutine') })
-      if (await finish.count()) {
-        await finish.click()
-        break
+    // Steps 1 and 2 of the day: the whole check-in and a whole routine. The lap picture at the end is the app's own file.
+    if (appSettings.features.pitStop) {
+      await openCheckin(page)
+      await finishCheckin(page)
+      await page.getByRole('button', { name: words('pitstop.checkin.next') }).click()
+      await answerMoment(page)
+      await page.getByRole('button', { name: words('pitstop.move.start'), exact: true }).click()
+      await expect(page.getByRole('timer')).toBeVisible()
+      for (;;) {
+        const finish = page.getByRole('button', { name: words('programs.finishRoutine') })
+        if (await finish.count()) {
+          await finish.click()
+          break
+        }
+        await page.getByRole('button', { name: words('programs.nextStep') }).click()
       }
-      await page.getByRole('button', { name: words('programs.nextStep') }).click()
+      await expect(page.getByRole('heading', { level: 1, name: words('pitstop.done.title') })).toBeVisible()
+      await page.getByRole('button', { name: words('pitstop.done.backToToday') }).click()
     }
-    await page.getByRole('button', { name: words('pitstop.tasks.finish') }).click()
-    await expect(page.getByRole('heading', { level: 1, name: words('pitstop.done.title') })).toBeVisible()
-    await page.getByRole('button', { name: words('pitstop.done.backToToday') }).click()
 
     // The AI coach: turned on, asked a starter question, asked a typed question, and a red-flag message.
     await openTab(page, 'coach')
@@ -132,7 +134,7 @@ test.describe('Nothing leaves the phone in the demo', () => {
     await agree(page)
     await setUp(page, { roster: 'day', sleepHours: 5, snoreYesTo: content.snoreCheck.questions.map((q) => q.id) })
 
-    // Then a check-in at the first pit stop, and a waist measurement.
+    // Then the first question of the check-in, and a waist measurement.
     await openCheckin(page)
     const sleep = content.checkins.items.find((i) => i.area === 'sleep')!
     const sleepName = content.areas.items.find((a) => a.id === 'sleep')!.name

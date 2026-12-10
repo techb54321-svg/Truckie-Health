@@ -7,7 +7,11 @@
  *   welcomeBack   a no-guilt message after a few days away
  *   service       a regular "service" for the body check numbers
  *   yearly        a nudge to do the snore check and the diabetes risk check once a year
- * Only ONE of these shows on the Today screen at a time, and a GP reminder always comes first.
+ * The Today screen offers only ONE other thing at a time (its "One more thing" card): a GP
+ * reminder first, then the next check. The service and the yearly checks are offered there,
+ * one check at a time. The first-week goal shows on the finish screen after a stretch, and
+ * the welcome back is one line under the greeting. (The driver medical countdown is not part
+ * of this: it is a row of its own on Today. See medical.ts.)
  *
  * Every number here is our own choice. None of it looks at a health result.
  */
@@ -17,7 +21,7 @@ import { S } from './sources.ts'
 const meta: ContentMeta = {
   id: 'long-haul',
   title: 'Long haul: first week, welcome back and regular checks',
-  usedFor: 'The one "next up" card near the top of the Today screen, and the "due" notes on the Body check screen.',
+  usedFor: 'The "One more thing" card on the Today screen (the yearly checks and the monthly service, one check at a time), the welcome-back line under the greeting, the first-week goal on the finish screen after a stretch, and the "due" notes on the Body check screen.',
   review: 'needs-clinical-review',
   reviewNote: [
     'These are design choices to help drivers keep going. They are not health advice, apart from how often to log numbers.',
@@ -26,9 +30,9 @@ const meta: ContentMeta = {
     'DECIDE 2 (welcome back): shown after 3 days away. It never mentions what was missed. Is the wording right?',
     'DECIDE 3 (monthly service): the app suggests logging blood pressure, waist and weight every 28 days. Is that the right gap for each? Sleep is left out because it is logged day by day.',
     'DECIDE 4 (no machine): the note for drivers with no blood pressure machine says some pharmacies can check it. Is that right to say, and is there a better pointer?',
-    'DECIDE 5 (order): the card order is GP reminder, welcome back, snore check, first-week goal, diabetes risk check, monthly service. The snore check comes early on purpose.',
+    'DECIDE 5 (order): the Today screen offers one other thing at a time, in this order: a GP reminder, then the next check (the starting checks, then the yearly snore check, and after the first week the yearly diabetes risk check and the monthly service, one number at a time). While a GP reminder is on show, the checks wait behind it. A "See your GP" reminder sits under the day\'s steps, so on a phone the driver has to scroll to see it. "See a doctor today" sits above the steps and cannot be put off. Is that the right order, and should a "See your GP" reminder sit above the steps as well?',
     'DECIDE 6 (reminders): there are no phone notifications. Drivers in one study wanted more frequent contact. Should the app offer one opt-in reminder a day, sent only at a time the driver picks?',
-    '"Not now" hides a card for 14 days. The welcome back and first-week cards go away by themselves.',
+    '"Not now" puts off one check for 14 days, and the next thing takes its place. The welcome-back line and the first-week goal go away by themselves. The driver medical countdown is not one of these cards: it is a row of its own on Today and cannot be put off.',
   ].join('\n'),
   sources: [S.clemes2022, S.olson2025, S.guest2022, S.healthdirectBpHome, S.placeholder],
 }
@@ -56,8 +60,8 @@ export const longHaul = {
     dueNote: 'Due for a check',
   },
   yearly: {
-    snoreCheck: { title: 'Do the snore check', text: 'Five quick questions about snoring and tiredness. It takes about a minute.' },
-    diabetesCheck: { title: 'Do the diabetes risk check', text: 'A few questions about you. It takes about 3 minutes.' },
+    snoreCheck: { text: 'Five quick questions about snoring and tiredness. It takes about a minute.' },
+    diabetesCheck: { text: 'A few questions about you. It takes about 3 minutes.' },
   },
   /** "Not now" hides a card for this many days. */
   notNowDays: 14,

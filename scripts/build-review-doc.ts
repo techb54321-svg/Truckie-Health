@@ -575,7 +575,7 @@ function shiftTipsLayout(f: Content['shiftTips'], c: Content): string[] {
   return f.shifts.flatMap((shift) => [
     `#### ${shift.name}`,
     '',
-    ...table(['When to eat', 'What', 'Shown in a pit stop when the driver is'], shift.mealPlan.map((meal) => [meal.when, meal.what, momentName(c, meal.moment)])),
+    ...table(['When to eat', 'What', 'Shown after a stretch when the driver is'], shift.mealPlan.map((meal) => [meal.when, meal.what, momentName(c, meal.moment)])),
     ...table(['Area', 'Tip'], shift.tips.map((tip) => [areaName(c, tip.area), tip.text])),
   ])
 }
@@ -585,15 +585,15 @@ function pitStopLayout(f: Content['pitStop'], c: Content): string[] {
   const checkinFor = (area: string) => c.checkins.items.find((i) => i.area === area)
   return [
     ...para(
-      `A pit stop takes about ${f.minutes} minutes: the daily check-in, one routine, then today's three tasks. It gives no points of its own. On a work day it opens by asking "${f.question}" The answer chooses the list of routines below.`,
+      `The Today screen is one numbered list. Step 1 is the daily check-in. Step 2 is one stretch, which takes about ${f.minutes} minutes. The last steps are today's three small tasks. The stretch gives no points of its own. On a work day it opens by asking "${f.question}" The answer chooses the list of routines below.`,
     ),
     ...para('The routines in a list take turns. A different one is offered first each day, and the button "A different one" moves on to the next.'),
     ...table(['The driver says', 'Routines offered'], [...f.moments.map((m) => [m.name, m.routines.map(routineName).join('; ')]), ['(Day off: not asked)', f.dayOff.routines.map(routineName).join('; ')]]),
-    '#### When the pit stop goes gently',
+    '#### When the stretch goes gently',
     '',
     ...para("Each rule looks at today's check-in. Rules are checked from the top and only the first match is used."),
     ...table(
-      ['If today the driver answered', 'The pit stop offers', 'Other routines', 'Words shown', 'Safety card shown again'],
+      ['If today the driver answered', 'The stretch step offers', 'Other routines', 'Words shown', 'Safety card shown again'],
       f.goGently.map((rule) => {
         const checkin = checkinFor(rule.area)
         return [
@@ -779,7 +779,11 @@ function followUpLayout(f: Content['followUp'], c: Content): string[] {
         ['Nothing on the list', f.screen.empty],
         ['Everything is booked', f.screen.booked],
         ['After "I\'ve been"', f.screen.afterSeen],
-        ['Heading for the questions', f.screen.askTitle],
+        ['Heading above the four steps', f.screen.steps.title],
+        ['Step 1', f.screen.steps.book],
+        ['Step 2 (the driver\'s latest numbers)', f.screen.steps.numbers],
+        ['Step 3 (the questions)', f.screen.askTitle],
+        ['Step 4', f.screen.steps.been],
         ['Privacy line', f.screen.privacy],
       ],
     ),
@@ -793,15 +797,17 @@ function followUpLayout(f: Content['followUp'], c: Content): string[] {
 function longHaulLayout(f: Content['longHaul'], c: Content): string[] {
   const measureName = (id: string): string => (id === 'bp' ? c.bloodPressure.meta.title : id === 'waist' ? c.waist.meta.title : id === 'weight' ? c.weight.meta.title : id)
   return [
-    ...para(`Only one of these cards shows on the Today screen at a time, and a GP reminder always comes first. "Not now" hides a card for ${f.notNowDays} days.`),
+    ...para(
+      `Under the day's steps, the Today screen offers ONE other thing at a time, in a card headed "One more thing": a GP reminder first, then the next check. The checks come one at a time: the starting checks, then the yearly snore check, and once the first week is over the yearly diabetes risk check and the monthly service, one number at a time. "Not now" puts off the one check on show for ${f.notNowDays} days and the next takes its place. A GP reminder has its own timing, set out in the GP list section. "See a doctor today" sits above the day's steps and cannot be put off. The driver medical countdown is not one of these cards: it is a row of its own on Today, always on show once the medical is close.`,
+    ),
     ...table(
-      ['Card', 'Shown when', 'Heading', 'Words'],
+      ['What', 'Shown when', 'Where', 'Words'],
       [
-        ['First week', `In the first ${f.firstWeek.days} days. The goal is to do any one thing on ${f.firstWeek.goalDays} of them.`, f.firstWeek.title, `${f.firstWeek.text} When reached: ${f.firstWeek.reached}`],
-        ['Welcome back', `After ${f.welcomeBack.afterDaysAway} or more days away.`, f.welcomeBack.title, f.welcomeBack.text],
-        ['Monthly service', `Every ${f.service.everyDays} days, for: ${f.service.measures.map(measureName).join('; ')}.`, f.service.title, `${f.service.text} No machine: ${f.service.noGear}`],
-        ['Snore check', 'Never done, or due again.', f.yearly.snoreCheck.title, f.yearly.snoreCheck.text],
-        ['Diabetes risk check', 'Never done, or more than a year old.', f.yearly.diabetesCheck.title, f.yearly.diabetesCheck.text],
+        ['First week', `In the first ${f.firstWeek.days} days. The goal is to do any one thing on ${f.firstWeek.goalDays} of them.`, 'On the finish screen after a stretch', `${f.firstWeek.title}. ${f.firstWeek.text} When reached: ${f.firstWeek.reached}`],
+        ['Welcome back', `After ${f.welcomeBack.afterDaysAway} or more days away.`, 'One line under the greeting on Today', `${f.welcomeBack.title}. ${f.welcomeBack.text}`],
+        ['Monthly service', `Every ${f.service.everyDays} days, for: ${f.service.measures.map(measureName).join('; ')}. One number at a time.`, `The "One more thing" card, under the small line "${f.service.title}"`, `${f.service.text} No machine: ${f.service.noGear}`],
+        ['Snore check', 'Never done, or due again.', `The "One more thing" card, under the small line "${c.frontDoor.starting.title}"`, f.yearly.snoreCheck.text],
+        ['Diabetes risk check', 'Never done, or more than a year old.', `The "One more thing" card, under the small line "${c.frontDoor.starting.title}"`, f.yearly.diabetesCheck.text],
       ],
     ),
     ...para(`Note shown on a Body check tile that is due: "${f.service.dueNote}".`),
@@ -862,7 +868,7 @@ function frontDoorLayout(f: Content['frontDoor'], c: Content): string[] {
     ...para('This file adds no numbers of its own. It groups the lights the other files work out, and says what the app offers next.'),
     '#### The two goals',
     '',
-    ...para('Each goal is one light at the top of the Today screen and one group on Body check. The light is the worst light of the numbers in the group.'),
+    ...para('Each goal is one group on Body check and on the first "Where you stand" screen. The group\'s light is the worst light of the numbers in it.'),
     ...table(
       ['Goal', 'In the group', 'Not counted as "not checked yet" when missing', 'Programs offered, best fit first'],
       f.goals.map((g) => [g.name, g.members.map(partName).join('; '), g.optional.length > 0 ? g.optional.map(partName).join('; ') : 'None', g.programs.map(programName).join('; ')]),
@@ -870,9 +876,9 @@ function frontDoorLayout(f: Content['frontDoor'], c: Content): string[] {
     ...para(`On Body check each group has a row headed "${f.plan.forGoal}", or "${f.plan.onIt}" when the driver is already on one of its programs.`),
     '#### The starting checks',
     '',
-    ...para(`A card headed "${f.starting.title}" sits under the two lights until every check has been done once. It offers one check at a time, after the words "${f.starting.nextLead}", in this order:`),
+    ...para(`Until every check has been done once, the "One more thing" card on the Today screen offers the next one, under the small line "${f.starting.title}". It offers one check at a time, in this order:`),
     ...numbered(f.starting.order.map(partName)),
-    ...para(`"Not now" puts off the one check on show for ${c.longHaul.notNowDays} days, and the card moves on to the next. While the card is offering a check, the yearly checks and the monthly service do not ask for anything. A check put off here is not asked for there either.`),
+    ...para(`"Not now" puts off the one check on show for ${c.longHaul.notNowDays} days, and the next one takes its place. The yearly checks and the monthly service follow once these are done or put off. A check put off here is not asked for there either. A GP reminder comes before any check.`),
     '#### Logging sleep with one tap',
     '',
     ...para(`The first check asks: "${tap.question}" with the line "${tap.hint}". The daily check-in asks "${tap.followUp}" straight after the Sleep question, once a day. When today's sleep is already logged it shows "${tap.logged}" and does not ask.`),

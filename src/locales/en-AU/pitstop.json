@@ -1,31 +1,34 @@
 {
-  "title": "Pit stop",
   "about_one": "About {{count}} minute.",
   "about_other": "About {{count}} minutes.",
-  "intro": "A quick check-in, a stretch and today's tasks.",
-  "leave": "Leave the pit stop",
+  "leave": "Close. Back to Today.",
   "step": "Step {{step}} of {{total}}",
   "checkin": {
-    "title": "Quick check-in",
-    "skip": "Skip for now"
+    "title": "Check in",
+    "next": "Next: stretch",
+    "back": "Back to Today"
+  },
+  "moment": {
+    "text": "One tap, so the stretch fits."
   },
   "move": {
     "title": "Time to move",
     "titleGently": "Go gently today",
-    "steps_one": "{{count}} step",
-    "steps_other": "{{count}} steps",
+    "steps_one": "{{count}} move",
+    "steps_other": "{{count}} moves",
     "start": "Start",
     "swap": "A different one",
-    "skip": "Skip this"
-  },
-  "tasks": {
-    "title": "Today's three",
-    "text": "Tick what you have done.",
-    "finish": "Finish"
+    "skip": "Not now. Back to Today."
   },
   "done": {
-    "title": "Pit stop done",
+    "title": "Nice work",
+    "count": "{{done}} of {{total}} steps done today",
+    "dayDone": "That is all of today's steps.",
+    "ticksLeft": "Next: tick the small things on Today as you go.",
+    "stepsLeft": "The rest is waiting on Today.",
     "noPoints": "No new points this time. Still good for you.",
+    "firstWeekCount": "{{done}} of {{goal}} days done",
+    "firstWeekProgress": "First-week goal",
     "moved": "Your truck moved {{km}} km.",
     "reached": "You reached {{town}}.",
     "sleepTipTitle": "Before you sleep",

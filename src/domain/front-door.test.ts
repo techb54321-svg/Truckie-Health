@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { content } from '../../health-content/index.ts'
-import { goalNow, isSleepTap, startingDone, startingHidden, startingNotNowKey, startingNow, suggestPlan, type MemberNow } from './front-door.ts'
+import { goalNow, isSleepTap, startingDone, startingHidden, startingNow, suggestPlan, type MemberNow } from './front-door.ts'
+import { checkNotNowKey } from './today-plan.ts'
 
 const rules = content.frontDoor
 const sleep = rules.goals.find((g) => g.id === 'sleep')!
@@ -85,11 +86,11 @@ describe('the starting checks', () => {
   })
 
   it('reads what was put off from the phone, and only the starting checks', () => {
-    const remembered = { [startingNotNowKey('waist')]: '2026-12-24', [startingNotNowKey('snore')]: '2026-12-20', service: '2026-12-30', 'snore-check': '2026-12-30' }
+    const remembered = { [checkNotNowKey('waist')]: '2026-12-24', [checkNotNowKey('snore')]: '2026-12-20', [checkNotNowKey('weight')]: '2026-12-30', 'something-else': '2026-12-30' }
     expect(startingHidden(rules.starting, remembered)).toEqual({ waist: '2026-12-24', snore: '2026-12-20' })
     expect(startingHidden(rules.starting, {})).toEqual({})
-    // The names are kept apart from the "next up" cards, so putting one off never hides the other.
-    for (const id of rules.starting.order) expect(startingNotNowKey(id)).toBe(`starting:${id}`)
+    // One name for each check, whoever asks for it. A check put off as a starting check is not asked for again as a monthly or yearly one.
+    for (const id of rules.starting.order) expect(checkNotNowKey(id)).toBe(`check:${id}`)
   })
 
   it('works out what has been done from what is saved, ignoring anything deleted', () => {

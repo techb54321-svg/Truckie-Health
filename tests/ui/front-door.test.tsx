@@ -1,8 +1,8 @@
 /**
  * The front door, tapped through the way a first-time driver would:
  * the welcome screen, the 2-minute starting check and its "Where you stand" screen,
- * the first program the app suggests, the two lights on Today, the two groups on Body check,
- * and the "Tired right now?" help.
+ * the first program the app suggests, the first Today (one list of steps and one other
+ * thing), the two groups of lights on Body check, and the "Tired right now?" help.
  *
  * What these tests hold the app to:
  *   - the welcome screen says what the app is for, and has one main button
@@ -116,8 +116,16 @@ async function openFromMore(user: UserEvent, row: 'settings' | 'privacy') {
   await screen.findByRole('heading', { level: 1, name: words(`${row}.title`) })
 }
 
-/** One of the two tiles under "Where you stand" on Today. */
-const tile = (goal: { name: string }) => screen.findByRole('button', { name: new RegExp(`^${goal.name}`) })
+/** The one other thing the Today screen offers, under the day's steps. */
+const oneMore = async () => within(await screen.findByRole('region', { name: words('today.oneMore.title') }))
+
+/** The light a goal's group shows on Body check: "green", "amber", "red" or "none". */
+async function lightOnBody(goal: { name: string }): Promise<string | undefined> {
+  const heading = within(await screen.findByRole('region', { name: goal.name })).getByRole('heading', { level: 2, name: goal.name }).parentElement!
+  const shown = ['green', 'amber', 'red', 'none'].filter((light) => within(heading).queryByText(words(`body.light.${light}`)) !== null)
+  expect(shown).toHaveLength(1)
+  return shown[0]
+}
 
 beforeEach(freshPhone)
 
@@ -129,7 +137,7 @@ describe('The welcome screen, with no server connected (the public demo)', () =>
 
     // Three steps, in the order a driver meets them.
     const how = screen.getByRole('heading', { level: 2, name: words('auth.how.title') }).nextElementSibling as HTMLElement
-    expect(within(how).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['check', 'plan', 'pitStop'].map((step) => expect.stringContaining(words(`auth.how.${step}.title`))))
+    expect(within(how).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['check', 'steps', 'checks'].map((step) => expect.stringContaining(words(`auth.how.${step}.title`))))
 
     // Who sees what, before anything is asked.
     for (const line of ['yours', 'medical', 'control']) expect(screen.getByText(words(`auth.trust.${line}`))).toBeInTheDocument()
@@ -228,21 +236,27 @@ describe('The 2-minute starting check', () => {
     await screen.findByRole('heading', { name: words('today.title') })
     expect(await kept()).toEqual({ sleep: [5], snore: ['signs'], program: 'sleep-first' })
 
-    // Today: the strip no longer says "fake data", and the two lights show what was just entered.
+    // Today: the strip no longer says "fake data". The first day is one list of steps, starting at step 1.
     expect(screen.getByText(words('common.demoStripFresh'))).toBeInTheDocument()
-    const sleepTile = within(await tile(sleepGoal))
-    expect(sleepTile.getByText(words('body.light.red'))).toBeInTheDocument()
-    expect(sleepTile.getByText(words('today.stand.averaging_other', { hours: 5 }))).toBeInTheDocument()
-    const heartTile = within(await tile(heartGoal))
-    expect(heartTile.getByText(words('body.light.none'))).toBeInTheDocument()
-    expect(heartTile.getByText(words('today.stand.missing_other', { count: 3 }))).toBeInTheDocument()
+    expect(await screen.findByText(words('today.firstDay'))).toBeInTheDocument()
+    expect(screen.getByText(words('today.steps.count', { done: 0, total: 5 }))).toBeInTheDocument()
+    const stepOne = screen.getByRole('region', { name: words('today.steps.stepName', { number: 1, name: words('today.steps.checkin.title') }) })
+    expect(within(stepOne).getByRole('button', { name: words('common.start') })).toBeInTheDocument()
 
-    // Two starting checks are done. The next one on offer is the diabetes risk check.
-    const starting = within(screen.getByRole('region', { name: door.starting.title }))
-    expect(starting.getByText(words('today.starting.count', { done: 2, total: door.starting.order.length }))).toBeInTheDocument()
-    expect(starting.getByText(words('body.measure.diabetes'))).toBeInTheDocument()
-    // And the snore result put "see your GP" at the top, as it does from the snore check screen.
-    expect(await screen.findByRole('heading', { level: 2, name: safetyCard('gp').title })).toBeInTheDocument()
+    // Under the steps there is ONE other thing. The snore result made it "see your GP", as it does
+    // from the snore check screen. The next check waits its turn behind it.
+    const more = await oneMore()
+    expect(await more.findByRole('heading', { level: 3, name: safetyCard('gp').title })).toBeInTheDocument()
+    expect(more.queryByText(door.starting.title)).toBeNull()
+    await user.click(more.getByRole('button', { name: words('common.notNow') }))
+    // Two starting checks are done. With the GP reminder put off, the next one on offer is the diabetes risk check.
+    expect(await (await oneMore()).findByRole('heading', { level: 3, name: words('body.measure.diabetes') })).toBeInTheDocument()
+    expect((await oneMore()).getByText(door.starting.title)).toBeInTheDocument()
+
+    // The lights are one tap away, on Body check: red for five hours, and nothing yet for waist and heart.
+    await openTab(user, 'body')
+    expect(await lightOnBody(sleepGoal)).toBe('red')
+    expect(await lightOnBody(heartGoal)).toBe('none')
   })
 
   it('"Don\'t save" keeps nothing, and the program no longer leans on the answers', async () => {
@@ -272,10 +286,12 @@ describe('The 2-minute starting check', () => {
     await user.click(await programStep())
     await screen.findByRole('heading', { name: words('today.title') })
     expect(await kept()).toEqual({ sleep: [], snore: [], program: content.programs.defaultProgramId })
-    expect(within(await tile(sleepGoal)).getByText(words('body.light.none'))).toBeInTheDocument()
-    expect(within(await tile(sleepGoal)).getByText(words('today.stand.missing_other', { count: 2 }))).toBeInTheDocument()
-    const starting = within(screen.getByRole('region', { name: door.starting.title }))
-    expect(starting.getByText(words('today.starting.count', { done: 0, total: door.starting.order.length }))).toBeInTheDocument()
+    // Nothing was kept, so the first check on offer is the first starting check: sleep.
+    const more = await oneMore()
+    expect(more.getByText(door.starting.title)).toBeInTheDocument()
+    expect(more.getByRole('heading', { level: 3, name: words('body.measure.sleep') })).toBeInTheDocument()
+    await openTab(user, 'body')
+    expect(await lightOnBody(sleepGoal)).toBe('none')
   })
 
   it('can be skipped, and then there is nothing to save', async () => {
@@ -334,10 +350,9 @@ describe('The 2-minute starting check', () => {
     await user.click(screen.getByRole('button', { name: words('onboarding.check.save') }))
     await user.click(await programStep())
     await screen.findByRole('heading', { name: words('today.title') })
-    // Seven hours is green. The snore check adds no light of its own, so the goal is green and nothing is missing.
-    const sleepTile = within(await tile(sleepGoal))
-    expect(sleepTile.getByText(words('body.light.green'))).toBeInTheDocument()
-    expect(sleepTile.queryByText(wordsAnywhere('today.stand.missing_other', { count: 1 }))).toBeNull()
+    // Seven hours is green. The snore check adds no light of its own, so the goal is green on Body check.
+    await openTab(user, 'body')
+    expect(await lightOnBody(sleepGoal)).toBe('green')
   })
 
   it('lets the sleep answer be changed by going back, and saves it once', async () => {
@@ -371,17 +386,16 @@ describe('The 2-minute starting check', () => {
   })
 })
 
-describe('Where you stand, on Today and on Body check', () => {
-  it('shows one light for each goal on Today, and each opens Body check', async () => {
+describe('Where you stand, on Body check', () => {
+  it('keeps the lights off Today, and shows one light for each goal on Body check', async () => {
     const user = await openSam()
-    expect(await screen.findByRole('heading', { level: 2, name: door.report.title })).toBeInTheDocument()
-    for (const goal of door.goals) {
-      const lightWords = ['green', 'amber', 'red', 'none'].map((light) => words(`body.light.${light}`))
-      const shown = within(await tile(goal))
-      expect(lightWords.filter((text) => shown.queryByText(text) !== null)).toHaveLength(1)
-    }
-    await user.click(await tile(heartGoal))
-    await screen.findByRole('heading', { level: 1, name: words('body.title') })
+    // Today is the day's steps. It has no lights and no "Where you stand" of its own.
+    await screen.findByRole('heading', { level: 2, name: words('today.steps.title') })
+    expect(screen.queryByRole('heading', { name: door.report.title })).toBeNull()
+    for (const goal of door.goals) expect(screen.queryByRole('button', { name: new RegExp(`^${goal.name}`) })).toBeNull()
+
+    await openTab(user, 'body')
+    for (const goal of door.goals) expect(await lightOnBody(goal)).toBeDefined()
   })
 
   it('groups every number on Body check under its goal, with a program for each', async () => {
@@ -407,19 +421,6 @@ describe('Where you stand, on Today and on Body check', () => {
     await screen.findByRole('heading', { level: 1, name: offered.name })
   })
 
-  it('counts the lights the same way on both screens', async () => {
-    const user = await openSam()
-    const onToday: (string | undefined)[] = []
-    for (const goal of door.goals) {
-      const shown = within(await tile(goal))
-      onToday.push(['green', 'amber', 'red', 'none'].find((light) => shown.queryByText(words(`body.light.${light}`)) !== null))
-    }
-    await openTab(user, 'body')
-    for (const [i, goal] of door.goals.entries()) {
-      const heading = within(await screen.findByRole('region', { name: goal.name })).getByRole('heading', { level: 2, name: goal.name }).parentElement!
-      expect(within(heading).getByText(words(`body.light.${onToday[i]}`))).toBeInTheDocument()
-    }
-  })
 })
 
 describe('Tired right now?', () => {

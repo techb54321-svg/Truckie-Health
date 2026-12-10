@@ -94,8 +94,8 @@
   "healthy": {
     "title": "While you are stopped",
     "pitStop": {
-      "title": "Take a pit stop",
-      "text": "A stretch, a check-in and today's tasks. About 5 minutes."
+      "title": "Stretch here",
+      "text": "One short routine while you are parked. About 5 minutes."
     },
     "food": {
       "title": "Best picks here",

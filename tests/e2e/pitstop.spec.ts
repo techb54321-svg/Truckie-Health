@@ -1,21 +1,15 @@
 /**
- * The pit stop and the lap of Australia, in a real phone browser:
- * one guided run from "Start pit stop" to the truck moving along the lap.
- * Then the moving pictures that go with each step of a routine.
+ * Steps 1 and 2 of the day and the lap of Australia, in a real phone browser:
+ * one run from the main button on the Today screen to the truck moving along the lap.
+ * Then the moving pictures that go with each move of a routine.
  */
 import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { checkinChip, enterDemo, goTo, pointsFor, pointsOnToday, startPitStop as start, todayHeading, todayTasks, words } from './helpers.ts'
+import { answerMoment, checkinChip, DAY_STEPS, dayCount, enterDemo, goTo, mainButtons, nextStepCard, openCheckin, pointsFor, pointsOnToday, stepName, todayHeading, todayTasks, words } from './helpers.ts'
 
 const areaName = (area: string) => content.areas.items.find((a) => a.id === area)!.name
 const question = (area: string) => content.checkins.items.find((i) => i.area === area)!.question
-
-/** Starts a pit stop from Today, as far as the check-in. */
-async function startPitStop(page: Page): Promise<void> {
-  await start(page, content.pitStop.moments.find((m) => m.id === 'break')!.name)
-  await expect(page.getByRole('heading', { level: 1, name: words('pitstop.checkin.title') })).toBeVisible()
-}
 
 /** Answers the check-in question that is showing with its middle answer, then waits for it to be saved. */
 async function answerMiddle(page: Page, area: string): Promise<void> {
@@ -24,23 +18,39 @@ async function answerMiddle(page: Page, area: string): Promise<void> {
   await expect(checkinChip(page, areaName(area))).toHaveAccessibleName(words('today.checkin.chip', { area: areaName(area), answer: said }))
 }
 
-test.describe('The pit stop', () => {
+/** "Step 1 of 5": the line at the top of a guided step. It uses the same numbers as the Today screen. */
+const stepLine = (page: Page, step: number) => page.getByText(words('pitstop.step', { step, total: DAY_STEPS }), { exact: true })
+
+test.describe('The check-in and the stretch', () => {
+  test.skip(!appSettings.features.pitStop, 'The guided stretch is switched off in app.settings.ts')
+
   test.beforeEach(async ({ page }) => {
     await enterDemo(page)
   })
 
-  test('goes from the check-in to a routine to the tasks, then moves the truck along the lap', async ({ page }) => {
+  test('goes from the check-in to a stretch, ticks both off on Today, then moves the truck along the lap', async ({ page }) => {
     const before = await pointsOnToday(page)
-    await startPitStop(page)
+    // One count for the day. The demo driver has ticked one small thing already.
+    await expect(dayCount(page, 1)).toBeVisible()
+    // Step 1 is opened up, and its button is the only main button on the screen.
+    await expect(nextStepCard(page, 'checkin')).toBeVisible()
+    await expect(mainButtons(page)).toHaveCount(1)
+    await openCheckin(page)
+    await expect(stepLine(page, 1)).toBeVisible()
 
     // The demo driver has checked in for two areas today. The other three come up one at a time.
+    // There is no button to move on until the last one is answered.
+    await expect(page.getByRole('button', { name: words('pitstop.checkin.next') })).toHaveCount(0)
     for (const area of ['move', 'mind', 'checkups']) await answerMiddle(page, area)
     await expect(page.getByText(words('today.checkin.allDone'))).toBeVisible()
-    await page.getByRole('button', { name: words('common.continue') }).click()
+    await page.getByRole('button', { name: words('pitstop.checkin.next') }).click()
 
-    // The routine: the safety notes come first, then a timer that counts down by itself.
+    // Step 2: one tap says where the driver is at. Then the routine: the safety notes come
+    // first, then a timer that counts down by itself.
+    await answerMoment(page, 'break')
+    await expect(stepLine(page, 2)).toBeVisible()
     await expect(page.getByText(content.routines.safety.title)).toBeVisible()
-    await page.getByRole('button', { name: words('pitstop.move.start') }).click()
+    await page.getByRole('button', { name: words('pitstop.move.start'), exact: true }).click()
     const timer = page.getByRole('timer')
     await expect(timer).toBeVisible()
     const first = await timer.innerText()
@@ -54,37 +64,43 @@ test.describe('The pit stop', () => {
       await page.getByRole('button', { name: words('programs.nextStep') }).click()
     }
 
-    // The tasks: one was ticked already. Tick one more.
-    await expect(page.getByRole('heading', { level: 1, name: words('pitstop.tasks.title') })).toBeVisible()
-    await expect(todayTasks(page)).toHaveCount(3)
-    await todayTasks(page).and(page.locator('[aria-pressed="false"]')).first().click()
-    await page.getByRole('button', { name: words('pitstop.tasks.finish') }).click()
-
-    // Done. The pit stop has no points of its own: it is the check-ins, the routine and the task.
-    const earned = 3 * pointsFor('checkin') + pointsFor('checkinAll') + pointsFor('routine') + pointsFor('task')
+    // Done. The steps have no points of their own: it is the check-ins and the routine.
+    const earned = 3 * pointsFor('checkin') + pointsFor('checkinAll') + pointsFor('routine')
     await expect(page.getByRole('heading', { level: 1, name: words('pitstop.done.title') })).toBeVisible()
+    await expect(page.getByText(words('pitstop.done.count', { done: 3, total: DAY_STEPS }))).toBeVisible()
     await expect(page.locator('main p').filter({ hasText: words('points.toast', { points: earned }) })).toBeVisible()
     await expect(page.getByText(words('pitstop.done.moved', { km: earned * appSettings.lap.kmPerPoint }))).toBeVisible()
 
     await page.getByRole('button', { name: words('pitstop.done.backToToday') }).click()
     await expect(todayHeading(page)).toBeVisible()
     await expect.poll(() => pointsOnToday(page)).toBe(before + earned)
+    // Both steps are ticked off on Today, and the one count has moved on.
+    await expect(page.getByRole('button', { name: stepName('checkin', true), exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: stepName('stretch', true), exact: true })).toBeVisible()
+    await expect(dayCount(page, 3)).toBeVisible()
+    await expect(mainButtons(page)).toHaveCount(1)
+
+    // The small things are ticked with one tap each.
+    await todayTasks(page).and(page.locator('[aria-pressed="false"]')).first().click()
+    await expect(dayCount(page, 4)).toBeVisible()
+    const total = before + earned + pointsFor('task')
+    await expect.poll(() => pointsOnToday(page)).toBe(total)
 
     // The lap screen has the truck that many kilometres further on.
     await goTo(page, '/lap')
-    const total = before + earned
     await expect(page.getByRole('img', { name: new RegExp(`${((total * appSettings.lap.kmPerPoint) % 14910).toLocaleString('en-AU')} km`) })).toBeVisible()
     await expect(page.getByText(words('points.principle'))).toBeVisible()
   })
 
   test('says to go gently, and offers only slow breathing, after "my body does not feel right"', async ({ page }) => {
-    await startPitStop(page)
+    await openCheckin(page)
     await answerMiddle(page, 'move')
     await answerMiddle(page, 'mind')
     const body = content.checkins.items.find((i) => i.area === 'checkups')!
     await page.getByRole('group', { name: body.question }).getByRole('button').first().click()
     await expect(page.getByText(body.afterRough)).toBeVisible()
-    await page.getByRole('button', { name: words('common.continue') }).click()
+    await page.getByRole('button', { name: words('pitstop.checkin.next') }).click()
+    await answerMoment(page, 'break')
 
     const rule = content.pitStop.goGently.find((g) => g.area === 'checkups')!
     await expect(page.getByRole('heading', { level: 1, name: words('pitstop.move.titleGently') })).toBeVisible()
@@ -92,6 +108,12 @@ test.describe('The pit stop', () => {
     await expect(page.getByRole('alert')).toBeVisible()
     await expect(page.getByText(content.routines.items.find((r) => r.id === rule.routine)!.name)).toBeVisible()
     await expect(page.getByRole('button', { name: words('pitstop.move.swap') })).toHaveCount(0)
+
+    // "Not now" goes straight back to Today. The check-in is done, so the stretch is the step opened up.
+    await page.getByRole('button', { name: words('pitstop.move.skip') }).click()
+    await expect(todayHeading(page)).toBeVisible()
+    await expect(nextStepCard(page, 'stretch')).toBeVisible()
+    await expect(page.getByRole('button', { name: stepName('checkin', true), exact: true })).toBeVisible()
   })
 })
 

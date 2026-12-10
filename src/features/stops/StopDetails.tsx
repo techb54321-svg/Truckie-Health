@@ -10,6 +10,7 @@ import { facilityFacts, type NearStop } from '../../domain/stops.ts'
 import { Button } from '../../ui/Button.tsx'
 import { RowLink } from '../../ui/Card.tsx'
 import { Sheet } from '../../ui/Sheet.tsx'
+import { openAt } from '../pitstop/open-at.ts'
 import { MapsLink } from './StopCard.tsx'
 import { KindBadge, useStopWords, type Origin } from './words.tsx'
 
@@ -111,7 +112,7 @@ export function StopDetails({ stop, near, origin, onClose, onShowOnMap }: StopDe
                 title={t('stops.healthy.pitStop.title')}
                 text={t('stops.healthy.pitStop.text')}
                 right={<ChevronRight aria-hidden className="size-6 text-muted" />}
-                onClick={() => navigate('/pitstop')}
+                onClick={() => navigate('/pitstop', openAt('stretch'))}
               />
             ) : null}
             {food && foodLink ? (

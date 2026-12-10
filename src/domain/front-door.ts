@@ -10,6 +10,7 @@ import type { Content } from '../../health-content/index.ts'
 import type { Light } from '../../health-content/schema.ts'
 import type { AusdriskResult, BodyEntry, SnoreCheckResult } from '../data/types.ts'
 import type { LocalDate } from './dates.ts'
+import { checkNotNowKey } from './today-plan.ts'
 
 type Rules = Content['frontDoor']
 export type Goal = Rules['goals'][number]
@@ -96,16 +97,11 @@ export function startingDone(saved: { entries: readonly Pick<BodyEntry, 'measure
   return done
 }
 
-/** The name a put-off starting check is remembered under on the phone ("Not now" on the Today screen). */
-export function startingNotNowKey(id: StartingId): string {
-  return `starting:${id}`
-}
-
 /** Picks the starting checks out of everything the phone remembers under "Not now". */
 export function startingHidden(rules: Rules['starting'], notNow: Readonly<Record<string, string>>): Partial<Record<StartingId, LocalDate>> {
   const hidden: Partial<Record<StartingId, LocalDate>> = {}
   for (const id of rules.order as readonly StartingId[]) {
-    const until = notNow[startingNotNowKey(id)]
+    const until = notNow[checkNotNowKey(id)]
     if (until) hidden[id] = until
   }
   return hidden

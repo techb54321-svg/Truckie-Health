@@ -13,10 +13,11 @@ import { S } from './sources.ts'
 const meta: ContentMeta = {
   id: 'tasks',
   title: 'Daily tasks',
-  usedFor: 'The small tasks shown on the Today screen.',
+  usedFor: 'The three small tasks at the end of the day\'s steps on the Today screen.',
   review: 'needs-clinical-review',
   reviewNote: [
     'Placeholder tasks in our own words. Check each one is safe, sensible and realistic for drivers.',
+    'CHANGED (step by step): the three tasks are now the last numbered steps of the day, listed in the order of a shift: start of shift, at a stop, any time, after the shift.',
     'Backed by a source that was opened: water instead of sugary drinks, more veg and fruit, lighter food overnight on night shift, a cool, dark and quiet place to sleep, sunglasses on the way home after night shift, and having the main sleep just before work where possible.',
     'Our own choices, not from a source: "6 hours" for the caffeine cut-off (sources say 3 to 7 hours), "screens off 30 minutes before sleep", "20 minutes to wind down", the main meal before a night shift, and all the stretching and walking amounts.',
     'CHANGED: an earlier draft told night-shift drivers to go to bed straight after the shift. healthdirect and the Sleep Health Foundation both say to sleep just before work if you can, so the task now says that.',

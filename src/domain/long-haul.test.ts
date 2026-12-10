@@ -1,8 +1,7 @@
 import { content } from '../../health-content/index.ts'
 import type { BodyEntry } from '../data/types.ts'
 import { addDays, type LocalDate } from './dates.ts'
-import type { FollowUpCard } from './follow-up.ts'
-import { firstWeek, nextUp, serviceDue, showedUpDates, weeksActive, welcomeBack, type LongHaulRules, type NextUpInput } from './long-haul.ts'
+import { firstWeek, serviceDue, showedUpDates, weeksActive, welcomeBack, type LongHaulRules } from './long-haul.ts'
 import { BODY_MEASURES, type BodyMeasure } from './points.ts'
 
 const TODAY = '2026-06-10' as LocalDate
@@ -78,64 +77,5 @@ describe('the monthly service', () => {
     expect(serviceDue(rules, entries, TODAY)).toEqual(['waist'])
     // A deleted reading does not count.
     expect(serviceDue(rules, [reading('bp', 1, true), reading('waist', 1), reading('weight', 1)], TODAY)).toEqual(['bp'])
-  })
-})
-
-describe('the one "next up" card on the Today screen', () => {
-  const quiet: NextUpInput = {
-    gp: null,
-    welcomeBack: null,
-    firstWeek: firstWeek(rules, daysAgo(30), TODAY),
-    snoreCheckDue: false,
-    diabetesCheckDue: false,
-    serviceDue: [],
-    hiddenUntil: {},
-    today: TODAY,
-  }
-
-  it('shows nothing when nothing is due', () => {
-    expect(nextUp(quiet)).toBeNull()
-  })
-
-  it('shows one card at a time, most important first', () => {
-    const everything: NextUpInput = {
-      ...quiet,
-      gp: { kind: 'see-gp', action: 'gp', topics: ['bp'], snoozeDays: 14 },
-      welcomeBack: { daysAway: 5 },
-      firstWeek: firstWeek(rules, [], TODAY),
-      snoreCheckDue: true,
-      diabetesCheckDue: true,
-      serviceDue: ['bp'],
-    }
-    const order: string[] = []
-    let input = everything
-    const drop: Record<string, Partial<NextUpInput>> = {
-      gp: { gp: null },
-      'welcome-back': { welcomeBack: null },
-      'snore-check': { snoreCheckDue: false },
-      'first-week': { firstWeek: quiet.firstWeek },
-      'diabetes-check': { diabetesCheckDue: false },
-      service: { serviceDue: [] },
-    }
-    for (let i = 0; i < 6; i++) {
-      const card = nextUp(input)
-      expect(card).not.toBeNull()
-      order.push(card!.kind)
-      input = { ...input, ...drop[card!.kind] }
-    }
-    expect(order).toEqual(['gp', 'welcome-back', 'snore-check', 'first-week', 'diabetes-check', 'service'])
-    expect(nextUp(input)).toBeNull()
-  })
-
-  it('"Not now" hides a card until the day given, and the next one shows instead', () => {
-    const input: NextUpInput = { ...quiet, snoreCheckDue: true, serviceDue: ['waist'], hiddenUntil: { 'snore-check': addDays(TODAY, 3) } }
-    expect(nextUp(input)).toEqual({ kind: 'service', due: ['waist'] })
-    expect(nextUp({ ...input, today: addDays(TODAY, 3) })).toEqual({ kind: 'snore-check' })
-    expect(nextUp({ ...input, hiddenUntil: { 'snore-check': addDays(TODAY, 3), service: addDays(TODAY, 1) } })).toBeNull()
-  })
-
-  it('never hides a GP reminder from here: that has its own rules', () => {
-    const gp: FollowUpCard = { kind: 'see-gp', action: 'urgent', topics: ['bp'], snoozeDays: null }
-    expect(nextUp({ ...quiet, gp, hiddenUntil: { gp: addDays(TODAY, 30) } })).toEqual({ kind: 'gp', card: gp })
   })
 })

@@ -1,10 +1,10 @@
 /**
- * The front door: what a driver meets first, and what the Today screen is built around.
+ * The front door: what a driver meets first, and which check the app offers next.
  *
  * The app has ONE job: help a driver sleep better, and look after their waist, blood pressure
  * and diabetes risk. This file ties the rest of the app to that job:
- *   goals     the two lights at the top of Today, and the two groups on Body check
- *   starting  the five starting checks, in the order the app suggests them
+ *   goals     the two groups on Body check and on the first "Where you stand" screen
+ *   starting  the five starting checks, in the order the Today screen offers them, one at a time
  *   sleepTap  the one-tap "how long did you sleep?" question
  *   report    the "Where you stand" screen shown after the first check
  *   plan      the first program the app suggests, and why
@@ -19,15 +19,16 @@ import { S } from './sources.ts'
 const meta: ContentMeta = {
   id: 'front-door',
   title: 'Front door: the two goals, the starting checks and the first program',
-  usedFor: 'The first-time check and its "Where you stand" screen, the two lights and the "Your starting checks" card on Today, the two groups on Body check, the first program the app suggests, and the "Tired right now?" help.',
+  usedFor: 'The first-time check and its "Where you stand" screen, the "Your next check" card on Today (one check at a time), the two groups on Body check, the first program the app suggests, and the "Tired right now?" help.',
   review: 'needs-clinical-review',
   reviewNote: [
     'This file adds no new numbers. Each light comes from the threshold files and the snore check. The groups, the order and the wording here are our own.',
     'Why a first check: in the United Kingdom trial, about 9 in 10 drivers in the program said feedback from their health checks pushed them to change something. So the app now starts by showing a driver where they stand, and suggests the first program from that. The trial did not test a check like this one on its own.',
-    'DECIDE 1 (two groups): Today now shows two lights. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right?',
+    'CHANGED (step by step): the Today screen no longer shows the two lights or a "starting checks" card with its own count. Today is now one numbered list of the day\'s steps, and under it the app offers ONE other thing at a time. The lights are on Body check and on the first "Where you stand" screen.',
+    'DECIDE 1 (two groups): Body check and the first "Where you stand" screen show two groups, each with a light. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right?',
     'DECIDE 2 (worst light wins): each group shows the worst light of the numbers in it, with the words "Good", "Keep an eye on it" or "Act on this", and how many are not checked yet. It is not a score. Is a roll-up light like this safe to show?',
     'DECIDE 3 (starting checks): the five starting checks, in order, are sleep hours, the snore check, the diabetes risk check, waist and blood pressure. The ones that need no gear come first. Weight is left out because few drivers have scales on the road. Is that the right list and order?',
-    'While the starting checks card is offering a check, the yearly checks and the monthly service (see the long haul section) do not ask for anything, so the Today screen asks for one check at a time. They take over once the starting checks are done or put off.',
+    'One check at a time: the Today screen offers the next starting check in a card called "Your next check". "Not now" puts off that one check for 14 days and the next one takes its place. The yearly checks and the monthly service (see the long haul section) follow once the starting checks are done or put off. A GP reminder comes before any check. The driver medical countdown is not part of this: it is a row of its own on Today.',
     'DECIDE 4 (one-tap sleep): sleep is logged in whole hours with one tap, from "3 or less" (saved as 3) to "10 or more" (saved as 10). Body check still takes half hours. Is a rough whole number good enough for the sleep light?',
     'DECIDE 5 (a light from one sleep): the first "Where you stand" screen gives a sleep light from a single sleep, using the same cut-offs as the 7-day average, and says so. Under a red light it shows the heading ("Well short on sleep") but not the "See your GP" card, because the advice for that light is to see a GP if poor sleep keeps up for a few weeks. Under 5 hours it shows the "Sleepy? Stop and rest" card. The Sleep screen under Body check shows the full advice and the "See your GP" card, as it did before, and with one-tap logging more drivers will see that on their first day. Short sleep is still not put on the GP list. Is that right, or should the app wait for more sleeps before it shows a light?',
     'DECIDE 6 (first program): the app suggests "Night shift reset" to drivers who work nights, "Sleep first" when the sleep light is red, and "Kickstart" to everyone else. The driver can pick any program. Should waist or blood pressure steer the first program too?',
@@ -73,11 +74,10 @@ export const frontDoor = {
       programs: ['eat-well-on-the-road', 'move-more'],
     },
   ],
-  /** The five starting checks. The app suggests them one at a time, in this order. */
+  /** The five starting checks. The Today screen offers them one at a time, in this order. "title" is the small line on the card. */
   starting: {
-    title: 'Your starting checks',
+    title: 'Your next check',
     order: ['sleep', 'snore', 'diabetes', 'waist', 'bp'],
-    nextLead: 'Next:',
   },
   /** Logging sleep with one tap. Whole hours only. The first and last buttons stand for "or less" and "or more". */
   sleepTap: {
@@ -94,9 +94,9 @@ export const frontDoor = {
   report: {
     title: 'Where you stand',
     oneSleep: 'This light is from one sleep. Log your sleep each day and it will follow your average over a week.',
-    noSleep: 'No sleep logged yet. You can add it at your first pit stop.',
-    noSnore: 'Snore check not done yet. It stays on your starting checks.',
-    heartLead: 'Three more checks show where you stand here. Do them when you can.',
+    noSleep: 'No sleep logged yet. You can add it when you check in.',
+    noSnore: 'Snore check not done yet. The app will offer it again on Today.',
+    heartLead: 'Three more checks show where you stand here. The app will offer them one at a time.',
     saveNote: 'Nothing from this check is saved until you tap Save.',
   },
   /**

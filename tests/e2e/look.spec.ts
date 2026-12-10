@@ -5,7 +5,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { agree, enterDemo, goTo, openTab, park, pickWeek, reopen, sleepButton, startAsNew, todayHeading, words } from './helpers.ts'
+import { agree, answerMoment, closeStep, enterDemo, finishCheckin, goTo, oneMore, openCheckin, openTab, park, pickWeek, reopen, sleepButton, startAsNew, todayHeading, words, wordsPattern } from './helpers.ts'
 
 const f = appSettings.features
 const door = content.frontDoor
@@ -133,6 +133,7 @@ async function walkTheFirstTwoMinutes(page: Page, check: (page: Page, screen: st
   await start.click()
   await expect(todayHeading(page)).toBeVisible()
   await check(page, 'a new driver\'s Today')
+  await walkTheGuidedSteps(page, check, false)
 
   if (f.tiredNow) {
     await page.getByRole('button', { name: door.tired.title }).click()
@@ -145,6 +146,49 @@ async function walkTheFirstTwoMinutes(page: Page, check: (page: Page, screen: st
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await check(page, `a new driver's ${screen}`)
   }
+}
+
+/**
+ * Steps 1 and 2 of the day, from the main button on Today: the check-in, "Where are you at?",
+ * the routine on offer and, when asked to play it, the routine itself and the finish screen.
+ * Runs the same check on every screen on the way. Ends back on Today.
+ */
+async function walkTheGuidedSteps(page: Page, check: (page: Page, screen: string) => Promise<void>, play: boolean): Promise<void> {
+  if (!f.pitStop) return
+  await openCheckin(page)
+  await check(page, 'step 1: the check-in')
+  await finishCheckin(page)
+  await check(page, 'step 1: the check-in, with every question answered')
+  await page.getByRole('button', { name: words('pitstop.checkin.next') }).click()
+
+  // On a day off the stretch does not ask where the driver is at.
+  const asks = page.getByRole('heading', { level: 1, name: content.pitStop.question })
+  const offered = page.getByRole('button', { name: words('pitstop.move.start'), exact: true })
+  await expect(asks.or(offered)).toBeVisible()
+  if (await asks.count()) await check(page, 'step 2: "Where are you at?"')
+  await answerMoment(page)
+  await check(page, 'step 2: the routine on offer')
+  if (!play) {
+    await closeStep(page)
+    return
+  }
+
+  await offered.click()
+  await expect(page.getByRole('timer')).toBeVisible()
+  await check(page, 'step 2: the routine, playing')
+  for (;;) {
+    const finish = page.getByRole('button', { name: words('programs.finishRoutine') })
+    if (await finish.count()) {
+      await finish.click()
+      break
+    }
+    await page.getByRole('button', { name: words('programs.nextStep') }).click()
+  }
+  await expect(page.getByRole('heading', { level: 1, name: words('pitstop.done.title') })).toBeVisible()
+  await check(page, 'step 2: the finish screen')
+  await page.getByRole('button', { name: words('pitstop.done.backToToday') }).click()
+  await expect(todayHeading(page)).toBeVisible()
+  await check(page, 'Today, with steps 1 and 2 done')
 }
 
 test.describe('Big buttons', () => {
@@ -209,10 +253,17 @@ test.describe('Big buttons', () => {
     await walkTheFirstTwoMinutes(page, expectBigButtons)
   })
 
+  test('on the check-in and the stretch, all the way to the finish screen', async ({ page }) => {
+    test.skip(!f.pitStop, 'The guided stretch is switched off in app.settings.ts')
+    await enterDemo(page)
+    await walkTheGuidedSteps(page, expectBigButtons, true)
+  })
+
   test('in the chats, the pop-up sheets and the diabetes questions', async ({ page }) => {
     await enterDemo(page)
 
-    await page.getByRole('button', { name: words('today.changeShift') }).click()
+    await page.getByRole('button', { name: wordsPattern('today.shiftChip') }).click()
+    await expect(page.getByRole('dialog', { name: words('today.shiftSheetTitle') })).toBeVisible()
     await expectBigButtons(page, 'the "What is today?" sheet')
     await page.keyboard.press('Escape')
 
@@ -266,8 +317,16 @@ test.describe('Big buttons', () => {
       await expectBigButtons(page, 'the "Stop these reminders?" sheet')
       await page.keyboard.press('Escape')
       await goTo(page, '/')
-      await expect(page.getByRole('region', { name: words('today.nextUp.label') })).toBeVisible()
+      await expect(oneMore(page).getByRole('button', { name: words('gp.open') })).toBeVisible()
       await expectBigButtons(page, 'Today with a GP reminder')
+    }
+
+    if (f.demoFreshStart) {
+      // The question asked once of someone who comes back to a demo an earlier version left here.
+      await page.evaluate(() => localStorage.removeItem('truckie.demoTour'))
+      await reopen(page)
+      await expect(page.getByRole('dialog', { name: words('auth.demoChanged.title') })).toBeVisible()
+      await expectBigButtons(page, 'the "This demo has changed" sheet')
     }
   })
 })
@@ -310,6 +369,9 @@ test.describe('Colours and text size', () => {
       // And nothing is hidden off the edge inside a part of the screen that scrolls.
       await expectNothingOffTheSide(page, screen)
     }
+    await goTo(page, '/')
+    await expect(todayHeading(page)).toBeVisible()
+    await walkTheGuidedSteps(page, expectNothingOffTheSide, true)
     await reopen(page)
   })
 

@@ -2,46 +2,43 @@
   "title": "Today",
   "greeting": "G'day, {{name}}",
   "greetingNoName": "G'day",
+  "firstDay": "Welcome aboard. Start with step 1.",
+  "shiftChip": "Today is: {{shift}}. Change.",
   "progressChip": "Streak: {{days}} days. Points: {{points}}. See your progress.",
   "progressTitle": "Your progress",
   "streakDays_one": "{{count}} day in a row",
   "streakDays_other": "{{count}} days in a row",
   "pointsLine_one": "{{points}} point",
   "pointsLine_other": "{{points}} points",
-  "shiftLabel": "Today's shift",
-  "changeShift": "Change",
   "shiftSheetTitle": "What is today?",
   "shiftSheetText": "This changes today only. Your usual week stays the same.",
   "editRoster": "Change my usual week",
-  "stand": {
-    "averaging_one": "Averaging {{hours}} hour",
-    "averaging_other": "Averaging {{hours}} hours",
-    "missing_one": "{{count}} not checked yet",
-    "missing_other": "{{count}} not checked yet"
+  "steps": {
+    "title": "Today's steps",
+    "count": "{{done}} of {{total}} done",
+    "stepName": "Step {{number}}: {{name}}",
+    "stepDone": "Step {{number}}: {{name}}. Done.",
+    "carryOn": "Carry on",
+    "allDone": "All done for today. Nice work.",
+    "tickHint": "Tick these as you go",
+    "minutes_one": "About {{count}} minute",
+    "minutes_other": "About {{count}} minutes",
+    "checkin": {
+      "title": "Check in",
+      "text_one": "{{count}} quick question. One tap.",
+      "text_other": "{{count}} quick questions. One tap each."
+    },
+    "stretch": {
+      "title": "Stretch",
+      "text": "One short routine. Pictures show each move."
+    }
   },
-  "starting": {
-    "count": "{{done}} of {{total}} done"
+  "oneMore": {
+    "title": "One more thing"
   },
   "tired": {
     "findStop": "Find a place to stop"
   },
-  "pitStop": {
-    "title": "Pit stop",
-    "text": "Check in. Stretch. Tick your tasks.",
-    "minutes_one": "About {{count}} minute",
-    "minutes_other": "About {{count}} minutes",
-    "start": "Start pit stop",
-    "again": "Go again",
-    "allDone": "All done for today. Nice work.",
-    "checkin": "Check-in",
-    "stretch": "Stretch",
-    "count": "{{done}} of {{total}}",
-    "done": "Done",
-    "toDo": "To do"
-  },
-  "tasksTitle": "Today's three",
-  "tasksCount": "{{done}} of {{total}} done",
-  "allTasksDone": "All three done. Nice work.",
   "programLine": "From your program: {{program}}",
   "when": {
     "start": "Start of shift",
@@ -49,21 +46,15 @@
     "end": "After your shift",
     "any": "Any time"
   },
-  "checkinTitle": "Quick check-in",
   "checkinHint": "One tap for each. Be honest. No one is judging.",
   "checkin": {
     "chip": "{{area}}: {{answer}}",
     "notYet": "not done yet",
-    "allDone": "All five done. Nice.",
+    "count": "Question {{number}} of {{total}}",
+    "allDone": "All done. Nice.",
     "change": "Tap one above to change it.",
     "next": "Next"
   },
   "tipTitle": "Tip for today",
-  "mealsTitle": "Meal times: {{shift}}",
-  "nextUp": {
-    "label": "Next up",
-    "firstWeekDay": "Day {{day}} of {{days}}",
-    "firstWeekCount": "{{done}} of {{goal}} days done",
-    "firstWeekProgress": "First-week goal"
-  }
+  "mealsTitle": "Meal times: {{shift}}"
 }

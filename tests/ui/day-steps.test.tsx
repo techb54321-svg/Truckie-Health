@@ -1,12 +1,14 @@
 /**
- * The pit stop and its one-at-a-time check-in, tapped through the way a driver would.
+ * Today, step by step, tapped through the way a driver would.
  *
- * The check-in lives inside the pit stop, one tap from the Today screen, so the Today screen
- * stays short. (With the pit stop switched off it sits on Today: see upgrade-off.test.tsx.)
+ * The Today screen is one numbered list: check in (step 1), stretch (step 2), then three small
+ * things to tick. Steps 1 and 2 open a guided screen that uses the same numbers. The check-in's
+ * questions are on that screen, one at a time, so the Today screen stays short. (With the
+ * guided stretch switched off the check-in sits on Today itself: see upgrade-off.test.tsx.)
  *
  * The driver is the made-up demo driver. Today they have already checked in for Sleep and Eat
- * and ticked one task, so there is something left to do. They have not logged last night's
- * sleep. The lap here is made up for the test.
+ * and ticked one small thing, so there is something left to do. They have not logged last
+ * night's sleep. The lap here is made up for the test.
  */
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
@@ -51,6 +53,15 @@ const shiftName = (shift: string) => content.shiftTips.shifts.find((s) => s.shif
 const routineName = (id: string) => content.routines.items.find((r) => r.id === id)!.name
 const moment = (id: string) => content.pitStop.moments.find((m) => m.id === id)!
 
+/** The day has five steps: check in, stretch and three small things. */
+const TOTAL = 2 + 3
+type Guided = 'checkin' | 'stretch'
+const NUMBER: Record<Guided, number> = { checkin: 1, stretch: 2 }
+/** "Step 2: Stretch": what a step still to do is called. */
+const stepName = (step: Guided) => words('today.steps.stepName', { number: NUMBER[step], name: words(`today.steps.${step}.title`) })
+const stepDone = (step: Guided) => words('today.steps.stepDone', { number: NUMBER[step], name: words(`today.steps.${step}.title`) })
+const dayCount = (done: number) => words('today.steps.count', { done, total: TOTAL })
+
 /** Opens the app as the demo driver, on the Today screen, with today set to the shift asked for. */
 async function openToday(shift: 'day' | 'night' | 'off' = 'day'): Promise<UserEvent> {
   const user = userEvent.setup()
@@ -58,9 +69,9 @@ async function openToday(shift: 'day' | 'night' | 'off' = 'day'): Promise<UserEv
   await user.click(await screen.findByRole('button', { name: words('parked.yes') }))
   await user.click(await screen.findByRole('button', { name: words('auth.tryDemo') }))
   await screen.findByRole('heading', { name: words('today.title') })
-  await user.click(await screen.findByRole('button', { name: new RegExp(words('today.changeShift')) }))
+  await user.click(await screen.findByRole('button', { name: wordsPattern('today.shiftChip') }))
   await user.click(within(await screen.findByRole('dialog', { name: words('today.shiftSheetTitle') })).getByRole('button', { name: shiftName(shift) }))
-  await screen.findByText(shiftName(shift))
+  await screen.findByRole('button', { name: words('today.shiftChip', { shift: shiftName(shift) }) })
   return user
 }
 
@@ -77,19 +88,29 @@ async function answer(user: UserEvent, area: string, option: 0 | 1 | 2) {
 
 const chip = (area: string, said: string) => screen.findByRole('button', { name: words('today.checkin.chip', { area: areaName(area), answer: said }) })
 
-async function startPitStop(user: UserEvent, at?: 'start' | 'break' | 'end') {
-  await user.click(await screen.findByRole('button', { name: words('today.pitStop.start') }))
-  if (at) await user.click(await screen.findByRole('button', { name: moment(at).name }))
-}
+/** The three small things on the Today screen, in the order shown. */
+const smallThings = () => screen.getAllByRole('button').filter((b) => b.hasAttribute('aria-pressed'))
 
-/** Opens the pit stop on its first step, the check-in. */
-async function openCheckin(): Promise<UserEvent> {
-  const user = await openToday('day')
+/** The main (filled) buttons on the screen. The Today screen never has more than one. */
+const mainButtons = () => [...screen.getByRole('main').querySelectorAll('button.bg-brand')].map((b) => b.textContent)
+
+/**
+ * Opens step 1 from the Today screen. The made-up driver is part-way through the check-in,
+ * so its card is the one opened up, and its button says "Carry on".
+ */
+async function openCheckin(shift: 'day' | 'night' | 'off' = 'day'): Promise<UserEvent> {
+  const user = await openToday(shift)
   // The questions are not on the Today screen itself.
   expect(screen.queryByRole('group', { name: checkin('move').question })).toBeNull()
-  await startPitStop(user, 'break')
+  await user.click(within(await screen.findByRole('region', { name: stepName('checkin') })).getByRole('button', { name: words('today.steps.carryOn') }))
   await screen.findByRole('heading', { level: 1, name: words('pitstop.checkin.title') })
   return user
+}
+
+/** Opens step 2 from the Today screen, and says where the driver is at when that is asked. */
+async function openStretch(user: UserEvent, at?: 'start' | 'break' | 'end') {
+  await user.click(await screen.findByRole('button', { name: (name) => name === stepName('stretch') || name === stepDone('stretch') }))
+  if (at) await user.click(await screen.findByRole('button', { name: moment(at).name }))
 }
 
 /** The sleep the demo driver has logged, read from the same store the app is using. */
@@ -129,13 +150,59 @@ async function playThrough(user: UserEvent, steps: number) {
 
 beforeEach(freshPhone)
 
-describe('The check-in, in the pit stop', () => {
+
+describe('Today, step by step', () => {
+  it('is one numbered list with one count, and only the next step is opened up', async () => {
+    await openToday('day')
+    // One count for the whole day. The made-up driver has ticked one small thing.
+    expect(screen.getByText(dayCount(1))).toBeInTheDocument()
+    // Step 1 is opened up with its button. It says "Carry on" because two questions are answered.
+    const next = screen.getByRole('region', { name: stepName('checkin') })
+    expect(within(next).getByRole('button', { name: words('today.steps.carryOn') })).toBeInTheDocument()
+    // Step 2 waits its turn as a plain row, with no Start button of its own.
+    expect(screen.getByRole('button', { name: stepName('stretch') })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: stepName('stretch') })).toBeNull()
+    expect(within(next).queryByRole('button', { name: words('common.start') })).toBeNull()
+    // So the screen has ONE main button, and it is the next step's. (The check on offer under the steps has a quiet "Start" of its own.)
+    expect(mainButtons()).toEqual([words('today.steps.carryOn')])
+    // The check-in's questions are not on the Today screen itself.
+    expect(screen.queryByRole('group', { name: checkin('move').question })).toBeNull()
+  })
+
+  it('lists the three small things last, in the order of a shift, and counts each tick', async () => {
+    const user = await openToday('day')
+    const things = smallThings()
+    expect(things).toHaveLength(3)
+    // Start of shift comes before a stop, then any time, then after the shift.
+    const order = ['start', 'break', 'any', 'end'].map((when) => words(`today.when.${when}`))
+    const places = things.map((thing) => order.findIndex((label) => thing.textContent.includes(label)))
+    expect(places.every((place) => place >= 0)).toBe(true)
+    expect(places).toEqual([...places].sort((x, y) => x - y))
+
+    // One tap ticks a small thing, and the day's one count goes up.
+    const before = await pointsOnToday()
+    const toDo = things.filter((thing) => thing.getAttribute('aria-pressed') === 'false')
+    expect(toDo).toHaveLength(2)
+    await user.click(toDo[0]!)
+    expect(await screen.findByText(dayCount(2))).toBeInTheDocument()
+    expect(await pointsOnToday()).toBe(before + pointsRules.awards.task)
+    // A second tap takes the tick off again. The points stay: they are for taking part.
+    await user.click(toDo[0]!)
+    expect(await screen.findByText(dayCount(1))).toBeInTheDocument()
+  })
+})
+
+describe('Step 1: the check-in', () => {
   it('asks one question at a time, starting with the first one not answered yet', async () => {
     const user = await openCheckin()
+    // It carries the same number as on the Today screen.
+    expect(screen.getByText(words('pitstop.step', { step: 1, total: TOTAL }))).toBeInTheDocument()
     // Sleep and Eat are done, so Move comes up first. No other question is on the screen.
     expect(await screen.findByRole('group', { name: checkin('move').question })).toBeInTheDocument()
     expect(screen.getAllByRole('group')).toHaveLength(1)
     expect(await chip('move', words('today.checkin.notYet'))).toHaveAttribute('aria-pressed', 'true')
+    const moveAt = content.checkins.items.findIndex((i) => i.area === 'move') + 1
+    expect(screen.getByText(words('today.checkin.count', { number: moveAt, total: content.checkins.items.length }))).toBeInTheDocument()
 
     // One tap answers it, and the next unanswered question comes up by itself.
     await answer(user, 'move', 2)
@@ -172,13 +239,33 @@ describe('The check-in, in the pit stop', () => {
     expect(await screen.findByRole('group', { name: checkin('move').question })).toBeInTheDocument()
   })
 
-  it('says so when all five are done', async () => {
+  it('offers the next step only once every question is answered', async () => {
     const user = await openCheckin()
+    // Until then the screen has one job: the question.
+    expect(screen.queryByRole('button', { name: words('pitstop.checkin.next') })).toBeNull()
     await answer(user, 'move', 1)
     await answer(user, 'mind', 1)
     await answer(user, 'checkups', 2)
     expect(await screen.findByText(words('today.checkin.allDone'))).toBeInTheDocument()
     expect(screen.queryByRole('group')).toBeNull()
+    // Then one button leads on to step 2.
+    await user.click(await screen.findByRole('button', { name: words('pitstop.checkin.next') }))
+    await screen.findByRole('heading', { level: 1, name: content.pitStop.question })
+    expect(screen.getByText(words('pitstop.step', { step: 2, total: TOTAL }))).toBeInTheDocument()
+  })
+
+  it('can be left at any point, and keeps what was already done', async () => {
+    const user = await openToday('day')
+    const before = await pointsOnToday()
+    await user.click(within(screen.getByRole('region', { name: stepName('checkin') })).getByRole('button', { name: words('today.steps.carryOn') }))
+    await answer(user, 'move', 2)
+    await screen.findByRole('group', { name: checkin('mind').question })
+    await user.click(screen.getByRole('button', { name: words('pitstop.leave') }))
+    await screen.findByRole('heading', { name: words('today.title') })
+    expect(await pointsOnToday()).toBe(before + pointsRules.awards.checkin)
+    // The check-in is still the next step, and the day's count has not moved: a step counts when it is finished.
+    expect(within(screen.getByRole('region', { name: stepName('checkin') })).getByRole('button', { name: words('today.steps.carryOn') })).toBeInTheDocument()
+    expect(screen.getByText(dayCount(1))).toBeInTheDocument()
   })
 })
 
@@ -243,23 +330,25 @@ describe('Sleep hours, logged with one tap in the check-in', () => {
   })
 })
 
-describe('The pit stop', () => {
-  it('walks through the check-in, a routine and the tasks, then shows what it earned', async () => {
+describe('Steps 1 and 2, walked through', () => {
+  it('goes from the check-in to a stretch, shows what it earned, and leaves the day ticked off on Today', async () => {
     const user = await openToday('day')
     const before = await pointsOnToday()
-    await startPitStop(user, 'break')
+    await user.click(within(screen.getByRole('region', { name: stepName('checkin') })).getByRole('button', { name: words('today.steps.carryOn') }))
 
     // Step 1: the check-in, for the three areas not answered yet.
     await screen.findByRole('heading', { level: 1, name: words('pitstop.checkin.title') })
-    expect(screen.getByRole('button', { name: words('pitstop.checkin.skip') })).toBeInTheDocument()
     await answer(user, 'move', 2)
     await answer(user, 'mind', 1)
     await answer(user, 'checkups', 2)
     await screen.findByText(words('today.checkin.allDone'))
-    await user.click(screen.getByRole('button', { name: words('common.continue') }))
+    await user.click(await screen.findByRole('button', { name: words('pitstop.checkin.next') }))
 
-    // Step 2: a routine from the "on a break" list, with the safety notes, and a way to swap it.
+    // Step 2: one tap says where the driver is at, then a routine from that list is offered,
+    // with the safety notes and a way to swap it.
+    await user.click(await screen.findByRole('button', { name: moment('break').name }))
     await screen.findByRole('heading', { level: 1, name: words('pitstop.move.title') })
+    expect(screen.getByText(words('pitstop.step', { step: 2, total: TOTAL }))).toBeInTheDocument()
     const offered = moment('break').routines.map(routineName)
     const showing = () => offered.filter((name) => screen.queryByText(name) !== null)
     expect(showing()).toHaveLength(1)
@@ -273,17 +362,13 @@ describe('The pit stop', () => {
     await user.click(screen.getByRole('button', { name: words('pitstop.move.start') }))
     await playThrough(user, routine.steps.length)
 
-    // Step 3: today's three tasks. One was ticked already; tick another.
-    await screen.findByRole('heading', { level: 1, name: words('pitstop.tasks.title') })
-    const tasks = within(screen.getByRole('main')).getAllByRole('button', { pressed: false })
-    expect(tasks).toHaveLength(2)
-    await user.click(tasks[0]!)
-    await user.click(screen.getByRole('button', { name: words('pitstop.tasks.finish') }))
-
-    // Done: three check-ins, the all-five bonus, one routine and one task. No points of its own.
+    // Done: three check-ins, the all-five bonus and one routine. No points of its own.
     const a = pointsRules.awards
-    const earned = 3 * a.checkin + a.checkinAll + a.routine + a.task
+    const earned = 3 * a.checkin + a.checkinAll + a.routine
     await screen.findByRole('heading', { level: 1, name: words('pitstop.done.title') })
+    // Where the day is up to: the check-in, the stretch, and the one small thing ticked before.
+    expect(await screen.findByText(words('pitstop.done.count', { done: 3, total: TOTAL }))).toBeInTheDocument()
+    expect(screen.getByText(words('pitstop.done.ticksLeft'))).toBeInTheDocument()
     expect(await screen.findByText(words('points.toast', { points: earned }), { selector: 'p' })).toBeInTheDocument()
     expect(screen.getByText(words('pitstop.done.moved', { km: earned }))).toBeInTheDocument()
     // The meal line is the one for this part of this shift.
@@ -293,15 +378,42 @@ describe('The pit stop', () => {
     await user.click(screen.getByRole('button', { name: words('pitstop.done.backToToday') }))
     await screen.findByRole('heading', { name: words('today.title') })
     expect(await pointsOnToday()).toBe(before + earned)
-    const card = screen.getByRole('region', { name: words('today.pitStop.title') })
-    expect(within(card).getByText(words('today.pitStop.done'))).toBeInTheDocument()
-    expect(within(card).getByText(words('today.pitStop.count', { done: 5, total: 5 }))).toBeInTheDocument()
+    // Both steps show as done, and neither is opened up any more.
+    expect(screen.getByText(dayCount(3))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: stepDone('checkin') })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: stepDone('stretch') })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: stepName('checkin') })).toBeNull()
+    expect(screen.queryByRole('region', { name: stepName('stretch') })).toBeNull()
+    // With no guided step left, the one other thing on offer takes the one main button.
+    const oneMore = within(screen.getByRole('region', { name: words('today.oneMore.title') }))
+    await waitFor(() => expect(mainButtons()).toHaveLength(1))
+    expect(oneMore.getByRole('button', { name: mainButtons()[0]! })).toBeInTheDocument()
+
+    // Ticking the last two small things finishes the day.
+    for (const thing of smallThings().filter((b) => b.getAttribute('aria-pressed') === 'false')) await user.click(thing)
+    expect(await screen.findByText(dayCount(TOTAL))).toBeInTheDocument()
+    expect(screen.getByRole('status').textContent).toContain(words('today.steps.allDone'))
+
+    // A finished check-in can still be opened to change an answer. Its button then leads back to Today.
+    await user.click(screen.getByRole('button', { name: stepDone('checkin') }))
+    await screen.findByRole('heading', { level: 1, name: words('pitstop.checkin.title') })
+    expect(screen.queryByRole('button', { name: words('pitstop.checkin.next') })).toBeNull()
+    await user.click(screen.getByRole('button', { name: words('pitstop.checkin.back') }))
+    await screen.findByRole('heading', { name: words('today.title') })
   })
 
-  it('shows a drawing with every step of the stretch, and tells screen readers what it shows', async () => {
+  it('opens at the step tapped: the stretch can be done before the check-in', async () => {
     const user = await openToday('day')
-    await startPitStop(user, 'break')
-    await user.click(await screen.findByRole('button', { name: words('pitstop.checkin.skip') }))
+    await openStretch(user)
+    // Straight to the stretch, with the number it has on the Today screen.
+    await screen.findByRole('heading', { level: 1, name: content.pitStop.question })
+    expect(screen.getByText(words('pitstop.step', { step: 2, total: TOTAL }))).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 1, name: words('pitstop.checkin.title') })).toBeNull()
+  })
+
+  it('shows a drawing with every move of the stretch, and tells screen readers what it shows', async () => {
+    const user = await openToday('day')
+    await openStretch(user, 'break')
     await screen.findByRole('heading', { level: 1, name: words('pitstop.move.title') })
     const routine = content.routines.items.find((r) => screen.queryByText(r.name) !== null)!
     const shows = (picture: string) => (content.routinePictures.items as Record<string, { shows: string }>)[picture]!.shows
@@ -318,63 +430,44 @@ describe('The pit stop', () => {
   })
 
   it('goes gently when the driver says their body does not feel right: slow breathing only, with the GP card', async () => {
-    const user = await openToday('day')
-    await startPitStop(user, 'break')
+    const user = await openCheckin()
     await answer(user, 'move', 1)
     await answer(user, 'mind', 2)
     await answer(user, 'checkups', 0)
     // The safety card shows straight away, in the check-in.
     expect(await screen.findByText(checkin('checkups').afterRough)).toBeInTheDocument()
     expect(screen.getByRole('alert')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: words('common.continue') }))
+    await user.click(await screen.findByRole('button', { name: words('pitstop.checkin.next') }))
+    await user.click(await screen.findByRole('button', { name: moment('break').name }))
 
     await screen.findByRole('heading', { level: 1, name: words('pitstop.move.titleGently') })
     const rule = content.pitStop.goGently.find((g) => g.area === 'checkups')!
     expect(screen.getByText(rule.text)).toBeInTheDocument()
     expect(screen.getByRole('alert')).toBeInTheDocument()
     expect(screen.getByText(routineName(rule.routine))).toBeInTheDocument()
-    // No other routine is offered, and skipping is always there.
+    // No other routine is offered, and putting it off is always there.
     expect(screen.queryByRole('button', { name: words('pitstop.move.swap') })).toBeNull()
     expect(screen.getByRole('button', { name: words('pitstop.move.skip') })).toBeInTheDocument()
   })
 
-  it('lets every step be skipped, and gives nothing for skipping', async () => {
+  it('lets the stretch be put off, and gives nothing for that', async () => {
     const user = await openToday('night')
     const before = await pointsOnToday()
-    await startPitStop(user, 'end')
-    await user.click(await screen.findByRole('button', { name: words('pitstop.checkin.skip') }))
+    await openStretch(user, 'end')
     await user.click(await screen.findByRole('button', { name: words('pitstop.move.skip') }))
-    await user.click(await screen.findByRole('button', { name: words('pitstop.tasks.finish') }))
-    await screen.findByRole('heading', { level: 1, name: words('pitstop.done.title') })
-    expect(screen.getByText(words('pitstop.done.noPoints'))).toBeInTheDocument()
-    expect(screen.queryByText(wordsPattern('pitstop.done.moved'))).toBeNull()
-
-    await user.click(screen.getByRole('button', { name: words('pitstop.done.backToToday') }))
+    // Straight back to Today. Nothing was earned, and the stretch is still to do.
+    await screen.findByRole('heading', { name: words('today.title') })
     expect(await pointsOnToday()).toBe(before)
+    expect(screen.getByRole('button', { name: stepName('stretch') })).toBeInTheDocument()
+    expect(screen.getByText(dayCount(1))).toBeInTheDocument()
   })
 
   it('does not ask where the driver is at on a day off', async () => {
     const user = await openToday('off')
-    await startPitStop(user)
-    await screen.findByRole('heading', { level: 1, name: words('pitstop.checkin.title') })
-    expect(screen.queryByText(content.pitStop.question)).toBeNull()
-    await user.click(screen.getByRole('button', { name: words('pitstop.checkin.skip') }))
+    await openStretch(user)
     await screen.findByRole('heading', { level: 1, name: words('pitstop.move.title') })
+    expect(screen.queryByText(content.pitStop.question)).toBeNull()
     const offered = content.pitStop.dayOff.routines.map(routineName)
     expect(offered.filter((name) => screen.queryByText(name) !== null)).toHaveLength(1)
-  })
-
-  it('can be left at any point, and keeps what was already done', async () => {
-    const user = await openToday('day')
-    const before = await pointsOnToday()
-    await startPitStop(user, 'start')
-    await answer(user, 'move', 2)
-    await screen.findByRole('group', { name: checkin('mind').question })
-    await user.click(screen.getByRole('button', { name: words('pitstop.leave') }))
-    await screen.findByRole('heading', { name: words('today.title') })
-    expect(await pointsOnToday()).toBe(before + pointsRules.awards.checkin)
-    // Sleep and Eat were done before. Move makes three.
-    const card = screen.getByRole('region', { name: words('today.pitStop.title') })
-    expect(within(card).getByText(words('today.pitStop.count', { done: 3, total: content.checkins.items.length }))).toBeInTheDocument()
   })
 })

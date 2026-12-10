@@ -132,3 +132,21 @@ export function clearNotNow(): void {
   forget(NOT_NOW_KEY)
   for (const changed of notNowWatchers) changed()
 }
+
+// ---- Which demo this phone last started. Kept on this phone only. ----
+
+const DEMO_TOUR_KEY = 'truckie.demoTour'
+/**
+ * The demo's first-time path, by name. Change the name when that path changes so much that
+ * someone who opened the demo before should be offered a fresh start (see DemoChanged.tsx).
+ */
+const DEMO_TOUR = 'step-by-step'
+
+/** Was the demo on this phone started on the first-time path the app has now? */
+export function demoIsCurrent(): boolean {
+  return recall(DEMO_TOUR_KEY) === DEMO_TOUR
+}
+
+export function markDemoCurrent(): void {
+  remember(DEMO_TOUR_KEY, DEMO_TOUR)
+}

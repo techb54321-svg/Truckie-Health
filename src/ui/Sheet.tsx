@@ -17,7 +17,8 @@ export function Sheet({ title, open, onClose, children }: { title: string; open:
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close.current()
+      // Not while "Are you parked?" is covering the app: nothing behind that question can be used.
+      if (e.key === 'Escape' && !panel.current?.closest('[inert]')) close.current()
     }
     document.addEventListener('keydown', onKey)
     panel.current?.focus()

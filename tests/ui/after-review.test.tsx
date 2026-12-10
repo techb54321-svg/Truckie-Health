@@ -1,15 +1,17 @@
 /**
  * The parts added after the evidence review, tapped through on the real screens:
- * the snore check, the GP list, the starting checks and the one "next up" card on Today,
+ * the snore check, the GP list, the one other thing Today offers under the day's steps,
  * the free phone coaching list and the "Why it is built this way" page.
  *
  * What these tests hold the app to:
  *   - the snore check keeps its result and never its answers, and "no signs" is not an all-clear
  *   - a result that says "see your GP" goes on the GP list
  *   - nothing on the GP list earns points, and "I've been" clears it
- *   - Today shows ONE "next up" card at a time, and a GP reminder comes first
- *   - the starting checks are offered one at a time, and nothing else asks for a check meanwhile
- *   - "see a doctor today" cannot be put off
+ *   - the GP list lays the visit out as four numbered steps, with one main button
+ *   - Today offers ONE other thing at a time: a GP reminder, then a check
+ *   - the driver medical countdown is a row of its own on Today, always on show once it is close
+ *   - the checks are offered one at a time, and "Not now" puts off only the one on show
+ *   - "see a doctor today" sits above the day's steps and cannot be put off
  *   - every number on the coaching list dials the number written in health-content
  *   - the evidence page says plainly that the app has not been proven to work
  */
@@ -17,16 +19,25 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { content } from '../../health-content/index.ts'
 import type { Action } from '../../health-content/schema.ts'
 import { App } from '../../src/app/App.tsx'
 import { DEMO_DB, TruckieDb } from '../../src/data/db.ts'
 import { FakeBackend } from '../../src/data/fake-backend.ts'
+import type { LapFile } from '../../src/domain/map-files.ts'
 import { pointsRules } from '../../src/domain/points.ts'
+import type * as MapData from '../../src/lib/map-data.ts'
 import { freshPhone } from './fresh.ts'
 import { agreeAndSetUp } from './set-up.ts'
 import { words, wordsAnywhere, wordsPattern } from './words.ts'
+
+/** The lap on the stretch's finish screen is made up for the test, so no map file is fetched. */
+const LAP: LapFile = { version: 1, built: '2026-01-01', km: 1000, line: [], towns: [{ name: 'Startville', state: 'NSW', km: 0, at: [150, -34], capital: true }], land: [] }
+vi.mock('../../src/lib/map-data.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof MapData>()
+  return { ...real, loadLap: () => Promise.resolve(LAP) }
+})
 
 const snore = content.snoreCheck
 const gpList = content.followUp
@@ -140,23 +151,37 @@ async function logBloodPressure(user: UserEvent, top: number, bottom: number) {
   expect((await screen.findAllByText(`${top}/${bottom}`)).length).toBeGreaterThan(0)
 }
 
-const nextUpCards = () => screen.queryAllByRole('region', { name: words('today.nextUp.label') })
+const oneMoreCards = () => screen.queryAllByRole('region', { name: words('today.oneMore.title') })
 
-/** The "Your starting checks" card, once it is offering the check we are waiting for. */
-async function startingCard(check: string): Promise<HTMLElement> {
-  const card = await screen.findByRole('region', { name: starting.title })
-  await within(card).findByText(check)
+/** The one other thing on Today, once it has the heading we are waiting for. There is only ever one. */
+async function oneMoreCard(title: string): Promise<HTMLElement> {
+  await screen.findByRole('heading', { level: 3, name: title })
+  const cards = oneMoreCards()
+  expect(cards).toHaveLength(1)
+  expect(within(cards[0]!).getByRole('heading', { level: 3, name: title })).toBeInTheDocument()
+  return cards[0]!
+}
+
+/** A check offered as the one other thing: its name, under "Your next check". */
+async function checkCard(check: string): Promise<HTMLElement> {
+  const card = await oneMoreCard(check)
+  expect(within(card).getByText(starting.title)).toBeInTheDocument()
   return card
 }
 
-/** The one "next up" card, once it has the heading we are waiting for. */
-async function nextUpCard(title: string): Promise<HTMLElement> {
-  await screen.findByRole('heading', { level: 2, name: title })
-  const cards = nextUpCards()
-  expect(cards).toHaveLength(1)
-  expect(within(cards[0]!).getByRole('heading', { level: 2, name: title })).toBeInTheDocument()
-  return cards[0]!
+/** "Not now" on the one other thing, whatever it is. */
+async function notNow(user: UserEvent, card: HTMLElement) {
+  await user.click(within(card).getByRole('button', { name: words('common.notNow') }))
 }
+
+/** The driver medical countdown on Today: a row of its own, never part of the one other thing. */
+const medicalRow = () => screen.findByRole('button', { name: new RegExp(`^${words('medical.dueIn_other', { count: '\\d+' })}`) })
+
+/** The main (filled) buttons on the screen. Today never has more than one. */
+const mainButtons = () => [...screen.getByRole('main').querySelectorAll('button.bg-brand')].map((b) => b.textContent)
+
+/** One numbered step on the GP list, by its title. */
+const visitStep = (title: string) => within(screen.getByRole('heading', { level: 3, name: title }).closest('li')!)
 
 beforeEach(freshPhone)
 
@@ -301,21 +326,57 @@ describe('Diabetes risk check', () => {
 })
 
 describe('My GP list', () => {
-  it('shows what is booked, the numbers to take along and questions to ask', async () => {
+  it('lays the visit out as four numbered steps, with what is booked, the numbers to take and questions to ask', async () => {
     const user = await openDemo()
     await openFromMore(user, 'gpList')
     await screen.findByRole('heading', { level: 1, name: words('gp.title') })
 
     expect(await screen.findByText(gpList.screen.booked)).toBeInTheDocument()
-    expect(screen.getAllByText(words('gp.bookedTag'))).toHaveLength(3)
-    for (const id of ['diabetes', 'waist', 'weight'] as const) expect(screen.getByText(topic(id).ask)).toBeInTheDocument()
-    expect(screen.getByText(gpList.screen.heartAsk)).toBeInTheDocument()
-    expect(screen.getByText(gpList.screen.alwaysAsk)).toBeInTheDocument()
-    expect(screen.getByText(gpList.screen.privacy)).toBeInTheDocument()
+    // The four steps, in order.
+    const steps = gpList.screen.steps
+    const list = screen.getByRole('heading', { level: 2, name: steps.title }).parentElement!.nextElementSibling as HTMLElement
+    expect(list.tagName).toBe('OL')
+    expect(within(list).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([steps.book, steps.numbers, gpList.screen.askTitle, steps.been])
+
+    // Step 1 is done: everything is booked already, so the screen does not ask the driver to book again.
+    expect(visitStep(steps.book).getByText(words('gp.bookedTag'))).toBeInTheDocument()
+    expect(screen.getAllByText(words('gp.bookedTag'))).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: words('gp.booked') })).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    // Step 2: the numbers, and who can see them.
+    expect(visitStep(steps.numbers).getByText(gpList.screen.privacy)).toBeInTheDocument()
+    expect(visitStep(steps.numbers).getAllByRole('listitem').length).toBeGreaterThan(0)
+    // Step 3: a question for each thing on the list, and the two that are always there.
+    for (const id of ['diabetes', 'waist', 'weight'] as const) expect(visitStep(gpList.screen.askTitle).getByText(topic(id).ask)).toBeInTheDocument()
+    expect(visitStep(gpList.screen.askTitle).getByText(gpList.screen.heartAsk)).toBeInTheDocument()
+    expect(visitStep(gpList.screen.askTitle).getByText(gpList.screen.alwaysAsk)).toBeInTheDocument()
+    // Step 4 is the next thing to do, so it holds the screen's one main button.
+    expect(visitStep(steps.been).getByRole('button', { name: words('gp.seen') })).toBeInTheDocument()
+    expect(mainButtons()).toEqual([words('gp.seen')])
+
     expect(screen.getByText(words('gp.noPoints'))).toBeInTheDocument()
     expect(screen.getByRole('link', { name: gpList.findGp.callLabel })).toHaveAttribute('href', `tel:${gpList.findGp.tel}`)
-    // Everything is booked already, so the screen does not ask the driver to book again.
-    expect(screen.queryByRole('button', { name: words('gp.booked') })).toBeNull()
+  })
+
+  it('asks for the booking first when something is not booked yet, and then moves the main button on', async () => {
+    const user = await openDemo()
+    const high = content.bloodPressure.bands.find((b) => b.id === 'bp-high')!
+    expect(high.action).toBe('gp')
+    await logBloodPressure(user, 152, 94)
+    await openTab(user, 'today')
+    await openFromMore(user, 'gpList')
+    await screen.findByRole('heading', { level: 1, name: words('gp.title') })
+
+    const steps = gpList.screen.steps
+    // Blood pressure is new on the list. The three things from before are booked already.
+    expect(within(await screen.findByRole('alert')).getByRole('heading', { name: safetyCard('gp').title })).toBeInTheDocument()
+    expect(screen.getAllByText(words('gp.bookedTag'))).toHaveLength(3)
+    expect(mainButtons()).toEqual([words('gp.booked')])
+
+    await user.click(visitStep(steps.book).getByRole('button', { name: words('gp.booked') }))
+    expect(await screen.findByText(gpList.screen.booked)).toBeInTheDocument()
+    await waitFor(() => expect(mainButtons()).toEqual([words('gp.seen')]))
+    expect(screen.getAllByText(words('gp.bookedTag'))).toHaveLength(1)
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
@@ -350,7 +411,8 @@ describe('My GP list', () => {
     const sheet = within(await screen.findByRole('dialog', { name: words('gp.dropTitle') }))
     expect(sheet.getByText(words('gp.dropText', { days: gpList.timing.quietDaysAfterDropped }))).toBeInTheDocument()
     await user.click(sheet.getByRole('button', { name: words('common.cancel') }))
-    expect(screen.getAllByText(words('gp.bookedTag'))).toHaveLength(3)
+    expect(screen.getByText(gpList.screen.booked)).toBeInTheDocument()
+    expect(screen.getAllByText(words('gp.bookedTag'))).toHaveLength(1)
 
     await user.click(screen.getByRole('button', { name: words('gp.drop') }))
     await user.click(within(await screen.findByRole('dialog', { name: words('gp.dropTitle') })).getByRole('button', { name: words('gp.dropYes') }))
@@ -360,35 +422,56 @@ describe('My GP list', () => {
   })
 })
 
-describe('The starting checks and the "next up" card on Today', () => {
-  it('offers the one starting check the demo driver has left, and does not ask for it twice', async () => {
+describe('The one other thing on Today', () => {
+  it('offers the made-up driver the one check he has left, and never two things at once', async () => {
     const user = await openDemo()
-    const card = await startingCard(snore.name)
-    expect(within(card).getByText(words('today.starting.count', { done: 4, total: starting.order.length }))).toBeInTheDocument()
+    const card = await checkCard(snore.name)
     expect(within(card).getByText(longHaul.yearly.snoreCheck.text)).toBeInTheDocument()
-    // The yearly card for the same check waits its turn, so the screen asks once.
-    expect(nextUpCards()).toHaveLength(0)
+    expect(oneMoreCards()).toHaveLength(1)
+    // It sits under the day's steps, and step 1 keeps the screen's one main button.
+    const stepsTitle = screen.getByRole('heading', { level: 2, name: words('today.steps.title') })
+    expect(stepsTitle.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(mainButtons()).toEqual([words('today.steps.carryOn')])
 
     await user.click(within(card).getByRole('button', { name: words('common.start') }))
     await screen.findByRole('heading', { level: 1, name: snore.name })
   })
 
-  it('"Not now" puts a starting check away, and it stays away', async () => {
+  it('shows the driver medical countdown as a row of its own: not in the queue, and with no "Not now"', async () => {
     const user = await openDemo()
-    const card = await startingCard(snore.name)
-    await user.click(within(card).getByRole('button', { name: words('common.notNow') }))
-    await waitFor(() => expect(screen.queryByRole('region', { name: starting.title })).toBeNull())
-    // The yearly card for the check that was just put off does not pop up in its place.
-    expect(screen.queryByRole('heading', { name: longHaul.yearly.snoreCheck.title })).toBeNull()
-    expect(nextUpCards().length).toBeLessThanOrEqual(1)
+    // The made-up driver's medical is coming up. A check is on offer at the same time, and neither hides the other.
+    const card = await checkCard(snore.name)
+    const medical = await medicalRow()
+    expect(card.contains(medical)).toBe(false)
+    expect(within(medical).getByText(content.medical.messages.amber)).toBeInTheDocument()
+    // The row is a plain one. It is never the screen's main button.
+    expect(medical.className).not.toContain('bg-brand')
+    expect(mainButtons()).toEqual([words('today.steps.carryOn')])
+
+    // Putting the check off does not put the countdown off.
+    await notNow(user, card)
+    await waitFor(() => expect(screen.queryByRole('heading', { level: 3, name: snore.name })).toBeNull())
+    expect(await medicalRow()).toBeInTheDocument()
+
+    await user.click(await medicalRow())
+    await screen.findByRole('heading', { level: 1, name: words('medical.title') })
+  })
+
+  it('"Not now" puts a check away, and it stays away', async () => {
+    const user = await openDemo()
+    const card = await checkCard(snore.name)
+    await notNow(user, card)
+    await waitFor(() => expect(screen.queryByRole('heading', { level: 3, name: snore.name })).toBeNull())
+    // The same check does not pop back up in its place.
+    expect(oneMoreCards().length).toBeLessThanOrEqual(1)
 
     await openTab(user, 'body')
     await openTab(user, 'today')
-    expect(screen.queryByRole('region', { name: starting.title })).toBeNull()
-    expect(screen.queryByRole('heading', { name: longHaul.yearly.snoreCheck.title })).toBeNull()
+    await screen.findByRole('heading', { level: 2, name: words('today.steps.title') })
+    expect(screen.queryByRole('heading', { level: 3, name: snore.name })).toBeNull()
   })
 
-  it('lets the monthly service through once the last starting check is put off', async () => {
+  it('lets the monthly service through once the last check is put off, one number at a time', async () => {
     const user = await openDemo()
     // Make the demo driver's waist reading old enough to be due for its monthly check.
     await inDemoStore(async (db) => {
@@ -396,82 +479,92 @@ describe('The starting checks and the "next up" card on Today', () => {
       expect(waist.length).toBeGreaterThan(0)
       await db.bodyEntries.bulkPut(waist.map((e) => ({ ...e, localDate: '2026-01-05' })))
     })
-    const card = await startingCard(snore.name)
-    // While the starting check is on offer, the monthly service waits.
-    expect(screen.queryByRole('heading', { name: longHaul.service.title })).toBeNull()
+    const card = await checkCard(snore.name)
+    // While a check is on offer, the monthly service waits.
+    expect(screen.queryByText(longHaul.service.title)).toBeNull()
 
-    await user.click(within(card).getByRole('button', { name: words('common.notNow') }))
-    const service = await nextUpCard(longHaul.service.title)
+    await notNow(user, card)
+    const service = await oneMoreCard(words('body.measure.waist'))
+    expect(within(service).getByText(longHaul.service.title)).toBeInTheDocument()
     expect(within(service).getByRole('button', { name: words('body.add.waist') })).toBeInTheDocument()
+    // "Not now" puts off that one number, and it does not come straight back.
+    await notNow(user, service)
+    await waitFor(() => expect(screen.queryByRole('heading', { level: 3, name: words('body.measure.waist') })).toBeNull())
   })
 
   it('puts a GP reminder first after a high reading, and "Not now" takes nothing off the GP list', async () => {
     const user = await openDemo()
-    await startingCard(snore.name)
     const high = content.bloodPressure.bands.find((b) => b.id === 'bp-high')!
     expect(high.action).toBe('gp')
     await logBloodPressure(user, 152, 94)
 
     await openTab(user, 'today')
-    const card = await nextUpCard(safetyCard('gp').title)
+    const card = await oneMoreCard(safetyCard('gp').title)
     expect(within(card).getByText(gpList.reminder.listLead)).toBeInTheDocument()
     expect(within(card).getByText(topic('bp').name)).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: words('gp.open') })).toBeInTheDocument()
-    // The reminder does not hide the starting checks. They stay on the screen under it.
-    await startingCard(snore.name)
+    // The reminder is the one thing on offer. The check waits behind it, out of sight.
+    expect(screen.queryByRole('heading', { level: 3, name: snore.name })).toBeNull()
+    // The driver medical countdown is not in that queue, so it still shows.
+    expect(await medicalRow()).toBeInTheDocument()
+    // It sits under the day's steps, so the steps keep the main button.
+    const stepsTitle = screen.getByRole('heading', { level: 2, name: words('today.steps.title') })
+    expect(stepsTitle.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(mainButtons()).toEqual([words('today.steps.carryOn')])
 
-    await user.click(within(card).getByRole('button', { name: words('common.notNow') }))
-    await waitFor(() => expect(nextUpCards()).toHaveLength(0))
+    await notNow(user, card)
+    // The next thing takes its place.
+    await checkCard(snore.name)
     // Putting the reminder off takes nothing off the list itself.
     await openFromMore(user, 'gpList')
     expect(await screen.findByText(topic('bp').ask)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: words('gp.booked') })).toBeInTheDocument()
   })
 
-  it('does not let "see a doctor today" be put off', async () => {
+  it('puts "see a doctor today" above the day\'s steps, and does not let it be put off', async () => {
     const user = await openDemo()
     const veryHigh = content.bloodPressure.bands.find((b) => b.id === 'bp-very-high')!
     expect(veryHigh.action).toBe('urgent')
     await logBloodPressure(user, 186, 112)
 
     await openTab(user, 'today')
-    const card = await nextUpCard(safetyCard('urgent').title)
+    const card = await oneMoreCard(safetyCard('urgent').title)
     expect(within(card).getByText(topic('bp').name)).toBeInTheDocument()
     expect(within(card).queryByRole('button', { name: words('common.notNow') })).toBeNull()
+    // The one reminder that comes before the day's steps.
+    const stepsTitle = screen.getByRole('heading', { level: 2, name: words('today.steps.title') })
+    expect(card.compareDocumentPosition(stepsTitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
     await user.click(within(card).getByRole('button', { name: words('gp.open') }))
     await screen.findByRole('heading', { level: 1, name: words('gp.title') })
     expect(within(await screen.findByRole('alert')).getByRole('heading', { name: safetyCard('urgent').title })).toBeInTheDocument()
   })
 
-  it('gives a brand-new driver the starting checks one at a time, and the first-week goal on the pit stop card', async () => {
+  it('gives a brand-new driver the starting checks one at a time', async () => {
     const backend = new FakeBackend()
     // This driver skipped the 2-minute check in set-up, so all five are still to do.
     const user = await newDriver(backend)
-    const first = await startingCard(words('body.measure.sleep'))
-    expect(within(first).getByText(words('today.starting.count', { done: 0, total: starting.order.length }))).toBeInTheDocument()
+    const first = await checkCard(words('body.measure.sleep'))
     expect(within(first).getByRole('button', { name: words('body.add.sleep') })).toBeInTheDocument()
+    expect(oneMoreCards()).toHaveLength(1)
+    // Step 1 holds the screen's one main button. The check's own button is a quiet one.
+    expect(mainButtons()).toEqual([words('common.start')])
 
-    // "Not now" puts off that one check only. The card moves on to the next.
-    await user.click(within(first).getByRole('button', { name: words('common.notNow') }))
-    const second = await startingCard(snore.name)
+    // "Not now" puts off that one check only. The next one takes its place.
+    await notNow(user, first)
+    const second = await checkCard(snore.name)
     expect(within(second).getByRole('button', { name: words('common.start') })).toBeInTheDocument()
-    // Nothing else asks for a check while the card is offering one.
-    expect(nextUpCards()).toHaveLength(0)
-
-    // The first-week goal sits on the pit stop card, because the pit stop is how a day gets counted.
-    const pitStop = within(screen.getByRole('region', { name: words('today.pitStop.title') }))
-    expect(pitStop.getByText(wordsAnywhere('today.nextUp.firstWeekCount', { done: 0, goal: longHaul.firstWeek.goalDays }))).toBeInTheDocument()
-    expect(pitStop.getByText(longHaul.firstWeek.text)).toBeInTheDocument()
-    expect(pitStop.getByRole('progressbar', { name: words('today.nextUp.firstWeekProgress') })).toBeInTheDocument()
+    expect(oneMoreCards()).toHaveLength(1)
+    expect(mainButtons()).toEqual([words('common.start')])
   })
 
-  it('takes a starting check off the card once it is done, and comes back to Today for the next one', async () => {
+  it('takes a check away once it is done, and comes back to Today for the next one', async () => {
     const backend = new FakeBackend()
     const user = await newDriver(backend)
-    const first = await startingCard(words('body.measure.sleep'))
-    // Put sleep off, and the card moves on to the snore check.
-    await user.click(within(first).getByRole('button', { name: words('common.notNow') }))
-    const second = await startingCard(snore.name)
+    const first = await checkCard(words('body.measure.sleep'))
+    // Put sleep off, and the snore check takes its place.
+    await notNow(user, first)
+    const second = await checkCard(snore.name)
     await user.click(within(second).getByRole('button', { name: words('common.start') }))
     await screen.findByRole('heading', { level: 1, name: snore.name })
     await answerSnoreCheck(user, [])
@@ -481,8 +574,36 @@ describe('The starting checks and the "next up" card on Today', () => {
     // A check opened from the Today screen goes back to it, where the next one is waiting.
     await user.click(screen.getByRole('button', { name: words('common.backToToday') }))
     await screen.findByRole('heading', { level: 1, name: words('today.title') })
-    const third = await startingCard(words('body.measure.diabetes'))
-    expect(within(third).getByText(words('today.starting.count', { done: 1, total: starting.order.length }))).toBeInTheDocument()
+    await checkCard(words('body.measure.diabetes'))
+    expect(screen.queryByRole('heading', { level: 3, name: snore.name })).toBeNull()
+  })
+
+  it('shows a brand-new driver the first-week goal once a stretch is finished, not on Today', async () => {
+    const backend = new FakeBackend()
+    const user = await newDriver(backend)
+    await checkCard(words('body.measure.sleep'))
+    const week = longHaul.firstWeek
+    // Today stays short: no first-week card there.
+    expect(screen.queryByText(week.text)).toBeNull()
+
+    // Step 2, the stretch, opened straight from its row.
+    const stretch = words('today.steps.stepName', { number: 2, name: words('today.steps.stretch.title') })
+    await user.click(screen.getByRole('button', { name: stretch }))
+    const at = content.pitStop.moments.find((m) => m.id === 'break')!
+    await user.click(await screen.findByRole('button', { name: at.name }))
+    await screen.findByRole('heading', { level: 1, name: words('pitstop.move.title') })
+    const offered: readonly string[] = at.routines
+    const routine = content.routines.items.find((r) => offered.includes(r.id) && screen.queryByText(r.name) !== null)!
+    await user.click(screen.getByRole('button', { name: words('pitstop.move.start') }))
+    await screen.findByRole('timer')
+    for (let i = 1; i < routine.steps.length; i++) await user.click(screen.getByRole('button', { name: words('programs.nextStep') }))
+    await user.click(screen.getByRole('button', { name: words('programs.finishRoutine') }))
+
+    // The finish screen counts the day towards the first week.
+    await screen.findByRole('heading', { level: 1, name: words('pitstop.done.title') })
+    expect(await screen.findByText(wordsAnywhere('pitstop.done.firstWeekCount', { done: 1, goal: week.goalDays }))).toBeInTheDocument()
+    expect(screen.getByText(week.text)).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: words('pitstop.done.firstWeekProgress') })).toBeInTheDocument()
   })
 })
 

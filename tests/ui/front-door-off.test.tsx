@@ -1,7 +1,7 @@
 /**
  * The driver app with the new front door switched OFF in app.settings.ts:
- * no 2-minute starting check, no two lights on Today, no "Tired right now?" and no way
- * for a visitor to start as a new driver in the demo.
+ * no 2-minute starting check, no starting checks on Today, no goal groups on Body check,
+ * no "Tired right now?" and no way for a visitor to start as a new driver in the demo.
  *
  * Each part has its own switch, so any of them can be taken out before launch (for example
  * if the clinical reviewer says no) without breaking the rest. With all four off the app
@@ -80,20 +80,22 @@ async function signUp(backend: FakeBackend): Promise<UserEvent> {
 }
 
 const tabs = () => within(screen.getByRole('navigation', { name: words('nav.label') }))
-const nextUpCards = () => screen.queryAllByRole('region', { name: words('today.nextUp.label') })
+const oneMoreCards = () => screen.queryAllByRole('region', { name: words('today.oneMore.title') })
 
-/** The one "next up" card, once it has the heading we are waiting for. */
-async function nextUpCard(title: string): Promise<HTMLElement> {
-  await screen.findByRole('heading', { level: 2, name: title })
-  const cards = nextUpCards()
+/** The one other thing on Today, once it has the heading we are waiting for. */
+async function oneMoreCard(title: string): Promise<HTMLElement> {
+  await screen.findByRole('heading', { level: 3, name: title })
+  const cards = oneMoreCards()
   expect(cards).toHaveLength(1)
   return cards[0]!
 }
 
-/** Today has finished drawing once its three tasks are on the screen. */
+/** Today has finished drawing once its three small things are on the screen. */
 async function todayIsDrawn() {
-  await waitFor(() => expect(screen.getByRole('main').querySelectorAll('ul > li > button[aria-pressed]')).toHaveLength(3))
+  await waitFor(() => expect(screen.getByRole('main').querySelectorAll('ol > li > button[aria-pressed]')).toHaveLength(3))
 }
+
+const stepOne = () => screen.getByRole('region', { name: words('today.steps.stepName', { number: 1, name: words('today.steps.checkin.title') }) })
 
 beforeEach(freshPhone)
 
@@ -139,40 +141,34 @@ describe('With the new front door switched off', () => {
     await screen.findByRole('heading', { name: words('today.title') })
   })
 
-  it('Today has no lights, no starting checks and no "Tired right now?"', async () => {
+  it('Today has no "Where you stand" and no "Tired right now?", and the day\'s steps are still there', async () => {
     await openDemo()
     await todayIsDrawn()
     expect(screen.queryByRole('heading', { name: door.report.title })).toBeNull()
-    expect(screen.queryByRole('region', { name: door.starting.title })).toBeNull()
     expect(screen.queryByRole('button', { name: door.tired.title })).toBeNull()
-    // The pit stop and the three tasks are still there.
-    expect(screen.getByRole('button', { name: words('today.pitStop.start') })).toBeInTheDocument()
+    expect(within(stepOne()).getByRole('button', { name: words('today.steps.carryOn') })).toBeInTheDocument()
   })
 
-  it('the "next up" card asks for the snore check itself, as it did before', async () => {
+  it('the one other thing on Today asks for the snore check itself', async () => {
     const user = await openDemo()
-    const card = await nextUpCard(longHaul.yearly.snoreCheck.title)
+    const card = await oneMoreCard(snore.name)
     expect(within(card).getByText(longHaul.yearly.snoreCheck.text)).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: words('common.notNow') }))
-    await waitFor(() => expect(screen.queryByRole('heading', { name: longHaul.yearly.snoreCheck.title })).toBeNull())
-    expect(nextUpCards().length).toBeLessThanOrEqual(1)
+    await waitFor(() => expect(screen.queryByRole('heading', { level: 3, name: snore.name })).toBeNull())
+    expect(oneMoreCards().length).toBeLessThanOrEqual(1)
   })
 
-  it('gives a brand-new driver the snore check first, then the first-week goal as its own card', async () => {
+  it('gives a brand-new driver the snore check first, and then nothing else to do in the first week', async () => {
     const backend = new FakeBackend()
     const user = await signUp(backend)
     await agreeAndSetUp(user)
-    const first = await nextUpCard(longHaul.yearly.snoreCheck.title)
+    const first = await oneMoreCard(snore.name)
     await user.click(within(first).getByRole('button', { name: words('common.notNow') }))
-
-    const week = await nextUpCard(longHaul.firstWeek.title)
-    expect(within(week).getByText(longHaul.firstWeek.text)).toBeInTheDocument()
-    expect(within(week).getByText(wordsAnywhere('today.nextUp.firstWeekDay', { day: 1, days: longHaul.firstWeek.days }))).toBeInTheDocument()
-    expect(within(week).getByRole('progressbar', { name: words('today.nextUp.firstWeekProgress') })).toBeInTheDocument()
-    // The first-week card is a goal, not a job: there is nothing on it to put off.
-    expect(within(week).queryByRole('button')).toBeNull()
-    // And it is not drawn a second time on the pit stop card.
-    expect(within(screen.getByRole('region', { name: words('today.pitStop.title') })).queryByText(longHaul.firstWeek.text)).toBeNull()
+    // The other checks wait until the first week is over, so Today is just the day's steps.
+    await waitFor(() => expect(oneMoreCards()).toHaveLength(0))
+    expect(screen.getByRole('button', { name: words('common.start') })).toBeInTheDocument()
+    // The first-week goal is not a card on Today. It shows on the finish screen after a stretch.
+    expect(screen.queryByText(longHaul.firstWeek.text)).toBeNull()
   })
 
   it('Body check lists every number in one list, with no goal groups', async () => {
@@ -189,8 +185,8 @@ describe('With the new front door switched off', () => {
 
   it('the check-in does not ask for sleep hours', async () => {
     const user = await openDemo()
-    await user.click(await screen.findByRole('button', { name: words('today.pitStop.start') }))
-    await user.click(await screen.findByRole('button', { name: content.pitStop.moments.find((m) => m.id === 'break')!.name }))
+    await todayIsDrawn()
+    await user.click(within(stepOne()).getByRole('button', { name: words('today.steps.carryOn') }))
     await screen.findByRole('heading', { level: 1, name: words('pitstop.checkin.title') })
     const sleepArea = content.areas.items.find((a) => a.id === 'sleep')!.name
     await user.click(await screen.findByRole('button', { name: new RegExp(`^${sleepArea}: `) }))

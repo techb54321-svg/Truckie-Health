@@ -59,7 +59,7 @@ The sources were looked at between 9 December 2026 and 10 December 2026. Web pag
 | [13. Habits](#13-habits) | `health-content/habits.ts` | Needs clinical review | 5 | 0 | 0 | 1 |
 | [14. 5-minute routines](#14-5-minute-routines) | `health-content/routines.ts` | Needs clinical review | 6 | 0 | 0 | 1 |
 | [15. Drawings for the 5-minute routines](#15-drawings-for-the-5-minute-routines) | `health-content/routine-pictures.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
-| [16. Pit stop](#16-pit-stop) | `health-content/pit-stop.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
+| [16. Guided stretch (pit stop)](#16-guided-stretch-pit-stop) | `health-content/pit-stop.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
 | [17. Programs](#17-programs) | `health-content/programs.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
 | [18. Roadhouse and fast-food guide](#18-roadhouse-and-fast-food-guide) | `health-content/food-guide.ts` | Needs clinical review | 3 | 1 | 0 | 1 |
 | [19. The five health areas](#19-the-five-health-areas) | `health-content/areas.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
@@ -109,8 +109,8 @@ Counting each source once, 82 sources are used. Opened and read: 72. Search summ
 | 29 | [14. 5-minute routines](#14-5-minute-routines) | Decision needed | **DECIDE 1 (harder exercise):** should drivers be offered anything harder than brisk walking? If so, what screening should come first? |
 | 30 | [14. 5-minute routines](#14-5-minute-routines) | Decision needed | **DECIDE 2 (screening questions):** the Adult Pre-Exercise Screening System has six yes-or-no questions a person can answer alone before starting to exercise. Any "yes" means get guidance from a health professional first. Should the app ask them before a driver's first routine? They are other people's work, so the app would need to reference them properly. |
 | 31 | [14. 5-minute routines](#14-5-minute-routines) | Sources disagree | **CONFLICT (who should see a doctor first):** the Better Health Channel says to see a doctor before any new exercise program if you have a medical condition, are overweight, are over 40 or have not exercised in a long time. That covers most truck drivers. The Heart Foundation says light to moderate activity is fine for most people. The app says "New to exercise, or have a health condition? Check with your GP first." Is that enough? |
-| 32 | [16. Pit stop](#16-pit-stop) | Decision needed | **DECIDE 1 (body not right):** if the driver answered "Not right" to "How does your body feel?" today, the pit stop offers only slow breathing in the seat, shows the "body not right" safety card again, and gives no button for the other routines. Is that the right call? |
-| 33 | [16. Pit stop](#16-pit-stop) | Decision needed | **DECIDE 2 (tough day):** if the driver answered "Struggling" to the Mind check-in today, the pit stop offers slow breathing first. The driver can still swap to another routine. Is that the right call? |
+| 32 | [16. Guided stretch (pit stop)](#16-guided-stretch-pit-stop) | Decision needed | **DECIDE 1 (body not right):** if the driver answered "Not right" to "How does your body feel?" today, the stretch step offers only slow breathing in the seat, shows the "body not right" safety card again, and gives no button for the other routines. Is that the right call? |
+| 33 | [16. Guided stretch (pit stop)](#16-guided-stretch-pit-stop) | Decision needed | **DECIDE 2 (tough day):** if the driver answered "Struggling" to the Mind check-in today, the stretch step offers slow breathing first. The driver can still swap to another routine. Is that the right call? |
 | 34 | [18. Roadhouse and fast-food guide](#18-roadhouse-and-fast-food-guide) | Decision needed | **DECIDE:** the guide names real businesses and gives their food a green, amber or red light. The app is not connected to, or endorsed by, any of them. This is a legal question, not a clinical one: is naming them acceptable, or should the guide use general names only (such as "any servo")? |
 | 35 | [20. Snore check: signs of sleep apnoea](#20-snore-check-signs-of-sleep-apnoea) | Decision needed | **DECIDE 1 (which questions):** should the app use a validated, licensed questionnaire instead (for example STOP-Bang, the Epworth Sleepiness Scale or OSA50)? Those are other people's work and need permission. Medicare rules for a GP referral to a sleep study use them. |
 | 36 | [20. Snore check: signs of sleep apnoea](#20-snore-check-signs-of-sleep-apnoea) | Decision needed | **DECIDE 2 (how sensitive):** any one "yes" puts "snoring and tiredness" on the driver's GP list. That is sensitive on purpose, because questions miss most cases in drivers. Should it need two? |
@@ -130,7 +130,7 @@ Counting each source once, 82 sources are used. Opened and read: 72. Search summ
 | 50 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 2 (welcome back):** shown after 3 days away. It never mentions what was missed. Is the wording right? |
 | 51 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 3 (monthly service):** the app suggests logging blood pressure, waist and weight every 28 days. Is that the right gap for each? Sleep is left out because it is logged day by day. |
 | 52 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 4 (no machine):** the note for drivers with no blood pressure machine says some pharmacies can check it. Is that right to say, and is there a better pointer? |
-| 53 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 5 (order):** the card order is GP reminder, welcome back, snore check, first-week goal, diabetes risk check, monthly service. The snore check comes early on purpose. |
+| 53 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 5 (order):** the Today screen offers one other thing at a time, in this order: a GP reminder, then the next check (the starting checks, then the yearly snore check, and after the first week the yearly diabetes risk check and the monthly service, one number at a time). While a GP reminder is on show, the checks wait behind it. A "See your GP" reminder sits under the day's steps, so on a phone the driver has to scroll to see it. "See a doctor today" sits above the steps and cannot be put off. Is that the right order, and should a "See your GP" reminder sit above the steps as well? |
 | 54 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 6 (reminders):** there are no phone notifications. Drivers in one study wanted more frequent contact. Should the app offer one opt-in reminder a day, sent only at a time the driver picks? |
 | 55 | [23. Free phone coaching services](#23-free-phone-coaching-services) | Check word for word | **CHECK WORD FOR WORD:** every phone number and every "who it is for" line against the service's own website again before launch, and at every content review. Services change. |
 | 56 | [23. Free phone coaching services](#23-free-phone-coaching-services) | Decision needed | **DECIDE 1 (who it is for):** each service has its own rules on who can join (age, weight, a risk score, health conditions). The app keeps each to one short line and says "Ring and ask". Is that enough? |
@@ -143,7 +143,7 @@ Counting each source once, 82 sources are used. Opened and read: 72. Search summ
 | 63 | [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | Decision needed | **DECIDE 2 (crash figure):** the "five times" figure comes from one United States trucking company where treatment was mandated by the employer, and drivers who did not use it left or were let go. It is a look back at records, not a trial. Is it fair to show drivers? |
 | 64 | [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | Decision needed | **DECIDE 3 (the gaps list):** "What nobody knows yet" is our own reading of the studies. Please correct it. |
 | 65 | [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | Decision needed | **DECIDE 4 (who sees this page):** it sits under Settings where any driver can read it. Should it be there, or only in material for fleets and coaches? |
-| 66 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 1 (two groups):** Today now shows two lights. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right? |
+| 66 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 1 (two groups):** Body check and the first "Where you stand" screen show two groups, each with a light. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right? |
 | 67 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 2 (worst light wins):** each group shows the worst light of the numbers in it, with the words "Good", "Keep an eye on it" or "Act on this", and how many are not checked yet. It is not a score. Is a roll-up light like this safe to show? |
 | 68 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 3 (starting checks):** the five starting checks, in order, are sleep hours, the snore check, the diabetes risk check, waist and blood pressure. The ones that need no gear come first. Weight is left out because few drivers have scales on the road. Is that the right list and order? |
 | 69 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 4 (one-tap sleep):** sleep is logged in whole hours with one tap, from "3 or less" (saved as 3) to "10 or more" (saved as 10). Body check still takes half hours. Is a rough whole number good enough for the sleep light? |
@@ -852,7 +852,7 @@ Shown in demo mode for any other question:
 ## 9. Daily check-in questions
 
 - **File:** `health-content/checkins.ts`
-- **Used for:** The five one-tap questions on the Today screen, and what is shown after a "rough" answer.
+- **Used for:** Step 1 of the day on the Today screen ("Check in"): the five one-tap questions, and what is shown after a "rough" answer.
 - **Status:** Needs clinical review
 - **Fingerprint:** `d28308b8` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
@@ -896,6 +896,7 @@ One question for each area, with three big buttons. The first answer is the "rou
 - **DECIDE:** the national standard could not be opened, so the checklist was written from memory. Is every item right, and is anything missing? Check it against the current Assessing Fitness to Drive book and with a GP who does commercial driver medicals.
 - The app never says how often a medical is due, because that depends on the state, licence, age and accreditation scheme: the driver types in their own date.
 - The countdown colours (amber at 60 days, red at 14 days) are our own choice.
+- Once the countdown is amber, red or overdue it shows as one row on the Today screen, under the day's steps, every day until the driver puts in a new date. It cannot be put off, and no other reminder hides it.
 
 ### Sources
 
@@ -989,7 +990,7 @@ The driver types in their own due date. The countdown turns amber within 60 days
 
 #### Day shift
 
-| When to eat | What | Shown in a pit stop when the driver is |
+| When to eat | What | Shown after a stretch when the driver is |
 | --- | --- | --- |
 | Before you start | Breakfast. Eggs, oats or grainy toast. | Starting my shift |
 | Middle of the day | Main meal. Something grilled with veg or salad. | On a break |
@@ -1005,7 +1006,7 @@ The driver types in their own due date. The countdown turns amber within 60 days
 
 #### Night shift
 
-| When to eat | What | Shown in a pit stop when the driver is |
+| When to eat | What | Shown after a stretch when the driver is |
 | --- | --- | --- |
 | Before you start | Main meal. Protein, veg and grains to last the night. | Starting my shift |
 | Overnight | Light snacks and water. Fruit, nuts, yoghurt, a sandwich. | On a break |
@@ -1023,7 +1024,7 @@ The driver types in their own due date. The countdown turns amber within 60 days
 
 #### Long-haul
 
-| When to eat | What | Shown in a pit stop when the driver is |
+| When to eat | What | Shown after a stretch when the driver is |
 | --- | --- | --- |
 | Before you leave | A proper meal. Pack water and snacks for the trip. | Starting my shift |
 | On the road | One sit-down meal away from the wheel. Pick grilled over fried. | On a break |
@@ -1041,7 +1042,7 @@ The driver types in their own due date. The countdown turns amber within 60 days
 
 #### Day off
 
-| When to eat | What | Shown in a pit stop when the driver is |
+| When to eat | What | Shown after a stretch when the driver is |
 | --- | --- | --- |
 | Morning | Breakfast at home. Take your time. | Starting my shift |
 | Middle of the day | Fresh food you do not get on the road. Veg, salad, fruit. | On a break |
@@ -1057,13 +1058,14 @@ The driver types in their own due date. The countdown turns amber within 60 days
 ## 12. Daily tasks
 
 - **File:** `health-content/tasks.ts`
-- **Used for:** The small tasks shown on the Today screen.
+- **Used for:** The three small tasks at the end of the day's steps on the Today screen.
 - **Status:** Needs clinical review
 - **Fingerprint:** `706f232a` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
 - Placeholder tasks in our own words. Check each one is safe, sensible and realistic for drivers.
+- **CHANGED (step by step):** the three tasks are now the last numbered steps of the day, listed in the order of a shift: start of shift, at a stop, any time, after the shift.
 - Backed by a source that was opened: water instead of sugary drinks, more veg and fruit, lighter food overnight on night shift, a cool, dark and quiet place to sleep, sunglasses on the way home after night shift, and having the main sleep just before work where possible.
 - Our own choices, not from a source: "6 hours" for the caffeine cut-off (sources say 3 to 7 hours), "screens off 30 minutes before sleep", "20 minutes to wind down", the main meal before a night shift, and all the stretching and walking amounts.
 - **CHANGED:** an earlier draft told night-shift drivers to go to bed straight after the shift. healthdirect and the Sleep Health Foundation both say to sleep just before work if you can, so the task now says that.
@@ -1437,18 +1439,18 @@ The drawings cannot be printed on this sheet. Watch each one in the app (More, P
 | `knee-roll` | Seen from above, lying on the back with the knees bent. Both knees fall gently to one side, come back to the middle, then fall to the other side. | Lying in the bunk, from above | 9 s | 4 | Wind down for sleep: Knees side to side |
 | `relax` | Seen from the side, lying on the back. A ring moves slowly up the body from the feet to the face, showing which part to tense and then let go. | Lying in the bunk, from the side | 12 s | 4 | Wind down for sleep: Tense and let go |
 
-## 16. Pit stop
+## 16. Guided stretch (pit stop)
 
 - **File:** `health-content/pit-stop.ts`
-- **Used for:** Which 5-minute routine the guided pit stop offers at the start of a shift, on a break and after a shift, and when it offers slow breathing in place of stretches.
+- **Used for:** Step 2 of the day ("Stretch"): which 5-minute routine is offered at the start of a shift, on a break and after a shift, and when slow breathing is offered in place of stretches.
 - **Status:** Needs clinical review
 - **Fingerprint:** `eecf0a02` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
 - Our own choices, written for the demo. No source says which routine suits which part of a shift.
-- **DECIDE 1 (body not right):** if the driver answered "Not right" to "How does your body feel?" today, the pit stop offers only slow breathing in the seat, shows the "body not right" safety card again, and gives no button for the other routines. Is that the right call?
-- **DECIDE 2 (tough day):** if the driver answered "Struggling" to the Mind check-in today, the pit stop offers slow breathing first. The driver can still swap to another routine. Is that the right call?
+- **DECIDE 1 (body not right):** if the driver answered "Not right" to "How does your body feel?" today, the stretch step offers only slow breathing in the seat, shows the "body not right" safety card again, and gives no button for the other routines. Is that the right call?
+- **DECIDE 2 (tough day):** if the driver answered "Struggling" to the Mind check-in today, the stretch step offers slow breathing first. The driver can still swap to another routine. Is that the right call?
 - Every routine named here is a placeholder from the routines file, and needs the same check by a physio or exercise physiologist.
 
 ### Sources
@@ -1458,7 +1460,7 @@ The drawings cannot be printed on this sheet. Watch each one in the app (More, P
 
 ### What the app shows
 
-A pit stop takes about 5 minutes: the daily check-in, one routine, then today's three tasks. It gives no points of its own. On a work day it opens by asking "Where are you at?" The answer chooses the list of routines below.
+The Today screen is one numbered list. Step 1 is the daily check-in. Step 2 is one stretch, which takes about 5 minutes. The last steps are today's three small tasks. The stretch gives no points of its own. On a work day it opens by asking "Where are you at?" The answer chooses the list of routines below.
 
 The routines in a list take turns. A different one is offered first each day, and the button "A different one" moves on to the next.
 
@@ -1469,11 +1471,11 @@ The routines in a list take turns. A different one is offered first each day, an
 | Done for the day | Wind down for sleep; Calm breathing; Lower back reset |
 | (Day off: not asked) | 5-minute walk loop; Strong legs; Loosen up after a long drive |
 
-#### When the pit stop goes gently
+#### When the stretch goes gently
 
 Each rule looks at today's check-in. Rules are checked from the top and only the first match is used.
 
-| If today the driver answered | The pit stop offers | Other routines | Words shown | Safety card shown again |
+| If today the driver answered | The stretch step offers | Other routines | Words shown | Safety card shown again |
 | --- | --- | --- | --- | --- |
 | "Not right" to "How does your body feel?" | Calm breathing | Not offered | You said your body does not feel right today. Leave the stretches. A few minutes of slow breathing in the seat is plenty. | See your GP |
 | "Struggling" to "How's your head today?" | Calm breathing | Still offered | You said today is a tough one. A few minutes of slow breathing is a good place to start. | None |
@@ -1837,7 +1839,7 @@ Shown with the first two results, and from a link before the questions.
 - **File:** `health-content/follow-up.ts`
 - **Used for:** The "My GP list" screen and its reminder on the Today screen: what goes on the list, the questions a driver could ask, and how often the app reminds.
 - **Status:** Needs clinical review
-- **Fingerprint:** `a9316be9` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+- **Fingerprint:** `c0afccbb` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
@@ -1849,6 +1851,7 @@ Shown with the first two results, and from a link before the questions.
 - **DECIDE 5 (questions to ask):** the suggested questions are our own wording. They ask the GP. They do not tell the driver what the answer is.
 - **DECIDE 6 (finding a GP):** the notes point drivers to healthdirect to find a clinic and to the nurse helpline. Is there a better service for drivers who are a long way from home?
 - **DECIDE 7 (Heart Health Check):** when anything is on the list, the suggested questions now include "Am I due for a Heart Health Check?". The Heart Foundation says the check is covered by Medicare for people aged 45 and over (35 for people living with diabetes, 30 for First Nations peoples) who do not already have heart disease. The app does not say who is eligible. It only suggests asking. Is that right?
+- **ADDED (step by step):** when something is on the list, the screen now lays the visit out as four numbered steps: book a visit, take your numbers, questions you could ask, and tell the app when you have been. The step names are our own wording. They add no new advice.
 - The safety cards still show with every red reading, whatever is on this list or put off.
 
 ### Sources
@@ -1908,7 +1911,11 @@ A newer reading that asks for more than a routine visit always gets through. The
 | Nothing on the list | Nothing on your list right now. Your latest numbers are below if you want to take them to a check-up. |
 | Everything is booked | Visit booked. Take your numbers along. |
 | After "I've been" | Good on you for going. What you and your GP decide is between the two of you. |
-| Heading for the questions | Questions you could ask |
+| Heading above the four steps | Your visit, step by step |
+| Step 1 | Book a visit |
+| Step 2 (the driver's latest numbers) | Take your numbers |
+| Step 3 (the questions) | Questions you could ask |
+| Step 4 | Tell the app when you have been |
 | Privacy line | Only you can see this. The app never sends it to a GP, your employer or anyone else. Show this screen at your visit if you want to. |
 
 #### No regular GP, or a long way from home?
@@ -1922,9 +1929,9 @@ Button: "Call healthdirect 1800 022 222" (dials 1800022222).
 ## 22. Long haul: first week, welcome back and regular checks
 
 - **File:** `health-content/long-haul.ts`
-- **Used for:** The one "next up" card near the top of the Today screen, and the "due" notes on the Body check screen.
+- **Used for:** The "One more thing" card on the Today screen (the yearly checks and the monthly service, one check at a time), the welcome-back line under the greeting, the first-week goal on the finish screen after a stretch, and the "due" notes on the Body check screen.
 - **Status:** Needs clinical review
-- **Fingerprint:** `2556fae6` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+- **Fingerprint:** `f57f8c1b` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
@@ -1934,9 +1941,9 @@ Button: "Call healthdirect 1800 022 222" (dials 1800022222).
 - **DECIDE 2 (welcome back):** shown after 3 days away. It never mentions what was missed. Is the wording right?
 - **DECIDE 3 (monthly service):** the app suggests logging blood pressure, waist and weight every 28 days. Is that the right gap for each? Sleep is left out because it is logged day by day.
 - **DECIDE 4 (no machine):** the note for drivers with no blood pressure machine says some pharmacies can check it. Is that right to say, and is there a better pointer?
-- **DECIDE 5 (order):** the card order is GP reminder, welcome back, snore check, first-week goal, diabetes risk check, monthly service. The snore check comes early on purpose.
+- **DECIDE 5 (order):** the Today screen offers one other thing at a time, in this order: a GP reminder, then the next check (the starting checks, then the yearly snore check, and after the first week the yearly diabetes risk check and the monthly service, one number at a time). While a GP reminder is on show, the checks wait behind it. A "See your GP" reminder sits under the day's steps, so on a phone the driver has to scroll to see it. "See a doctor today" sits above the steps and cannot be put off. Is that the right order, and should a "See your GP" reminder sit above the steps as well?
 - **DECIDE 6 (reminders):** there are no phone notifications. Drivers in one study wanted more frequent contact. Should the app offer one opt-in reminder a day, sent only at a time the driver picks?
-- "Not now" hides a card for 14 days. The welcome back and first-week cards go away by themselves.
+- "Not now" puts off one check for 14 days, and the next thing takes its place. The welcome-back line and the first-week goal go away by themselves. The driver medical countdown is not one of these cards: it is a row of its own on Today and cannot be put off.
 
 ### Sources
 
@@ -1953,15 +1960,15 @@ Button: "Call healthdirect 1800 022 222" (dials 1800022222).
 
 ### What the app shows
 
-Only one of these cards shows on the Today screen at a time, and a GP reminder always comes first. "Not now" hides a card for 14 days.
+Under the day's steps, the Today screen offers ONE other thing at a time, in a card headed "One more thing": a GP reminder first, then the next check. The checks come one at a time: the starting checks, then the yearly snore check, and once the first week is over the yearly diabetes risk check and the monthly service, one number at a time. "Not now" puts off the one check on show for 14 days and the next takes its place. A GP reminder has its own timing, set out in the GP list section. "See a doctor today" sits above the day's steps and cannot be put off. The driver medical countdown is not one of these cards: it is a row of its own on Today, always on show once the medical is close.
 
-| Card | Shown when | Heading | Words |
+| What | Shown when | Where | Words |
 | --- | --- | --- | --- |
-| First week | In the first 7 days. The goal is to do any one thing on 5 of them. | Your first week | Show up on most days this week. One tap on the check-in counts. When reached: First-week goal reached. Keep it rolling. |
-| Welcome back | After 3 or more days away. | Good to see you back | No catching up needed. One small thing today is a good day. |
-| Monthly service | Every 28 days, for: Blood pressure lights; Waist lights; Weight lights (BMI). | Monthly service | Time to log your numbers. Once a month is plenty. No machine: No blood pressure machine? Some pharmacies can check it for you. Skip it if you cannot get to one. |
-| Snore check | Never done, or due again. | Do the snore check | Five quick questions about snoring and tiredness. It takes about a minute. |
-| Diabetes risk check | Never done, or more than a year old. | Do the diabetes risk check | A few questions about you. It takes about 3 minutes. |
+| First week | In the first 7 days. The goal is to do any one thing on 5 of them. | On the finish screen after a stretch | Your first week. Show up on most days this week. One tap on the check-in counts. When reached: First-week goal reached. Keep it rolling. |
+| Welcome back | After 3 or more days away. | One line under the greeting on Today | Good to see you back. No catching up needed. One small thing today is a good day. |
+| Monthly service | Every 28 days, for: Blood pressure lights; Waist lights; Weight lights (BMI). One number at a time. | The "One more thing" card, under the small line "Monthly service" | Time to log your numbers. Once a month is plenty. No machine: No blood pressure machine? Some pharmacies can check it for you. Skip it if you cannot get to one. |
+| Snore check | Never done, or due again. | The "One more thing" card, under the small line "Your next check" | Five quick questions about snoring and tiredness. It takes about a minute. |
+| Diabetes risk check | Never done, or more than a year old. | The "One more thing" card, under the small line "Your next check" | A few questions about you. It takes about 3 minutes. |
 
 Note shown on a Body check tile that is due: "Due for a check".
 
@@ -2124,18 +2131,19 @@ Each finding is shown as a card with two parts, labelled "What was found" and "W
 ## 25. Front door: the two goals, the starting checks and the first program
 
 - **File:** `health-content/front-door.ts`
-- **Used for:** The first-time check and its "Where you stand" screen, the two lights and the "Your starting checks" card on Today, the two groups on Body check, the first program the app suggests, and the "Tired right now?" help.
+- **Used for:** The first-time check and its "Where you stand" screen, the "Your next check" card on Today (one check at a time), the two groups on Body check, the first program the app suggests, and the "Tired right now?" help.
 - **Status:** Needs clinical review
-- **Fingerprint:** `c8283996` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+- **Fingerprint:** `16c34f19` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
 - This file adds no new numbers. Each light comes from the threshold files and the snore check. The groups, the order and the wording here are our own.
 - Why a first check: in the United Kingdom trial, about 9 in 10 drivers in the program said feedback from their health checks pushed them to change something. So the app now starts by showing a driver where they stand, and suggests the first program from that. The trial did not test a check like this one on its own.
-- **DECIDE 1 (two groups):** Today now shows two lights. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right?
+- **CHANGED (step by step):** the Today screen no longer shows the two lights or a "starting checks" card with its own count. Today is now one numbered list of the day's steps, and under it the app offers ONE other thing at a time. The lights are on Body check and on the first "Where you stand" screen.
+- **DECIDE 1 (two groups):** Body check and the first "Where you stand" screen show two groups, each with a light. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right?
 - **DECIDE 2 (worst light wins):** each group shows the worst light of the numbers in it, with the words "Good", "Keep an eye on it" or "Act on this", and how many are not checked yet. It is not a score. Is a roll-up light like this safe to show?
 - **DECIDE 3 (starting checks):** the five starting checks, in order, are sleep hours, the snore check, the diabetes risk check, waist and blood pressure. The ones that need no gear come first. Weight is left out because few drivers have scales on the road. Is that the right list and order?
-- While the starting checks card is offering a check, the yearly checks and the monthly service (see the long haul section) do not ask for anything, so the Today screen asks for one check at a time. They take over once the starting checks are done or put off.
+- One check at a time: the Today screen offers the next starting check in a card called "Your next check". "Not now" puts off that one check for 14 days and the next one takes its place. The yearly checks and the monthly service (see the long haul section) follow once the starting checks are done or put off. A GP reminder comes before any check. The driver medical countdown is not part of this: it is a row of its own on Today.
 - **DECIDE 4 (one-tap sleep):** sleep is logged in whole hours with one tap, from "3 or less" (saved as 3) to "10 or more" (saved as 10). Body check still takes half hours. Is a rough whole number good enough for the sleep light?
 - **DECIDE 5 (a light from one sleep):** the first "Where you stand" screen gives a sleep light from a single sleep, using the same cut-offs as the 7-day average, and says so. Under a red light it shows the heading ("Well short on sleep") but not the "See your GP" card, because the advice for that light is to see a GP if poor sleep keeps up for a few weeks. Under 5 hours it shows the "Sleepy? Stop and rest" card. The Sleep screen under Body check shows the full advice and the "See your GP" card, as it did before, and with one-tap logging more drivers will see that on their first day. Short sleep is still not put on the GP list. Is that right, or should the app wait for more sleeps before it shows a light?
 - **DECIDE 6 (first program):** the app suggests "Night shift reset" to drivers who work nights, "Sleep first" when the sleep light is red, and "Kickstart" to everyone else. The driver can pick any program. Should waist or blood pressure steer the first program too?
@@ -2168,7 +2176,7 @@ This file adds no numbers of its own. It groups the lights the other files work 
 
 #### The two goals
 
-Each goal is one light at the top of the Today screen and one group on Body check. The light is the worst light of the numbers in the group.
+Each goal is one group on Body check and on the first "Where you stand" screen. The group's light is the worst light of the numbers in it.
 
 | Goal | In the group | Not counted as "not checked yet" when missing | Programs offered, best fit first |
 | --- | --- | --- | --- |
@@ -2179,7 +2187,7 @@ On Body check each group has a row headed "A program for this", or "You are on t
 
 #### The starting checks
 
-A card headed "Your starting checks" sits under the two lights until every check has been done once. It offers one check at a time, after the words "Next:", in this order:
+Until every check has been done once, the "One more thing" card on the Today screen offers the next one, under the small line "Your next check". It offers one check at a time, in this order:
 
 1. Sleep hours
 2. Snore check
@@ -2187,7 +2195,7 @@ A card headed "Your starting checks" sits under the two lights until every check
 4. Waist
 5. Blood pressure
 
-"Not now" puts off the one check on show for 14 days, and the card moves on to the next. While the card is offering a check, the yearly checks and the monthly service do not ask for anything. A check put off here is not asked for there either.
+"Not now" puts off the one check on show for 14 days, and the next one takes its place. The yearly checks and the monthly service follow once these are done or put off. A check put off here is not asked for there either. A GP reminder comes before any check.
 
 #### Logging sleep with one tap
 
@@ -2202,9 +2210,9 @@ Shown at the end of the first check. The sleep light comes from the one sleep th
 | When | Words shown |
 | --- | --- |
 | Under the sleep light | This light is from one sleep. Log your sleep each day and it will follow your average over a week. |
-| The driver skipped the sleep question | No sleep logged yet. You can add it at your first pit stop. |
-| The driver skipped the snore questions | Snore check not done yet. It stays on your starting checks. |
-| Above the three checks still to do | Three more checks show where you stand here. Do them when you can. |
+| The driver skipped the sleep question | No sleep logged yet. You can add it when you check in. |
+| The driver skipped the snore questions | Snore check not done yet. The app will offer it again on Today. |
+| Above the three checks still to do | Three more checks show where you stand here. The app will offer them one at a time. |
 | Under the Save button | Nothing from this check is saved until you tap Save. |
 
 "Save and carry on" saves the sleep hours and the snore check result. "Don't save" drops both.
@@ -2480,7 +2488,7 @@ For a printed copy. To record a review in the app itself, see [README.md](README
 | 13. Habits |  |  |  |
 | 14. 5-minute routines |  |  |  |
 | 15. Drawings for the 5-minute routines |  |  |  |
-| 16. Pit stop |  |  |  |
+| 16. Guided stretch (pit stop) |  |  |  |
 | 17. Programs |  |  |  |
 | 18. Roadhouse and fast-food guide |  |  |  |
 | 19. The five health areas |  |  |  |

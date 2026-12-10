@@ -1,7 +1,7 @@
 /**
  * The driver app with everything added after the evidence review switched OFF in app.settings.ts:
- * no snore check, no GP list, no "next up" card, no free phone coaching list and no
- * "Why it is built this way" page.
+ * no snore check, no GP list, no GP reminder, yearly check or monthly service on Today,
+ * no free phone coaching list and no "Why it is built this way" page.
  *
  * Each part has its own switch, so any of them can be taken out before launch (for example
  * if the clinical reviewer says no) without breaking the rest. This test flips them all for
@@ -67,10 +67,12 @@ async function openFromMore(user: UserEvent, row: 'settings' | 'progress') {
   await user.click(await screen.findByRole('button', { name: new RegExp(`^${words(`more.${row}.title`)}`) }))
 }
 
-/** Today has finished drawing once its three tasks are on the screen. */
+/** Today has finished drawing once its three small things are on the screen. */
 async function todayIsDrawn() {
-  await waitFor(() => expect(screen.getByRole('main').querySelectorAll('ul > li > button[aria-pressed]')).toHaveLength(3))
+  await waitFor(() => expect(screen.getByRole('main').querySelectorAll('ol > li > button[aria-pressed]')).toHaveLength(3))
 }
+
+const oneMore = () => screen.queryByRole('region', { name: words('today.oneMore.title') })
 
 function safetyCard(action: Action) {
   const id = (content.safety.actionCards as Partial<Record<Action, string>>)[action]
@@ -85,13 +87,27 @@ describe('With everything added after the evidence review switched off', () => {
     expect([f.snoreCheck, f.gpList, f.longHaul, f.evidencePage, f.phoneCoaching]).toEqual([false, false, false, false, false])
   })
 
-  it('Today has its three tasks and no "next up" card', async () => {
-    await openDemo()
+  it('Today has its steps, and offers no GP reminder, yearly check or monthly service', async () => {
+    const user = await openDemo()
     await todayIsDrawn()
-    expect(screen.queryByRole('region', { name: words('today.nextUp.label') })).toBeNull()
-    expect(screen.queryByText(content.longHaul.yearly.snoreCheck.title)).toBeNull()
-    expect(screen.queryByText(content.longHaul.firstWeek.title)).toBeNull()
+    // Make the demo driver's waist reading old enough that the monthly service would ask for it.
+    const db = new TruckieDb(DEMO_DB)
+    const waist = (await db.bodyEntries.toArray()).filter((e) => e.measure === 'waist')
+    expect(waist.length).toBeGreaterThan(0)
+    await db.bodyEntries.bulkPut(waist.map((e) => ({ ...e, localDate: '2026-01-05' })))
+    db.close()
+
+    // Coming back to Today reads the store again. Nothing is offered under the steps.
+    await openTab(user, 'body')
+    await openTab(user, 'today')
+    await todayIsDrawn()
+    expect(oneMore()).toBeNull()
+    // The driver medical countdown is not one of the switched-off parts, so its row is still there.
+    expect(await screen.findByRole('button', { name: new RegExp(`^${words('medical.dueIn_other', { count: '\\d+' })}`) })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 3, name: content.snoreCheck.name })).toBeNull()
+    expect(screen.queryByText(content.frontDoor.starting.title)).toBeNull()
     expect(screen.queryByText(content.longHaul.service.title)).toBeNull()
+    expect(screen.queryByRole('button', { name: words('gp.open') })).toBeNull()
   })
 
   it('Body check has no snore check, no GP list and no "due" notes, and still has the rest', async () => {
@@ -125,7 +141,9 @@ describe('With everything added after the evidence review switched off', () => {
     expect(within(await screen.findByRole('alert')).getByRole('heading', { name: safetyCard('gp').title })).toBeInTheDocument()
     await openTab(user, 'today')
     await todayIsDrawn()
-    expect(screen.queryByRole('region', { name: words('today.nextUp.label') })).toBeNull()
+    // Today has no GP reminder to offer.
+    expect(screen.queryByRole('heading', { level: 3, name: safetyCard('gp').title })).toBeNull()
+    expect(screen.queryByRole('button', { name: words('gp.open') })).toBeNull()
     const db = new TruckieDb(DEMO_DB)
     const rows = await db.followUps.toArray()
     db.close()

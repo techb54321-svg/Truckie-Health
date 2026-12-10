@@ -28,6 +28,7 @@ const meta: ContentMeta = {
     'DECIDE 5 (questions to ask): the suggested questions are our own wording. They ask the GP. They do not tell the driver what the answer is.',
     'DECIDE 6 (finding a GP): the notes point drivers to healthdirect to find a clinic and to the nurse helpline. Is there a better service for drivers who are a long way from home?',
     'DECIDE 7 (Heart Health Check): when anything is on the list, the suggested questions now include "Am I due for a Heart Health Check?". The Heart Foundation says the check is covered by Medicare for people aged 45 and over (35 for people living with diabetes, 30 for First Nations peoples) who do not already have heart disease. The app does not say who is eligible. It only suggests asking. Is that right?',
+    'ADDED (step by step): when something is on the list, the screen now lays the visit out as four numbered steps: book a visit, take your numbers, questions you could ask, and tell the app when you have been. The step names are our own wording. They add no new advice.',
     'The safety cards still show with every red reading, whatever is on this list or put off.',
   ].join('\n'),
   sources: [S.healthdirectHelpline, S.healthdirectServiceFinder, S.hfHeartHealthCheck, S.placeholder],
@@ -60,6 +61,13 @@ export const followUp = {
     empty: 'Nothing on your list right now. Your latest numbers are below if you want to take them to a check-up.',
     booked: 'Visit booked. Take your numbers along.',
     afterSeen: 'Good on you for going. What you and your GP decide is between the two of you.',
+    /** The visit laid out as four numbered steps. Step 3 uses "askTitle" below as its name. */
+    steps: {
+      title: 'Your visit, step by step',
+      book: 'Book a visit',
+      numbers: 'Take your numbers',
+      been: 'Tell the app when you have been',
+    },
     askTitle: 'Questions you could ask',
     heartAsk: 'Am I due for a Heart Health Check?',
     alwaysAsk: 'Is there anything else I should get checked?',

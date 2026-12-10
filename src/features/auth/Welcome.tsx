@@ -28,7 +28,8 @@ export function Welcome() {
   const canStartFresh = f.demoMode && f.demoFreshStart && !backend.configured
   // The made-up driver is the main button only when there is no other way in.
   const demoIsMain = !canStartFresh && !backend.configured
-  const steps = [...(f.startingCheck ? ['check'] : []), 'plan', f.pitStop ? 'pitStop' : 'daily']
+  // The app in three lines: the first check, the day's steps, then one check at a time.
+  const steps = [...(f.startingCheck ? ['check'] : []), f.pitStop ? 'steps' : 'daily', ...(f.startingCheck || f.longHaul ? ['checks'] : [])]
 
   const run = (start: () => Promise<void>) => {
     setBusy(true)

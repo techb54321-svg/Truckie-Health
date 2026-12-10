@@ -6,6 +6,8 @@ A wellbeing app for Australian truck drivers.
 
 The idea behind how it works: **health happens at stops.** A driver cannot use an app while driving, so the app is built around the stop. It shows where to pull over, and what to do with five minutes once you have.
 
+It goes **one step at a time.** The Today screen is one numbered list with one count, and it never has more than one main button.
+
 > **Demo build. General wellbeing, not medical advice.**
 > No health content has been clinically reviewed yet. The demo has a made-up driver to look at. A visitor can also try it as themselves: what they enter stays on their own phone and is sent nowhere.
 
@@ -16,13 +18,14 @@ Written 9 December 2026. Updated 10 December 2026.
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Driver app | **Built.** Waiting for your review. |
-| 1, upgraded | A real map of stops, the pit stop, the lap of Australia, moving pictures, and calmer screens | **Built.** Waiting for your review. |
-| 1, after the evidence review | The snore check, My GP list, one "next up" card on Today, free phone coaching, and a page that says why the app is built this way | **Built.** Waiting for your review. |
-| 1, the new front door | A welcome screen that says what the app is for, a 2-minute first check, two lights on Today, five starting checks, and a shorter Today | **Built.** Waiting for your review. |
+| 1, upgraded | A real map of stops, the pit stop (now steps 1 and 2 on Today), the lap of Australia, moving pictures, and calmer screens | **Built.** Waiting for your review. |
+| 1, after the evidence review | The snore check, My GP list, one "next up" card on Today (now "One more thing"), free phone coaching, and a page that says why the app is built this way | **Built.** Waiting for your review. |
+| 1, the new front door | A welcome screen that says what the app is for, a 2-minute first check, two goal lights, five starting checks, and a shorter Today | **Built.** Waiting for your review. |
+| 1, step by step | Today as one numbered list with one main button, one other thing at a time under it, and the GP list as four steps | **Built.** Waiting for your review. |
 | 2 | Coach console and challenges | Not started |
 | 3 | Fleet portal and rewards | Not started |
 
-The plan you approved is in [PLAN.md](PLAN.md). Section 11 says what the upgrade added. Section 12 says what was added after the evidence review, and why. Section 13 says what a first-time driver met when you said the app was still confusing, what the app's one goal is, and what changed. All three list the choices I made for you.
+The plan you approved is in [PLAN.md](PLAN.md). Section 11 says what the upgrade added. Section 12 says what was added after the evidence review, and why. Section 13 says what a first-time driver met when you said the app was still confusing, what the app's one goal is, and what changed. Section 14 says how the app was then made step by step, and what would make the most difference next. All four list the choices I made for you.
 
 ## Open it on your phone
 
@@ -36,10 +39,10 @@ Nothing leaves the phone either way. After the first visit it works with no sign
 
 Five things to try first:
 
-- **Start my 2-minute check.** Pick "Day shifts", tap "5" for your last sleep and answer "Yes" to the first snore question. "Where you stand" shows a red sleep light and "See your GP", and the app suggests the "Sleep first" program.
-- **Start pit stop** on the Today screen. It takes about five minutes, or one minute if you skip through. The check-in is its first step.
-- **Your starting checks**, the card under the two lights on Today. Tap **Start** and do the next check. When you finish, the app brings you back to Today.
-- On the **Body** tab, log a blood pressure of 152 over 94. Go back to **Today**: the "Waist and heart" light says "Act on this", and a "See your GP" reminder is at the top. Tap **Open my GP list**.
+- **Start my 2-minute check.** Pick "Day shifts", tap "5" for your last sleep and answer "Yes" to the first snore question. "Where you stand" shows a red sleep light and "See your GP", and the app suggests the "Sleep first" program. Today then opens with "Welcome aboard. Start with step 1."
+- **Step 1, Check in.** Tap **Start** on the Today screen. Five questions, one tap each. Then **Next: stretch** takes you to step 2, which is about five minutes, or one minute if you tap through.
+- **Steps 3, 4 and 5.** Back on Today, tick the three small things. The count at the top of the list goes up with each one.
+- **One more thing**, under the steps on Today. After the check above it is a "See your GP" reminder. Tap **Open my GP list** to see the visit laid out as four steps. Or tap **Not now**, and the next check takes its place.
 - The **Stops** tab. Tap **Near me**, or find a town.
 
 ## The documents
@@ -59,15 +62,16 @@ There are four big tabs along the bottom: **Today, Stops, Body and Coach.** Ever
 
 - **Are you parked?** Asked every time the app opens, and again after 5 minutes away. "No, I'm driving" locks the app.
 - **The first two minutes.** A new driver gets the consent screen, their usual week, one tap for how long their last sleep was, and the five snore check questions. "Where you stand" then shows their first lights, and the app suggests one program and says why. Every health question can be skipped, and nothing is saved until the driver taps "Save and carry on".
-- **Today.** Two lights at the top: "Sleep", and "Waist and heart". Then one big button, **Start pit stop**, and three small tasks from the driver's program. At the bottom: "Tired right now?" and "Your progress". No calorie counting.
-- **Starting checks.** Five checks fill in the two lights: sleep hours, the snore check, the diabetes risk check, waist and blood pressure. A card on Today offers them one at a time.
-- **Pit stop.** A guided five minutes for when the truck is stopped: the check-in, one stretch and the day's tasks, one thing on the screen at a time. The check-in covers the five areas (Eat, Move, Sleep, Mind, Check-ups), one tap each. After the Sleep question, one more tap logs the hours slept. The pit stop suits the point in the shift, and goes gently on a rough day.
-- **Next up.** One card on Today, and only ever one: a GP reminder, a welcome back after a few days away, a yearly nudge for the snore check or the diabetes risk check, or a monthly "service" for the body check numbers. "Not now" puts a card away for two weeks, or three days for "see your GP soon". A "see a doctor today" reminder cannot be put away.
+- **Today.** One numbered list, "Today's steps", with one count. Step 1 is the check-in. Step 2 is a stretch. Steps 3, 4 and 5 are three small tasks from the driver's program, in the order of a shift. The next step is opened up, and it holds the only main button on the screen. Under the list: at most one other thing to do, then "Tired right now?" and "Your progress". After a few days away, one line welcomes the driver back, with no guilt. No calorie counting.
+- **Check in (step 1).** Five questions, one for each area (Eat, Move, Sleep, Mind, Check-ups), one tap each, one question at a time. After the Sleep question, one more tap logs the hours slept.
+- **Stretch (step 2).** One short routine for when the truck is stopped, with a moving picture for each move. It suits the point in the shift, and goes gently on a rough day. The finish screen says how many of the day's steps are done and what comes next, with the day's tip.
+- **One more thing.** Under the steps on Today, and only ever one: a GP reminder, then one check at a time. "Not now" puts it away for two weeks, or three days for "see your GP soon", and the next takes its place. A "see a doctor today" reminder sits above the steps and cannot be put away.
+- **Starting checks.** Five checks fill in the two goal lights, "Sleep" and "Waist and heart": sleep hours, the snore check, the diabetes risk check, waist and blood pressure. The first two are in the 2-minute check. Today offers the rest one at a time. After that it offers the snore check and the diabetes risk check once a year, and a monthly "service" for the body check numbers.
 - **Tired right now?** One row on Today: stop and rest, a short nap, a walk before driving again, and the way to the nearest place to stop.
 - **Stops.** A real map of Australia with about 8,200 real rest areas, service centres and fuel stops, in every state and territory. Find a town, or tap **Near me**. Show only the stops with truck parking, toilets, food or fuel. Each stop says what it has, what it does not have, and what is not known. It works with no signal.
-- **Body.** Blood pressure, waist, weight, sleep hours and the diabetes risk (AUSDRISK) questions, shown like a truck dashboard with green, amber and red lights, and history over time. The numbers sit in the same two groups as the lights on Today.
+- **Body.** Blood pressure, waist, weight, sleep hours and the diabetes risk (AUSDRISK) questions, shown like a truck dashboard with green, amber and red lights, and history over time. The numbers sit in two groups, "Sleep" and "Waist and heart", each with one light.
 - **Snore check.** Five yes-or-no questions about snoring and tiredness, in the first check and in Body. Any "yes" says "see your GP" and explains what a sleep study and treatment involve. It is not a test, and "no" to everything is never shown as an all-clear. Only the result is kept, never the answers.
-- **My GP list.** When a light says "see your GP", it goes on one short list with the driver's latest numbers and questions they could ask. Three buttons: "I've booked a visit", "I've been", "Stop reminding me". It earns no points and is sent to no one.
+- **My GP list.** When a light says "see your GP", it goes on one short list. The visit is then laid out as four numbered steps: book a visit, take your numbers, questions you could ask, and tell the app when you have been. The main button is on the next step: "I've booked a visit" first, then "I've been". "Stop reminding me" sits under the steps. It earns no points and is sent to no one.
 - **Free phone coaching.** The free health coaching services that state governments pay for, each with a button to ring it.
 - **Coach.** An AI coach, and the driver's side of a chat with a human coach.
 - **Lap of Australia.** Every point moves the driver's truck 1 km around a real lap of the country, town by town.
@@ -75,7 +79,7 @@ There are four big tabs along the bottom: **Today, Stops, Body and Coach.** Ever
 - **Programs and 5-minute routines** to do in or beside the truck, one step at a time. Each step has a moving picture of the move.
 - **Habits, streaks, points, levels and trophies.** Points are for taking part, never for results.
 - **Roadhouse food guide.** Meal times for the driver's shift, then best picks at common roadhouse and fast-food chains, searchable, with traffic lights.
-- **Driver medical.** A countdown to the next commercial driver medical, with a get-ready checklist.
+- **Driver medical.** A countdown to the next commercial driver medical, with a get-ready checklist. Once it is 60 days away or less, the countdown also shows as a row on Today, every day, until the driver puts in a new date.
 - **Privacy.** Clear consent, a switch for every extra use, "Download my information" and "Delete my account and information". The welcome, consent, Body and driver medical screens each say in one line who can see what.
 - **Settings.** Day or night colours, and three text sizes. **Why it is built this way** sets out what the studies of truck driver health programs found, and says plainly that this app is unproven.
 
@@ -85,7 +89,8 @@ There are four big tabs along the bottom: **Today, Stops, Body and Coach.** Ever
 | --- | --- | --- |
 | The app itself | Every screen above works, on the phone and with no signal. | |
 | The demo | Runs fully on the phone. A visitor can look at a made-up driver, or try the app as a new driver. | The made-up driver and their history are invented. What a visitor enters as a new driver stays on their own phone, and the health wording they see has not been clinically reviewed ([launch checklist](LAUNCH-CHECKLIST.md), item 38). |
-| The first check, the two lights and the starting checks | Work, with and without signal. The lights use the same cut-offs as Body check, and the snore check is the same one. | The two groups, the order of the checks and the rules for the first program are my own choices, for clinical review (review sheet, section 25). The "Sleep first" program is a sample, like the others. |
+| The first check, the two goal lights and the starting checks | Work, with and without signal. The lights use the same cut-offs as Body check, and the snore check is the same one. | The two groups, the order of the checks and the rules for the first program are my own choices, for clinical review (review sheet, section 25). The "Sleep first" program is a sample, like the others. |
+| Today's steps and the "one more thing" | Work, with and without signal. One list, one count, and never more than one main button. | The order of the one other thing, and what waits behind it, are my own choices, for clinical review (review sheet, question 53). No driver has tried the layout yet ([launch checklist](LAUNCH-CHECKLIST.md), item 42). |
 | Accounts and the database | Built and tested: sign-up with an access code, consent, saving, two phones, download, delete, and a lock on every table. | Not connected yet. It needs your own Supabase project ([set-up guide](docs/SETUP.md), job B). Password reset is not built. |
 | AI coach | The server side is built and tested with a stand-in for the AI. | Needs your Anthropic key (job C). No real answer has been seen yet. In the demo it shows six sample replies. |
 | Human coach chat | The driver's side. Red-flag words bring up the 000 or Lifeline card. | There are no coaches until Phase 2. In the demo the coach is made up. |
@@ -94,10 +99,10 @@ There are four big tabs along the bottom: **Today, Stops, Body and Coach.** Ever
 | Programs and routines | The player works: steps, timer, points, and a moving picture for every step. | The programs and routines are samples. The pictures are simple drawings made for the demo, not photos or video, and no physio has checked them. |
 | The Stops map | Real places, from open data: the coast, borders, highways and towns from the Australian Government's Digital Atlas, rest areas from government lists (Transport for NSW's, and the national list for the other states and the Northern Territory), and fuel stops and most service centres from OpenStreetMap. Search, "Near me", the choices and the list all work, with no signal too. | **The national list has no licence written on it.** Ask its publisher before launch ([launch checklist](LAUNCH-CHECKLIST.md), item 25). One switch takes it off the map. Fuel stops come from a map made by volunteers, so some are missing. Nobody has checked the stops on the road. "Near me" has not been tried on a real phone. |
 | Street detail on the map | The switch works, and it is off until the driver turns it on. | It uses OpenStreetMap's free service, which is fine for a demo only. No real street picture has been seen yet. |
-| Pit stop | Works from start to finish, and earns the same points as doing its parts one at a time. | Which routines it offers, and when it "goes gently", are a first draft for clinical review. |
+| The check-in and the stretch (steps 1 and 2) | Work from start to finish, and earn the same points as before. | Which routines the stretch offers, and when it "goes gently", are a first draft for clinical review. |
 | Lap of Australia | The route is real: 14,910 km along real highways, through 99 real towns. | The distance is points, not driving: 1 point is 1 km. |
 | Snore check | Works: five questions and three results. A result that says "see your GP" goes on the GP list. | Our own five questions, not a tested questionnaire. The wording, and what it says about licences, need a clinician and a lawyer ([launch checklist](LAUNCH-CHECKLIST.md), items 30 and 31). |
-| My GP list and the "next up" card | Work, with and without signal. The list follows the lights, and remembers "booked" and "been". | "I've been" is the driver's word. Nothing checks it. How long each reminder stays quiet is my own choice, for clinical review. |
+| My GP list and its reminder on Today | Work, with and without signal. The list follows the lights, and remembers "booked" and "been". | "I've been" is the driver's word. Nothing checks it. How long each reminder stays quiet, and the names of the four steps, are my own choices, for clinical review. |
 | Free phone coaching | Six real services. Each name, number and "who it is for" line was read on the service's own website on 10 December 2026. | The app has no arrangement with any of them. Tasmania, the ACT and the Northern Territory are pointed to the national line. Check every number again before launch. |
 | "Why it is built this way" | Each finding has its study behind it, listed in the review sheet. | Eight of the sixteen papers were read in full. For the other eight, only the summary was read. |
 | Roadhouse food guide | Search and lights work. | Every pick is our own guess, marked "needs checking". Not checked against any menu. |
@@ -119,7 +124,7 @@ There are four big tabs along the bottom: **Today, Stops, Body and Coach.** Ever
 | Nothing to read or type while moving | The "Are you parked?" check, and no notifications at all. If "Near me" finds the phone moving faster than 15 km/h, the question comes back. | Phone-browser tests check nothing behind the question can be touched. |
 | Big buttons, dark mode | Night colours by default. Every button is at least 44 pixels high. | A test measures every button on every main screen, at the smallest text size. |
 | General wellbeing only | No diagnosis and no medicine advice. Red-flag readings and words show "see your GP", "call 000" or Lifeline 13 11 14. The snore check never says a driver has, or does not have, sleep apnoea. | Tests on every threshold band, the safety cards, the chats and each snore check result. |
-| One folder to review | Everything is in `health-content/`, each file with its sources, marked "needs clinical review". That includes the pit stop's rules and the drawings for the routines. | A test fails if a file has no source or no status, or changes after sign-off. |
+| One folder to review | Everything is in `health-content/`, each file with its sources, marked "needs clinical review". That includes the rules for the guided stretch and the drawings for the routines. | A test fails if a file has no source or no status, or changes after sign-off. |
 | AI coach | Short, plain Australian English. Says it is an AI. Same safety rules. The key is read from a server setting. The snore check result and the GP list are never sent to it. | [AI-DATA.md](AI-DATA.md), and a test that checks the request item by item. |
 | Plain English, other languages later | Every word on a screen is in a language file. | A test fails if English is typed straight into a screen. |
 | Fake seed data only | The demo driver is invented. A visitor who taps "Start my 2-minute check" puts in their own answers. Those stay on their own phone and are sent nowhere. | See the launch checklist, item 38. One switch (`demoFreshStart`) turns it off. |
@@ -149,7 +154,7 @@ Some things you can change on GitHub's website, with no tools. Others need three
 | `stopsMap` | The Stops tab and its map. |
 | `nearMe` | The "Near me" button. The app then never asks for location. |
 | `onlineStreetDetail` | The "street detail" switch. The map then never fetches anything from outside. |
-| `pitStop` | The pit stop button on Today. |
+| `pitStop` | The two guided steps. The check-in is then answered on Today itself, there is no stretch step, and the day's tip shows on Today. (Drivers no longer see the words "pit stop". The switch keeps its name.) |
 | `lapOfAustralia` | The lap of Australia. |
 | `animatedRoutines` | The movement in the routine pictures. They stand still. |
 
@@ -159,7 +164,7 @@ Some things you can change on GitHub's website, with no tools. Others need three
 | --- | --- |
 | `snoreCheck` | The snore check: its tile in Body, its card on Today and its trophy. |
 | `gpList` | My GP list and the GP reminder on Today. The lights and their "see your GP" messages stay. |
-| `longHaul` | Every "next up" card except the GP reminder: the first-week goal, the welcome back, the monthly service and the yearly nudge for the two checks. Also the "Due for a check" notes in Body, and the trophies that count weeks. |
+| `longHaul` | The first-week goal, the welcome back, the monthly service and the yearly nudge for the two checks. Also the "Due for a check" notes in Body, and the trophies that count weeks. |
 | `phoneCoaching` | The Free phone coaching screen. |
 | `evidencePage` | The "Why it is built this way" page. |
 
@@ -167,10 +172,10 @@ Some things you can change on GitHub's website, with no tools. Others need three
 
 | Switch | What goes when it is `false` |
 | --- | --- |
-| `startingCheck` | The 2-minute first check and the "Your starting checks" card. Set-up goes back to consent, the usual week and picking a program. |
-| `whereYouStand` | The two lights on Today. Body check goes back to one list of numbers. |
+| `startingCheck` | The 2-minute first check, and the starting checks that Today offers one at a time. Set-up goes back to consent, the usual week and picking a program. |
+| `whereYouStand` | The two goal lights. Body check goes back to one list of numbers. |
 | `tiredNow` | The "Tired right now?" row on Today. |
-| `demoFreshStart` | "Start my 2-minute check" in the demo. The public link then shows the made-up driver only. |
+| `demoFreshStart` | "Start my 2-minute check" in the demo. The public link then shows the made-up driver only. Also the one-time "This demo has changed" question for people who tried an earlier demo. |
 
 In the same file, `lap.kmPerPoint` sets how far one point moves the truck, `parkedCheck.movingKmh` sets the speed that brings back "Are you parked?", and `colours.map` holds the map's colours.
 
@@ -210,13 +215,13 @@ Every change is checked before it is published. Nothing reaches the public addre
 | Saving and syncing | 68 | Working with no signal, two phones, access codes. |
 | Typing and switches | 32 | Number boxes typed one key at a time. The diabetes screen with the built-in questions switched off. The demo strip with the demo switch off. The app with every part of the upgrade switched off, and with every part added after the evidence review switched off. |
 | The map and the stops | 74 | The map files hold real, sensible data. The rules that turn the national list of rest areas into stops. Closest stops, the choices, finding a town. Location is asked for first and can be taken back. Street detail stays off until switched on. |
-| **The front door** | 53 | The welcome screen and its main button. The 2-minute check: nothing is saved until "Save", and "Don't save" keeps nothing. Every light and line of advice on "Where you stand" matches the `health-content` folder. The first program follows its rules. A goal's light is the worst light in its group, and "no signs" on the snore check is never green. One starting check at a time, in order, and "Not now" is remembered. "Tired right now?". The two kinds of demo. The app with the new front door switched off. |
-| Pit stop and Today | 27 | The pit stop from start to finish, skipping, going gently, and the points it earns. The one-at-a-time check-in, with sleep hours logged in it by one tap and never asked for twice in a day. The sleep tip at the end. |
+| **The front door** | 58 | The welcome screen and its main button. The 2-minute check: nothing is saved until "Save", and "Don't save" keeps nothing. Every light and line of advice on "Where you stand" matches the `health-content` folder. The first program follows its rules. A goal's light is the worst light in its group, and "no signs" on the snore check is never green. One starting check at a time, in order, and "Not now" is remembered. "Tired right now?". The two kinds of demo, and the one-time "This demo has changed" question. The app with the new front door switched off. |
+| **Today, step by step** | 46 | Today's steps, their numbers and the one count. Never more than one main button on Today. The check-in and the stretch from start to finish, "Not now", going gently, and the points they earn. The one-at-a-time check-in, with sleep hours logged in it by one tap and never asked for twice in a day. The one other thing Today offers: the order, and what waits. The sleep tip at the end. |
 | Lap of Australia | 13 | Points to kilometres, towns reached, going round again. |
 | Moving pictures | 50 | Every routine step has a drawing. No drawing ever breaks. They stand still when paused, when the phone asks for less motion, and when switched off. |
-| Snore check, GP list and the long haul | 62 | Each snore check result and its message. Only the result is kept, never the answers. What goes on the GP list and when it comes off. "Booked", "been" and "stop reminding me". The starting checks and the "next up" card ask for one thing at a time, in the right order. "See a doctor today" cannot be put off. Nothing about a GP visit earns points. Each coaching phone number matches the health-content folder. |
+| Snore check, GP list and the long haul | 61 | Each snore check result and its message. Only the result is kept, never the answers. What goes on the GP list and when it comes off. The GP list's four steps, "booked", "been" and "stop reminding me". Today asks for one other thing at a time: the GP reminder, then the checks. The driver medical countdown is a row of its own, and nothing hides it. "See a doctor today" sits above the steps and cannot be put off. Nothing about a GP visit earns points. Each coaching phone number matches the health-content folder. |
 | Everything else | 113 | Shifts, dates, body check lights, wording, and these documents. |
-| Phone-browser tests | 59 | The real app in a phone-sized Chrome: the parked check, the demo, no signal, installing, big buttons, typing one key at a time, the Stops map (a stop picked from the list comes into view), the pit stop, the moving pictures, the snore check, the GP list and the starting checks card. A visitor's first two minutes: the way in is on the screen without scrolling, nothing is kept until "Save", it is still there after the app is closed, and leaving wipes it. Every screen is checked for anything that runs off the side with the biggest text. One of them only runs when the diabetes questions are switched off. |
+| Phone-browser tests | 63 | The real app in a phone-sized Chrome: the parked check, the demo, no signal, installing, big buttons, typing one key at a time, the Stops map (a stop picked from the list comes into view), the check-in and the stretch, the moving pictures, the snore check, the GP list as four steps, the one other thing on Today, and the "This demo has changed" question. A visitor's first two minutes: the way in is on the screen without scrolling, nothing is kept until "Save", it is still there after the app is closed, and leaving wipes it. Every screen is checked for anything that runs off the side with the biggest text. One of them only runs when the diabetes questions are switched off. |
 | Server check | 300 + 1 | The privacy, points and syncing tests again, on a real throwaway Supabase. Plus a made-up driver's whole first day in a real browser. |
 
 ## What is in each folder

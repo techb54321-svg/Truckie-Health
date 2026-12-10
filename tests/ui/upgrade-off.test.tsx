@@ -1,6 +1,6 @@
 /**
  * The driver app with every part of the upgrade switched OFF in app.settings.ts:
- * no Stops map, no pit stop, no lap of Australia, and pictures that stand still.
+ * no Stops map, no guided stretch (the "pitStop" switch), no lap of Australia, and pictures that stand still.
  *
  * Each new part has its own switch, so it can be taken out without breaking anything else.
  * This test flips them all for itself, so it runs whichever way they are set.
@@ -62,16 +62,26 @@ describe('With every part of the upgrade switched off', () => {
     expect([f.stopsMap, f.nearMe, f.onlineStreetDetail, f.pitStop, f.lapOfAustralia, f.animatedRoutines]).toEqual([false, false, false, false, false, false])
   })
 
-  it('Today still has the three tasks and the check-in, with no pit stop and no lap', async () => {
+  it('Today still has the check-in and the three small things, with no stretch step and no lap', async () => {
     await openDemo()
     const main = screen.getByRole('main')
     expect(await within(main).findAllByRole('button', { pressed: false })).not.toHaveLength(0)
-    expect(main.querySelectorAll('ul > li > button[aria-pressed]')).toHaveLength(3)
+    expect(main.querySelectorAll('ol > li > button[aria-pressed]')).toHaveLength(3)
+    // The check-in is answered right on the Today screen, inside step 1.
+    const step = (number: number, name: string) => words('today.steps.stepName', { number, name: words(`today.steps.${name}.title`) })
+    const checkin = within(screen.getByRole('region', { name: step(1, 'checkin') }))
     const firstQuestion = content.checkins.items.find((item) => item.area === 'move')!.question
-    expect(await screen.findByRole('group', { name: firstQuestion })).toBeInTheDocument()
+    expect(await checkin.findByRole('group', { name: firstQuestion })).toBeInTheDocument()
 
-    expect(screen.queryByRole('region', { name: words('today.pitStop.title') })).toBeNull()
-    expect(screen.queryByRole('button', { name: words('today.pitStop.start') })).toBeNull()
+    // The day has four steps, not five: there is no stretch step, and nothing opens a guided screen.
+    expect(screen.getByText(words('today.steps.count', { done: 1, total: 4 }))).toBeInTheDocument()
+    expect(screen.queryByText(words('today.steps.stretch.title'))).toBeNull()
+    expect(checkin.queryByRole('button', { name: words('common.start') })).toBeNull()
+    expect(screen.queryByRole('button', { name: words('today.steps.carryOn') })).toBeNull()
+    // No step has a main button, because nothing is walked through. (The check on offer under the steps keeps a quiet "Start".)
+    expect(main.querySelectorAll('button.bg-brand')).toHaveLength(0)
+    // With no finish screen, the day's tip sits on Today.
+    expect(screen.getByRole('heading', { name: words('today.tipTitle') })).toBeInTheDocument()
     expect(screen.queryByText(words('lap.title'))).toBeNull()
   })
 

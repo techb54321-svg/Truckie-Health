@@ -3,7 +3,7 @@
  * The Today screen shows the meal plan and one tip for today's shift.
  *
  * Each line of a meal plan says which part of the shift it is for: start, break or end.
- * The pit stop uses that to show the one line that fits where the driver is at.
+ * The finish screen after a stretch uses that to show the one line that fits where the driver is at.
  */
 import type { ContentMeta } from './schema.ts'
 import { S } from './sources.ts'

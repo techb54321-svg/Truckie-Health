@@ -10,7 +10,7 @@ import { DEMO_DB, TruckieDb, dbNameForUser, deleteLocalStore, deleteOtherUserSto
 import { demoKindOf, seedDemo, startFreshDemo, type DemoKind } from '../data/demo.ts'
 import { Repo } from '../data/repo.ts'
 import { SyncEngine, looksOnline, type SyncStatus } from '../data/sync.ts'
-import { clearMapChoices, clearNotNow } from '../lib/prefs.ts'
+import { clearMapChoices, clearNotNow, demoIsCurrent, markDemoCurrent } from '../lib/prefs.ts'
 
 export type AppStatus = 'loading' | 'signedOut' | 'needsCode' | 'ready'
 export type AppMode = 'none' | 'demo' | 'user'
@@ -30,6 +30,10 @@ export interface AppStateValue {
   mode: AppMode
   /** In the demo: the made-up driver, or a visitor starting as a new driver. null outside the demo. */
   demoKind: DemoKind | null
+  /** The demo on this phone was started on an older first-time path, and nobody has been asked about it yet. */
+  demoChanged: boolean
+  /** The answer "keep going": carry on with the demo that is here, and do not ask again. */
+  keepDemo: () => void
   /** Set when the server ended the sign-in (not the driver), so the welcome screen can say so. */
   notice: 'signedOut' | null
   session: Session | null
@@ -82,6 +86,7 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
   const [status, setStatus] = useState<AppStatus>('loading')
   const [mode, setMode] = useState<AppMode>('none')
   const [demoKind, setDemoKind] = useState<DemoKind | null>(null)
+  const [demoChanged, setDemoChanged] = useState(false)
   const [session, setSession] = useState<Session | null>(null)
   const [repo, setRepo] = useState<Repo | null>(null)
   const [sync, setSync] = useState<SyncInfo>({ status: 'idle', pending: 0, lastSyncedAt: null })
@@ -217,6 +222,13 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
       } else {
         kind = here
       }
+      // A demo left here by an earlier version of the app: offer the new first-time path, once.
+      // Only where the welcome screen has a way to start as a new driver, and only to someone
+      // who is past set-up (anyone still in set-up is at the start already).
+      const mayStartFresh = appSettings.features.demoFreshStart && !backend.configured
+      const offer = how === 'resume' && mayStartFresh && !demoIsCurrent() && Boolean((await db.settings.get('me'))?.onboardedAt)
+      if (!offer) markDemoCurrent()
+      setDemoChanged(offer)
       const next = new Repo(db, { now })
       repoRef.current = next
       setRepo(next)
@@ -226,7 +238,7 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
       writeMode('demo')
       setStatus('ready')
     },
-    [closeStore, now],
+    [backend, closeStore, now],
   )
 
   // Starting up: carry on where the driver left off.
@@ -297,6 +309,11 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
       status,
       mode,
       demoKind,
+      demoChanged,
+      keepDemo: () => {
+        markDemoCurrent()
+        setDemoChanged(false)
+      },
       notice,
       session,
       repo,
@@ -308,6 +325,7 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
       resetDemo: () => enterDemo('again'),
       leaveDemo: async () => {
         closeStore()
+        setDemoChanged(false)
         await deleteLocalStore(DEMO_DB)
         writeMode(null)
         showWelcome()
@@ -357,7 +375,7 @@ export function AppStateProvider({ backend, children, now }: AppStateProviderPro
         showWelcome()
       },
     }),
-    [status, mode, demoKind, notice, session, repo, backend, sync, syncNow, enterDemo, enterAsUser, closeStore, showWelcome],
+    [status, mode, demoKind, demoChanged, notice, session, repo, backend, sync, syncNow, enterDemo, enterAsUser, closeStore, showWelcome],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

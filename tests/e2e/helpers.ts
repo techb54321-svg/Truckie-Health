@@ -165,9 +165,57 @@ export async function reopen(page: Page): Promise<void> {
   await park(page)
 }
 
-/** The three tasks on the Today screen, in order. */
+/** The three small things on the Today screen, in order. They are the last steps of the day's list. */
 export function todayTasks(page: Page): Locator {
-  return page.locator('main ul > li > button[aria-pressed]')
+  return page.locator('main ol > li > button[aria-pressed]')
+}
+
+/** Where in the list the small things not ticked yet are: 0 is the first of the three. */
+export async function untickedTasks(page: Page): Promise<number[]> {
+  await expect(todayTasks(page)).toHaveCount(3)
+  const pressed = await todayTasks(page).evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-pressed')))
+  return pressed.flatMap((state, i) => (state === 'false' ? [i] : []))
+}
+
+/** The two steps of the day the app walks the driver through. */
+export type Guided = 'checkin' | 'stretch'
+const STEP_NUMBER: Record<Guided, number> = { checkin: 1, stretch: 2 }
+/** How many steps the day has: check in, stretch (when it is switched on) and three small things. */
+export const DAY_STEPS = (f.pitStop ? 2 : 1) + 3
+const forPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** What a guided step is called on the Today screen: "Step 2: Stretch", or "Step 2: Stretch. Done." */
+export function stepName(step: Guided, done = false): string {
+  return words(done ? 'today.steps.stepDone' : 'today.steps.stepName', { number: STEP_NUMBER[step], name: words(`today.steps.${step}.title`) })
+}
+
+/** The day's one count on the Today screen: "2 of 5 done". */
+export function dayCount(page: Page, done: number): Locator {
+  return page.getByText(words('today.steps.count', { done, total: DAY_STEPS }), { exact: true })
+}
+
+/** The step that is opened up on the Today screen. It holds the screen's one main button. */
+export function nextStepCard(page: Page, step: Guided): Locator {
+  return page.getByRole('region', { name: stepName(step), exact: true })
+}
+
+/** The main (filled) buttons on the screen. The Today screen never has more than one. */
+export function mainButtons(page: Page): Locator {
+  return page.locator('main button.bg-brand')
+}
+
+/**
+ * Opens one of the two guided steps from the Today screen. The next step to do is opened up as
+ * a card with the main button in it. Any other step is a row to tap.
+ */
+export async function openStep(page: Page, step: Guided): Promise<void> {
+  // Today has finished drawing once its three small things are there.
+  await expect(todayTasks(page)).toHaveCount(3)
+  const card = nextStepCard(page, step)
+  if (await card.count()) await card.getByRole('button').click()
+  else await page.getByRole('button', { name: new RegExp(`^(${forPattern(stepName(step))}|${forPattern(stepName(step, true))})$`) }).click()
+  // The guided screens have their own close button, so this waits until Today has gone.
+  await expect(page.getByRole('button', { name: words('pitstop.leave') })).toBeVisible()
 }
 
 /**
@@ -183,37 +231,64 @@ export async function checkinQuestion(page: Page, areaName: string, question: st
 
 /** The small button for one area in the check-in. Its name says the area and today's answer. */
 export function checkinChip(page: Page, areaName: string): Locator {
-  const escaped = areaName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return page.getByRole('button', { name: new RegExp(`^${escaped}: `) })
+  return page.getByRole('button', { name: new RegExp(`^${forPattern(areaName)}: `) })
 }
 
 /**
- * Starts a pit stop from Today and gets it to its first step. On a work day the pit stop first
- * asks where the driver is at (this answers "on a break"); on a day off it does not ask.
- */
-export async function startPitStop(page: Page, onBreak: string): Promise<void> {
-  await page.getByRole('button', { name: words('today.pitStop.start') }).click()
-  // The pit stop has its own close button, so this waits until Today has gone and the pit stop is up.
-  await expect(page.getByRole('button', { name: words('pitstop.leave') })).toBeVisible()
-  const answer = page.getByRole('button', { name: onBreak })
-  if (await answer.count()) await answer.click()
-}
-
-/**
- * Opens the daily check-in. It is the pit stop's first step, one tap from Today.
- * (With the pit stop switched off, the check-in sits on Today itself and there is nothing to open.)
+ * Opens the daily check-in: step 1 on the Today screen.
+ * (With the guided stretch switched off, the check-in sits on Today itself and there is nothing to open.)
  */
 export async function openCheckin(page: Page): Promise<void> {
   if (!f.pitStop) return
-  await startPitStop(page, content.pitStop.moments.find((m) => m.id === 'break')!.name)
+  await openStep(page, 'checkin')
   await expect(page.getByRole('heading', { level: 1, name: words('pitstop.checkin.title') })).toBeVisible()
 }
 
-/** Leaves the pit stop part-way and goes back to Today. What was answered stays answered. */
-export async function leavePitStop(page: Page): Promise<void> {
+/**
+ * Answers every check-in question not answered yet with its middle answer, one tap each.
+ * Ends on the "All done" line, with the button that leads on.
+ */
+export async function finishCheckin(page: Page): Promise<void> {
+  for (const item of content.checkins.items) {
+    const area = content.areas.items.find((a) => a.id === item.area)!.name
+    const notYet = words('today.checkin.chip', { area, answer: words('today.checkin.notYet') })
+    const chip = checkinChip(page, area)
+    await expect(chip).toBeVisible()
+    if ((await chip.getAttribute('aria-label')) !== notYet) continue
+    await (await checkinQuestion(page, area, item.question)).getByRole('button').nth(1).click()
+    await expect(chip).not.toHaveAccessibleName(notYet)
+  }
+  await expect(page.getByText(words('today.checkin.allDone'))).toBeVisible()
+}
+
+/**
+ * Says where the driver is at, when the stretch asks (on a day off it does not ask).
+ * Then waits for the screen that offers a routine.
+ */
+export async function answerMoment(page: Page, at: 'start' | 'break' | 'end' = 'break'): Promise<void> {
+  const offered = page.getByRole('button', { name: words('pitstop.move.start'), exact: true })
+  const answer = page.getByRole('button', { name: content.pitStop.moments.find((m) => m.id === at)!.name, exact: true })
+  await expect(answer.or(offered)).toBeVisible()
+  if (await answer.count()) await answer.click()
+  await expect(offered).toBeVisible()
+}
+
+/** Opens the stretch: step 2 on the Today screen, as far as the screen that offers a routine. */
+export async function openStretch(page: Page, at: 'start' | 'break' | 'end' = 'break'): Promise<void> {
+  await openStep(page, 'stretch')
+  await answerMoment(page, at)
+}
+
+/** Closes a guided step part-way and goes back to Today. What was answered stays answered. */
+export async function closeStep(page: Page): Promise<void> {
   if (!f.pitStop) return
   await page.getByRole('button', { name: words('pitstop.leave') }).click()
   await expect(todayHeading(page)).toBeVisible()
+}
+
+/** The one other thing the Today screen offers, apart from the day's steps. There is never more than one. */
+export function oneMore(page: Page): Locator {
+  return page.getByRole('region', { name: words('today.oneMore.title'), exact: true })
 }
 
 /** Everything the phone has kept in one of its stores. */

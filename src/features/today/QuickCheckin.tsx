@@ -1,9 +1,10 @@
 /**
  * The daily check-in: one question for each health area, each answered with one tap.
  *
- * One question shows at a time, so the screen stays short. The row of five buttons along the
- * top shows which areas are done, and brings a question back to change the answer.
- * The pit stop uses it (and the Today screen, when the pit stop is switched off).
+ * One question shows at a time, with three big answers, and the next one comes up by itself.
+ * The slim row of markers along the top shows which areas are done, and brings a question
+ * back to change the answer. Step 1 of the day uses it (it sits on the Today screen itself
+ * when the guided stretch is switched off).
  *
  * Straight after the Sleep question it asks "About how many hours?", answered with one tap.
  * That number is what the Sleep light is worked out from, so it is asked once a day and
@@ -97,7 +98,7 @@ export function QuickCheckin() {
 
   return (
     <div>
-      <div className="grid grid-cols-5 gap-1.5">
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((i) => {
           const area: AreaId = i.area
           const v = valueOf(area)
@@ -109,10 +110,9 @@ export function QuickCheckin() {
               aria-pressed={area === current}
               aria-label={t('today.checkin.chip', { area: name, answer: v ? i.options[v] : t('today.checkin.notYet') })}
               onClick={() => show(area)}
-              className={`relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-0.5 py-1.5 ${area === current ? 'border-brand bg-brand/10' : 'border-line bg-raised'}`}
+              className={`relative flex min-h-12 min-w-0 items-center justify-center rounded-xl border-2 ${area === current ? 'border-brand bg-brand/10' : v ? 'border-brand/50 bg-raised' : 'border-line bg-raised'}`}
             >
               <AreaIcon area={area} className="size-6" />
-              <span className="max-w-full break-words text-center text-xs font-bold leading-tight">{name}</span>
               {v ? (
                 <span aria-hidden className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-brand text-on-brand">
                   <Check className="size-3.5" strokeWidth={4} />
@@ -123,11 +123,12 @@ export function QuickCheckin() {
         })}
       </div>
 
-      <div aria-live="polite" className="mt-4">
+      <div aria-live="polite" className="mt-5">
         {item && current ? (
           <>
-            <p className="text-lg font-bold">{item.question}</p>
-            <div role="group" aria-label={item.question} className="mt-3 grid grid-cols-3 gap-2">
+            <p className="text-sm font-bold text-muted">{t('today.checkin.count', { number: items.findIndex((i) => i.area === current) + 1, total: items.length })}</p>
+            <p className="mt-1 text-2xl font-bold leading-tight">{item.question}</p>
+            <div role="group" aria-label={item.question} className="mt-4 grid grid-cols-3 gap-2">
               {VALUES.map((v) => {
                 const Face = FACES[v]
                 const selected = value === v
@@ -138,9 +139,9 @@ export function QuickCheckin() {
                     aria-pressed={selected}
                     disabled={holding}
                     onClick={() => answer(current, v)}
-                    className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1 py-2 font-bold ${selected ? 'border-brand bg-brand text-on-brand' : 'border-line bg-raised'}`}
+                    className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 px-1 py-3 text-lg font-bold leading-tight ${selected ? 'border-brand bg-brand text-on-brand' : 'border-line bg-raised'}`}
                   >
-                    <Face aria-hidden className="size-7" />
+                    <Face aria-hidden className="size-10" />
                     <span>{item.options[v]}</span>
                   </button>
                 )
@@ -175,10 +176,10 @@ export function QuickCheckin() {
           </>
         ) : (
           <div className="flex items-center gap-3">
-            <CircleCheckBig aria-hidden className="size-8 shrink-0 text-brand" />
+            <CircleCheckBig aria-hidden className="size-10 shrink-0 text-brand" />
             <div>
-              <p className="font-bold">{t('today.checkin.allDone')}</p>
-              <p className="text-sm text-muted">{t('today.checkin.change')}</p>
+              <p className="text-xl font-bold">{t('today.checkin.allDone')}</p>
+              <p className="text-muted">{t('today.checkin.change')}</p>
             </div>
           </div>
         )}
