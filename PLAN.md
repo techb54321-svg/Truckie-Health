@@ -130,7 +130,7 @@ Written 10 December 2026. You asked me to make the app amazing, simple and real,
 
 | New part | What it is | Off switch |
 |---|---|---|
-| **Stops** | A real map of Australia with 4,779 real places to pull over: rest areas, service centres and fuel stops. Find a town, or tap "Near me". Show only the stops with truck parking, toilets, food or fuel. It works with no signal. | `stopsMap`, `nearMe`, `onlineStreetDetail` |
+| **Stops** | A real map of Australia with 8,181 real places to pull over: rest areas, service centres and fuel stops. Find a town, or tap "Near me". Show only the stops with truck parking, toilets, food or fuel. It works with no signal. | `stopsMap`, `nearMe`, `onlineStreetDetail` |
 | **Pit stop** | One big button on Today. It walks the driver through a check-in, one stretch and the day's tasks in about 5 minutes, one thing on the screen at a time. | `pitStop` |
 | **Lap of Australia** | Every point moves the driver's truck 1 km along a real lap of the country: 14,910 km of real highway, through 99 real towns. | `lapOfAustralia` |
 | **Moving pictures** | Each routine step has a simple moving drawing, in place of "Picture coming soon". | `animatedRoutines` |
@@ -146,20 +146,22 @@ Written 10 December 2026. You asked me to make the app amazing, simple and real,
 6. **No new points rules.** A pit stop earns the same points as doing its parts one at a time. The lap only shows the points total as distance. Points are still only for taking part.
 7. **Stops are shown as the map data lists them.** The app says where each stop came from, says what is "not known", and tells the driver to follow the signs on the road.
 8. **The pit stop goes gently on a rough day.** If the driver's check-in says their body does not feel right, it offers slow breathing in place of stretches, with the "see your GP" card. This rule is in `health-content/` for clinical review.
+9. **The national list of rest areas is on the map, with a licence question still open.** You OK'd adding it. The Australian Government publishes it as open data, but no licence is written on it, so nothing says how it may be re-used. I left it in and said so in the app's credits. Ask its publisher before launch: a draft email is in [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md), item 25. One switch takes the list off the map.
 
 ### Where the map comes from
 
-All of it is open data that may be re-used with credit. The credits are in the app, under Stops, "About this map".
+All of it is open data. All but one part may be re-used with credit. The one gap is the national list of rest areas, which has no licence written on it (choice 9). The credits are in the app, under Stops, "About this map".
 
 | What | From |
 |---|---|
 | Coast, state borders, highways and towns | The Australian Government's Digital Atlas of Australia (Geoscience Australia, Geoscape) |
 | Rest areas in New South Wales | Transport for NSW's own list |
+| Rest areas in the other states and the Northern Territory | The national list ("National Formal Rest Areas", from the Australian Government's National Freight Data Hub). Added on 10 December 2026. |
 | Other rest areas, service centres and fuel stops | OpenStreetMap, a map made by volunteers |
 
 ### Not done
 
-- **The national list of rest areas.** The Australian Government publishes one ("National Formal Rest Areas"). The build machine was not allowed to reach that website. Until it is added, stops outside New South Wales come from OpenStreetMap, which does not list every stop.
+- **Service centres from the national list.** The app takes service centres and roadhouses from OpenStreetMap, which knows their names and brands. The national list has 19 that OpenStreetMap does not, and those are not on the map.
 - **Stops along a trip.** The app shows stops near a town or near the driver. It does not plan a route.
 - **Photos or video for routines.** The moving pictures are simple drawings, not film of a real person.
 

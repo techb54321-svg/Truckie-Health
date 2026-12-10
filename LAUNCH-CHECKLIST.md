@@ -241,8 +241,8 @@ Nothing has been tried by a driver yet. Before launch, watch a few drivers use i
 6. Is the AI coach's running cost acceptable (about 1 to 2 US cents a message), or should a cheaper AI model be tried?
 7. For Phase 2: who will the first coaches be? The plan assumes coaches work for you, not for employers, and that you assign each driver to a coach.
 8. Should the Stops map show real fuel stops by name in the public demo? It is the same question as number 3.
-9. Do you want the Australian Government's national list of rest areas added to the map? The build machine needs your OK to reach one more website. ([item 27](#27-the-stops-are-they-right))
-10. Are the eight choices I made for the upgrade right? They are in [PLAN.md](PLAN.md), section 11.
+9. The Australian Government's national list of rest areas is now on the map. No licence is written on that list, so nothing says how it may be re-used. Is it all right to leave it in the demo while you ask, or should it come off the map until the answer is back? ([item 25](#25-the-map-credits-and-licences))
+10. Are the nine choices I made for the upgrade right? They are in [PLAN.md](PLAN.md), section 11.
 
 ### Choices I made that are easy to change
 
@@ -272,7 +272,7 @@ Tell me if you want any of these changed.
 | The map's colours, and a pin colour for each kind of stop. | `colours.map` in `app.settings.ts` |
 | You, as admin, cannot read a driver's health entries inside the app. | The database locks |
 
-The 13 assumptions in [PLAN.md](PLAN.md) (section 7) still stand, and section 11 adds eight choices made for the upgrade. Tell me if any are wrong.
+The 13 assumptions in [PLAN.md](PLAN.md) (section 7) still stand, and section 11 adds nine choices made for the upgrade. Tell me if any are wrong.
 
 ---
 
@@ -446,9 +446,9 @@ Small things that do not block a demo.
 - **Database version.** `supabase/config.toml` says Postgres 17. A project on another version may need that line changed.
 - **"RLS enabled, no policy".** Supabase's security adviser will list a few tables this way. That is intended: only the server may touch them.
 - **GitHub's building blocks.** The workflows use `actions/checkout@v4` and friends, which still work but show an "old version" warning. Newer versions exist.
-- **App size.** The app itself is one file of about 890 KB (about 270 KB as sent). The map engine is a second file of about 1.1 MB (300 KB as sent), fetched with the rest but only run when the Stops tab opens. With the map's own data, about 5.4 MB is stored on the phone at the first visit, which is about 1.5 MB as sent.
+- **App size.** The app itself is one file of about 890 KB (about 270 KB as sent). The map engine is a second file of about 1.1 MB (300 KB as sent), fetched with the rest but only run when the Stops tab opens. With the map's own data, about 6.2 MB is stored on the phone at the first visit, which is about 1.6 MB as sent.
 - **The map engine's helper file** ends in `.mjs`. The web host must send it as JavaScript, or the map will not draw. GitHub Pages does. Check this on any new host.
-- **Where the map data is fetched from.** `npm run map:data` reads the publishers' own map services (the Digital Atlas of Australia, Transport for NSW, and a copy of OpenStreetMap that is published as a map service). The addresses are in `scripts/map/sources.ts`. It keeps what it fetched in `.cache/map`.
+- **Where the map data is fetched from.** `npm run map:data` reads the publishers' own map services (the Digital Atlas of Australia, Transport for NSW, the National Freight Data Hub, and a copy of OpenStreetMap that is published as a map service). The addresses are in `scripts/map/sources.ts`. It keeps what it fetched in `.cache/map`.
 - **Sign-in limits.** Supabase limits sign-ups to about 30 every 5 minutes from one internet address. A room full of people on one Wi-Fi could hit that.
 - **Parts and their licences.** Everything the app ships is open source and free for commercial use: React, React Router, i18next and zod (MIT), Dexie (Apache 2.0), Lucide icons (ISC), MapLibre GL JS, which draws the map (BSD 3-Clause), and the Atkinson Hyperlegible Next typeface (SIL Open Font Licence). The map data has its own licences ([item 25](#25-the-map-credits-and-licences)).
 
@@ -460,19 +460,47 @@ Added on 10 December 2026. What these parts are, and the choices made for them, 
 
 ### 25. The map: credits and licences
 
-- **What the app does now:** the map is made from open data that may be re-used with credit. The full credits are in the app (Stops, then "About this map"), and a short credit line sits on the map itself.
+- **What the app does now:** the map is made from open data. The full credits are in the app (Stops, then "About this map"), and a short credit line sits on the map itself.
 
 | What | From | Licence |
 | --- | --- | --- |
 | Coast, state borders, towns, highways and main roads | The Australian Government's Digital Atlas of Australia (Geoscience Australia), which uses Geoscape data | Creative Commons Attribution 4.0 |
 | Rest areas in New South Wales | Transport for NSW, "NSW Rest Areas" | Creative Commons Attribution |
+| Rest areas in the other states and the Northern Territory | The Australian Government's National Freight Data Hub, "National Formal Rest Areas" | **None is written on the list** |
 | Other rest areas, service centres and fuel stops | OpenStreetMap contributors | Open Database Licence 1.0 |
 
-- **What we found:** each licence was read on the data service's own page on 9 December 2026.
+- **What we found:**
+  - The first, second and fourth licences were read on each data service's own page on 9 December 2026.
+  - The national list was read on 10 December 2026. Its record on data.gov.au gives the licence as "not specified". The record says the list is "sourced from open data that state and territory governments publish". The map service that holds the list has a credit line: "State and Territories of the Commonwealth of Australia". Its only terms are a notice. It says the information is "indicative only", that it "includes material provided by parties other than the Commonwealth of Australia", and that the Commonwealth is not liable for errors. Nothing says how the list may be re-used.
+  - The data.gov.au record for the NSW list says "Creative Commons Attribution 3.0 Australia".
+- **The national list: a choice I made for you.** You OK'd adding the list. I found the missing licence afterwards. I left the list in. Its publisher says the Hub is there to "provide open access to government data", and the list is made to help drivers find a place to rest. The app says plainly that the licence is not settled. Its credit in the app reads: "None is written on the list. Re-use is to be confirmed with the Hub before launch." It is the same position as the AUSDRISK questions: built in, with permission still to get.
 - **Not confirmed:**
-  - The exact credit wording Transport for NSW asks for, and which version of the Creative Commons licence it uses.
-  - OpenStreetMap's licence has a "share alike" rule. If you publish a changed copy of its data, you must offer that copy on the same terms. Our stops file is a changed copy: it is trimmed, tidied and put in one file with the NSW list. It sits in the public project files, which is probably how the rule is met. No lawyer has checked this.
-- **What you need to do:** ask a lawyer to read the three licences against how the app uses the data, and to check the credit wording. Keep the credits screen whenever the design changes. If the project files are ever made private, ask again, because the stops file would then stop being public.
+  - Whether the national list may be re-used in an app, and on what terms.
+  - The exact credit wording Transport for NSW asks for.
+  - OpenStreetMap's licence has a "share alike" rule. If you publish a changed copy of its data, you must offer that copy on the same terms. Our stops file is a changed copy. It is trimmed and tidied, and it is mixed with the two government lists: where a government list and OpenStreetMap both have the same rest area, the file keeps the government one. The file sits in the public project files, which is probably how the rule is met. Whether the government lists may be offered on those terms depends on their licences. No lawyer has checked this.
+- **What you need to do:**
+  - Email the National Freight Data Hub and ask for the answer in writing. A draft is below.
+  - Until the answer is back, keep the app to a private demo, or take the list off the map. Taking it off is one switch ([item 27](#27-the-stops-are-they-right)).
+  - Ask a lawyer to read the four licences against how the app uses the data, and to check the credit wording.
+  - Keep the credits screen whenever the design changes. If the project files are ever made private, ask again, because the stops file would then stop being public.
+
+**Draft email to the National Freight Data Hub** (freightdatahub@infrastructure.gov.au, the contact on the data.gov.au record):
+
+> Subject: Re-use of the "National Formal Rest Areas" data in a driver health app
+>
+> Hello,
+>
+> I am building Truckie Health, a wellbeing app for Australian truck drivers. It has a map of places to pull over. I would like it to show the rest areas in your "National Formal Rest Areas" data.
+>
+> The data.gov.au record does not name a licence. Could you tell me:
+>
+> 1. May the data be copied into an app and shown to drivers, including in a product that is sold?
+> 2. Under what licence? Creative Commons Attribution 4.0 would suit, because the app mixes your data with other open data, including OpenStreetMap.
+> 3. What credit wording would you like? The app now says: "National Formal Rest Areas, from the National Freight Data Hub (Australian Government). Source: State and Territories of the Commonwealth of Australia."
+> 4. How often is the data updated?
+>
+> Thank you,
+> (your name)
 
 ### 26. Street detail: choose a proper map service
 
@@ -484,16 +512,31 @@ Added on 10 December 2026. What these parts are, and the choices made for them, 
 
 ### 27. The stops: are they right?
 
-- **What the app does now:** the map made on 9 December 2026 has 4,779 places to pull over: 2,088 rest areas, 130 service centres and 2,561 fuel stops. Each one says where its facts came from. It lists what the stop has, what it does not have, and what is "not known". It tells the driver "Places change. Follow the signs on the road." Distances are in a straight line, and the app says so.
+- **What the app does now:** the map made on 10 December 2026 has 8,181 places to pull over: 5,056 rest areas, 148 service centres and 2,977 fuel stops. Each one says where its facts came from. It lists what the stop has, what it does not have, and what is "not known". It tells the driver "Places change. Follow the signs on the road." Distances are in a straight line, and the app says so.
+- **Where the stops come from:**
+
+| Stops | From | How many |
+| --- | --- | --- |
+| Rest areas and service centres in New South Wales | Transport for NSW's list | 869 |
+| Rest areas in the other states and the Northern Territory | The national list | 3,787 |
+| Rest areas that neither list has | OpenStreetMap | 464 |
+| Service centres outside New South Wales | OpenStreetMap | 84 |
+| Fuel stops, everywhere | OpenStreetMap | 2,977 |
+
+- **How the national list is used.** The rules are in `scripts/map/national.ts`, with tests.
+  - **Truck parking.** 2,136 stops are marked for trucks, 1,515 of them from the national list. The list has a "heavy vehicle area" tick. With the tick, the app says "Truck parking". Without it, the app says "not known", because a missing tick is not a "no". It says "no" only where the list says cars only, or its notes say no trucks.
+  - **Left out on purpose:** 20 rows that the list's own notes call closed, removed, private or bypassed, 95 lookouts and camping areas, and 138 rest areas that are not beside any main road in the map's road data.
+  - **Service centres and roadhouses.** The list has 101 outside New South Wales. The app takes these from OpenStreetMap, which knows their names and brands. 19 of the 101 have no match there, so they are not on the map. Examples: Kybong and Morayfield in Queensland, Kalkallo in Victoria, Cataby in Western Australia.
+  - **Names.** Most rows have no name, so the app shows "Rest area" and the road.
 - **Limits:**
-  - Outside New South Wales the stops come from OpenStreetMap, which volunteers keep up to date. It misses some stops and some facts. "Truck parking" only shows where the map data says so.
-  - The app does not know opening hours, whether a rest area is closed, or whether a truck of a given size can get in.
+  - No list has every stop. Fuel stops, and service centres outside New South Wales, come from OpenStreetMap, which volunteers keep up to date. It misses some stops and some facts.
+  - The app does not know opening hours, whether a rest area has closed since the list was made, or whether a truck of a given size can get in.
   - The app does not know the legal work and rest hours, and it does not record rest breaks. A pit stop is not an entry in a work diary.
   - Stops open, close and change after the map is made. The app shows the date it was made.
-- **The national list.** The Australian Government publishes a national list of formal rest areas. The build machine was not allowed to reach that website, so the list is not in the app.
+- **Taking the national list off the map.** One switch does it: `USE_NATIONAL_REST_AREAS` in `scripts/map/sources.ts`. Set it to `false`, run `npm run map:data`, then `npm test`, and publish. Rest areas outside New South Wales then come from OpenStreetMap again: about 1,100 of them, in place of the national list's 3,787. The national list's credit leaves the app. A test will ask for the numbers in this checklist to be updated. It is a developer job of a few minutes.
 - **What you need to do:**
-  - Ask a few drivers to check the stops they know well.
-  - Decide whether to add the national list. It is a developer job.
+  - Ask a few drivers to check the stops they know well, in more than one state.
+  - Settle the national list's licence ([item 25](#25-the-map-credits-and-licences)).
   - Have the map made again every few months ([Part 8](#part-8-keeping-it-current-after-launch)).
   - Ask your road safety adviser whether "follow the signs" is enough.
 

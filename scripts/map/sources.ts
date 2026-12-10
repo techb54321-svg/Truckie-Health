@@ -1,12 +1,26 @@
 /**
- * Where the map data comes from. Every source is open data with a licence that allows
- * re-use with credit. The credit lines are shown in the app (Stops > Map credits).
+ * Where the map data comes from. Every source is open data. All but one have a licence that
+ * allows re-use with credit: the national list of rest areas has no licence written on it
+ * (see the switch below). The credit lines are shown in the app (Stops > About this map).
  */
 import type { LayerQuery } from './arcgis.ts'
 
 const ATLAS = 'https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services'
 const OSM = 'https://services-ap1.arcgis.com/iA7fZQOnjY9D67Zx/arcgis/rest/services'
 const TFNSW = 'https://services6.arcgis.com/LHYr6B7cFUs40aCx/arcgis/rest/services'
+const FREIGHT_HUB = 'https://spatial.infrastructure.gov.au/server/rest/services/Hosted'
+
+/**
+ * The switch for the national list of rest areas ("National Formal Rest Areas", from the
+ * Australian Government's National Freight Data Hub).
+ *
+ * The list is published as open data, but no licence is written on it. Before the app is
+ * launched, the Hub has to confirm it can be re-used: see LAUNCH-CHECKLIST.md.
+ *
+ * To take the list off the map: change true to false, run "npm run map:data", then run
+ * "npm test". The tests will point to the stop counts in the documents that need changing.
+ */
+export const USE_NATIONAL_REST_AREAS: boolean = true
 
 export const QUERIES = {
   /** State and territory outlines. Islands smaller than about 2 square kilometres are left out. */
@@ -61,6 +75,14 @@ export const QUERIES = {
     fields: ['*'],
     orderBy: 'OBJECTID',
   },
+  /** Rest areas in every state, from the road agencies. See scripts/map/national.ts for what is kept. */
+  nationalRestAreas: {
+    label: 'National list of rest areas',
+    layer: `${FREIGHT_HUB}/RADAR_Curated_Prod_restareas/FeatureServer/1`,
+    where: '1=1',
+    fields: ['*'],
+    orderBy: 'id',
+  },
   osmRestAreaPoints: {
     label: 'OpenStreetMap rest areas (points)',
     layer: `${OSM}/OSM_AU_POIs/FeatureServer/0`,
@@ -76,10 +98,18 @@ export const QUERIES = {
     orderBy: 'objectid',
   },
   osmFuel: {
-    label: 'OpenStreetMap fuel stops',
+    label: 'OpenStreetMap fuel stops (points)',
     layer: `${OSM}/OSM_AU_Amenities/FeatureServer/0`,
     where: "amenity = 'fuel'",
     fields: ['osm_id2', 'name', 'brand', 'operator', 'opening_hours', 'access'],
+    orderBy: 'objectid',
+  },
+  /** Fuel stops that mappers drew as the outline of the building or the roof over the pumps. Many roadhouses are drawn this way. */
+  osmFuelShapes: {
+    label: 'OpenStreetMap fuel stops (outlines)',
+    layer: `${OSM}/OSM_AU_Buildings/FeatureServer/0`,
+    where: "amenity = 'fuel'",
+    fields: ['osm_id2', 'name', 'brand'],
     orderBy: 'objectid',
   },
 } satisfies Record<string, LayerQuery>

@@ -12,6 +12,8 @@ import { KindBadge } from './words.tsx'
 export function AboutMap({ open, onClose, street, onStreet }: { open: boolean; onClose: () => void; street: boolean; onStreet: (on: boolean) => void }) {
   const { t, i18n } = useTranslation()
   const credits = useMapFile(loadCredits).data
+  // The national list of rest areas can be left out when the map is built. The credits say whether it is in.
+  const national = credits?.credits.some((credit) => credit.id === 'national')
   return (
     <Sheet title={t('stops.about')} open={open} onClose={onClose}>
       <h3 className="font-bold">{t('stops.legendTitle')}</h3>
@@ -27,7 +29,8 @@ export function AboutMap({ open, onClose, street, onStreet }: { open: boolean; o
         ))}
       </ul>
       <p className="mt-3 text-sm text-muted">
-        {t('stops.coverage')} {t('stops.checkSigns')}
+        {credits ? <>{national ? t('stops.coverage.national') : t('stops.coverage.plain')} </> : null}
+        {t('stops.checkSigns')}
       </p>
 
       {appSettings.features.onlineStreetDetail ? (

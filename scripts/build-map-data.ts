@@ -5,7 +5,7 @@
  *
  * What it makes:
  *   base.json     the coast, state borders, highways and towns (Australian Government open data)
- *   stops.json    rest areas, service centres and fuel stops (Transport for NSW, OpenStreetMap)
+ *   stops.json    rest areas, service centres and fuel stops (Transport for NSW, the national list, OpenStreetMap)
  *   lap.json      the lap of Australia: a real drive around the country, town by town
  *   credits.json  who made the data, and its licence
  *
@@ -35,7 +35,9 @@ import { fetchLayer, type Feature } from './map/arcgis.ts'
 import { areaOf, boxOf, joinPieces, nearestOnLine, PointGrid, smoothLine, spotKey, type Area, type Piece } from './map/geometry.ts'
 import { LAP_STOPS } from './map/lap-route.ts'
 import { RoadNetwork } from './map/route.ts'
-import { QUERIES } from './map/sources.ts'
+import { nationalStops } from './map/national.ts'
+import { QUERIES, USE_NATIONAL_REST_AREAS } from './map/sources.ts'
+import { round, text, tidyRoadName, titleCase } from './map/words.ts'
 
 const OUT = path.resolve('public/map')
 const built = new Date().toISOString().slice(0, 10)
@@ -46,41 +48,6 @@ const inBox = (p: LonLat) => p[0] >= MAP_BOX.west && p[0] <= MAP_BOX.east && p[1
 
 const STATE_BY_NUMBER: Record<number, StateCode> = { 1: 'NSW', 2: 'VIC', 3: 'QLD', 4: 'SA', 5: 'WA', 6: 'TAS', 7: 'NT', 8: 'ACT' }
 const CAPITALS: Record<string, StateCode> = { Sydney: 'NSW', Melbourne: 'VIC', Brisbane: 'QLD', Adelaide: 'SA', Perth: 'WA', Hobart: 'TAS', Darwin: 'NT', Canberra: 'ACT' }
-
-const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : typeof value === 'number' ? String(value) : '')
-const round = (value: number, places: number) => Number(value.toFixed(places))
-
-/** "HUME HIGHWAY" -> "Hume Highway", "MCIVOR HIGHWAY" -> "McIvor Highway". */
-function titleCase(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim()
-    .split(' ')
-    .map((word, index) => {
-      if (index > 0 && ['of', 'the', 'and', 'to'].includes(word)) return word
-      if (/^mc[a-z]{3,}/.test(word)) return `Mc${word[2]!.toUpperCase()}${word.slice(3)}`
-      return word
-        .split('-')
-        .map((part) => (part ? part[0]!.toUpperCase() + part.slice(1) : part))
-        .join('-')
-    })
-    .join(' ')
-}
-
-const SHORT_WORDS: Record<string, string> = { St: 'Street', Rd: 'Road', Hwy: 'Highway', Mwy: 'Motorway', Fwy: 'Freeway', Dr: 'Drive', Ave: 'Avenue', Nr: 'near', Nth: 'North', Sth: 'South' }
-
-/** "N/b Hume Highway" -> "Hume Highway", "Pacific Hwy" -> "Pacific Highway", "Hume Hwy S/bound" -> "Hume Highway". */
-function tidyRoadName(value: string): string {
-  return titleCase(value)
-    .replace(/\b[NSEW]\/b(ound)?\b/gi, '')
-    .replace(/\(.*?\)/g, '')
-    .split(' ')
-    .filter(Boolean)
-    .map((word) => SHORT_WORDS[word] ?? word)
-    .join(' ')
-    .replace(/\b(Street|Road)\/(\w)/g, (_, a: string, b: string) => `${a} / ${b.toUpperCase()}`)
-}
 
 /** One spelling for each fuel brand, so the food guide can match it. Returns '' for "no brand". */
 function tidyBrand(value: string): string {
@@ -117,12 +84,20 @@ function polygonsOf(feature: Feature): LonLat[][][] {
   return []
 }
 
+/** How far it is from corner to corner of an outline, in kilometres. */
+function acrossKm(feature: Feature): number {
+  const ring = linesOf(feature)[0] ?? polygonsOf(feature)[0]?.[0]
+  if (!ring || ring.length < 2) return 0
+  const box = boxOf(ring)
+  return distanceKm([box[0], box[1]], [box[2], box[3]])
+}
+
 function pointOf(feature: Feature): LonLat | null {
   const g = feature.geometry
   if (!g) return null
   if (g.type === 'Point') return g.coordinates as LonLat
   // An outline: use its middle.
-  const ring = linesOf(feature)[0]
+  const ring = linesOf(feature)[0] ?? polygonsOf(feature)[0]?.[0]
   if (!ring || ring.length === 0) return null
   const box = boxOf(ring)
   return [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]
@@ -308,6 +283,22 @@ function highwayGrid(pieces: RoadPiece[]): PointGrid<RoadSpot> {
   return grid
 }
 
+/**
+ * The nearest main road of any kind within "km": a highway drawn on the map, or one of the plainer
+ * regional roads that are not drawn. It looks at every road, so it is only used for the few
+ * stops that are not beside a drawn road.
+ */
+function nearestRoad(at: LonLat, boxed: { piece: RoadPiece; box: Area['box'] }[], km: number): { name: string; km: number } | null {
+  const reach = km / 80
+  let best: { name: string; km: number } | null = null
+  for (const { piece, box } of boxed) {
+    if (at[0] < box[0] - reach || at[0] > box[2] + reach || at[1] < box[1] - reach || at[1] > box[3] + reach) continue
+    const hit = nearestOnLine(at, piece.points)
+    if (hit && hit.km <= km && (!best || hit.km < best.km)) best = { name: piece.name, km: hit.km }
+  }
+  return best
+}
+
 function nswStops(rows: Feature[]): Stop[] {
   const stops: Stop[] = []
   for (const row of rows) {
@@ -359,6 +350,16 @@ function nswStops(rows: Feature[]): Stop[] {
 const NOT_FOR_TRUCKS = /rail trail|bike|cycle|cycling|walking|bushwalk|hiking|canoe/i
 const SERVICE_CENTRE_NAME = /service|roadhouse|road house|truck ?stop|travel|servo|express|fuel|petrol|centre|\b(bp|shell|caltex|ampol|united|mobil|puma|liberty)\b/i
 const REST_NAME = /rest area|rest stop|parking bay|truck bay/i
+/** A service centre is a big site. An outline smaller than this from corner to corner is a servo. */
+const SERVICE_CENTRE_KM = 0.15
+/** Which side of the road a name says it is on: "Seymour Northbound" -> "north", "Officer South Outbound" -> "out". */
+function sideOf(name: string | undefined): string | undefined {
+  return name
+    ?.toLowerCase()
+    .match(/\b(northbound|southbound|eastbound|westbound|inbound|outbound|north|south|east|west)\b/g)
+    ?.at(-1)
+    ?.replace('bound', '')
+}
 
 const OPEN_ALL_HOURS = /^(24\/7|((PH,)?Mo-Su )?00:00-24:00)$/
 
@@ -394,11 +395,11 @@ async function buildStops(areas: Area[], pieces: RoadPiece[], towns: Town[]): Pr
   const roads = highwayGrid(pieces)
   const nsw = nswStops(await fetchLayer(QUERIES.nswRestAreas))
   const restKind = (row: Feature) => (text(row.properties.highway) === 'services' ? 'services' : 'rest')
-  const osmRest = [
-    ...osmStops(await fetchLayer(QUERIES.osmRestAreaShapes), 'w', restKind),
-    ...osmStops(await fetchLayer(QUERIES.osmRestAreaPoints), 'n', restKind),
-  ]
-  const osmFuel = osmStops(await fetchLayer(QUERIES.osmFuel), 'n', () => 'fuel')
+  const restShapes = await fetchLayer(QUERIES.osmRestAreaShapes)
+  const osmRest = [...osmStops(restShapes, 'w', restKind), ...osmStops(await fetchLayer(QUERIES.osmRestAreaPoints), 'n', restKind)]
+  const siteSize = new Map(restShapes.map((row) => [`osm-w${text(row.properties.osm_id2)}`, acrossKm(row)]))
+  // Fuel stops drawn as a point come first, so a servo drawn both ways keeps its fuller record.
+  const osmFuel = [...osmStops(await fetchLayer(QUERIES.osmFuel), 'n', () => 'fuel'), ...osmStops(await fetchLayer(QUERIES.osmFuelShapes), 'w', () => 'fuel')]
   const fuelGrid = new PointGrid<true>(0.02)
   for (const fuel of osmFuel) fuelGrid.add(fuel.at, true)
 
@@ -410,13 +411,42 @@ async function buildStops(areas: Area[], pieces: RoadPiece[], towns: Town[]): Pr
   }
   nsw.forEach(keep)
 
+  // The national list: rest stops in the other states. Many are on regional roads that the map
+  // does not draw, so "beside a main road" here means any main road, drawn or not. One that the
+  // list marks for trucks is kept wherever it is.
+  const closedSpots = new PointGrid<true>(0.02)
+  /** Where the national list has a service centre or roadhouse. "used" = a stop on the map already stands for it. */
+  const centreSpots = new PointGrid<{ used: boolean }>(0.02)
+  const everyRoad = pieces.map((piece) => ({ piece, box: boxOf(piece.points) }))
+  if (USE_NATIONAL_REST_AREAS) {
+    const national = nationalStops(await fetchLayer(QUERIES.nationalRestAreas))
+    for (const spot of national.closed) closedSpots.add(spot, true)
+    for (const spot of national.serviceCentres) centreSpots.add(spot, { used: false })
+    let offRoad = 0
+    let listed = 0
+    for (const stop of national.stops) {
+      if (!inBox(stop.at)) continue
+      if (!stop.has.includes('trucks') && roads.near(stop.at, 0.6).length === 0 && !nearestRoad(stop.at, everyRoad, 0.6)) offRoad++
+      else if (grid.near(stop.at, 0.1).some((hit) => hit.item.from === 'tfnsw')) listed++
+      else keep(stop)
+    }
+    const c = national.counts
+    notes.push(
+      `National list of rest areas: ${c.rows} rows read. Left out: ${c.nsw} in New South Wales (Transport for NSW's list is used), ${c.services} service centres and roadhouses (OpenStreetMap's are used), ` +
+        `${c.notRestStops} lookouts and camping areas, ${c.closed} closed or removed, ${c.unusable} unusable. ${c.sameSpot} were a second row for the same spot. ` +
+        `Of the ${c.kept} rest stops left, ${offRoad} are not beside a main road and ${listed} are in the New South Wales list: ${c.kept - offRoad - listed} kept`,
+    )
+  }
+
   // OpenStreetMap rest areas and service centres: Australia only, beside a main road, and not
-  // ones the NSW list already has. The "service centre" label is often put on other businesses
-  // by mistake, so one is kept only if there is a fuel stop on the same site and its name fits.
+  // ones a government list already has. The "service centre" label is often put on a town servo
+  // or another business by mistake. One is kept only if there is a fuel stop on the same site,
+  // its name fits, and its outline is big enough or the national list has a service centre there.
   let outside = 0
   let doubled = 0
   let offRoad = 0
   let notACentre = 0
+  let closed = 0
   for (const candidate of osmRest) {
     const state = areaOf(candidate.at, areas) as StateCode | 'OT' | null
     if (!state || state === 'OT') {
@@ -427,30 +457,49 @@ async function buildStops(areas: Area[], pieces: RoadPiece[], towns: Town[]): Pr
       offRoad++
       continue
     }
+    if (candidate.kind === 'rest' && closedSpots.near(candidate.at, 0.25).length > 0) {
+      closed++
+      continue
+    }
+    const inNationalList = centreSpots.near(candidate.at, 0.35)
     if (candidate.kind === 'services') {
       const hasFuel = fuelGrid.near(candidate.at, 0.35).length > 0
       const nameFits = !candidate.name || SERVICE_CENTRE_NAME.test(candidate.name)
+      const bigEnough = (siteSize.get(candidate.id) ?? SERVICE_CENTRE_KM) >= SERVICE_CENTRE_KM || inNationalList.length > 0
       if (!hasFuel && REST_NAME.test(candidate.name ?? '')) candidate.kind = 'rest'
-      else if (!hasFuel || !nameFits) {
+      else if (!hasFuel || !nameFits || !bigEnough) {
         notACentre++
         continue
       }
     }
-    const close = grid.near(candidate.at, candidate.kind === 'services' ? 0.4 : 0.25).find((hit) => hit.item.kind !== 'fuel')
-    if (close) {
+    const services = candidate.kind === 'services'
+    const alreadyListed = grid.near(candidate.at, services ? 0.4 : 0.25).some(({ item }) => {
+      if (item.kind === 'fuel') return false
+      if (!services) return true
+      // The national list's stops on the map are never service centres, so one next door does not stand in for this one.
+      if (item.from === 'national') return false
+      // "Seymour Northbound" and "Seymour Southbound" are a pair, one each side of a freeway.
+      const side = sideOf(candidate.name)
+      const otherSide = sideOf(item.name)
+      return !(item.kind === 'services' && side !== undefined && otherSide !== undefined && side !== otherSide)
+    })
+    if (alreadyListed) {
       doubled++
       continue
     }
+    if (services) for (const spot of inNationalList) spot.item.used = true
     keep({ ...candidate, state })
   }
   notes.push(
     `OpenStreetMap rest areas and service centres: ${osmRest.length} read, ${outside} outside Australia, ${offRoad} not beside a main road, ` +
-      `${notACentre} labelled "services" but not a service centre, ${doubled} already listed`,
+      `${notACentre} labelled "services" but not a service centre, ${doubled} already listed, ${closed} where the national list says the stop is closed`,
   )
 
   // Fuel stops: on a highway, in Australia. One at a service centre is folded into that centre.
+  // One where the national list has a service centre or roadhouse is shown as a service centre.
   let offHighway = 0
   let folded = 0
+  let centres = 0
   outside = 0
   doubled = 0
   for (const candidate of osmFuel) {
@@ -473,13 +522,25 @@ async function buildStops(areas: Area[], pieces: RoadPiece[], towns: Town[]): Pr
       if (candidate.has.includes('open24') && !centre.item.has.includes('open24')) centre.item.has.push('open24')
       continue
     }
-    if (grid.near(candidate.at, 0.08).some((hit) => hit.item.kind === 'fuel')) {
+    // The same servo twice: two records within 80 metres, or an outline within 200 metres of a servo
+    // with the same name or brand (a big site often has one roof for cars and one for trucks).
+    const outline = candidate.id.startsWith('osm-w')
+    const sameSign = (other: Stop) => (candidate.brand !== undefined && candidate.brand === other.brand) || (candidate.name !== undefined && candidate.name === other.name)
+    if (grid.near(candidate.at, outline ? 0.2 : 0.08).some((hit) => hit.item.kind === 'fuel' && (hit.km <= 0.08 || sameSign(hit.item)))) {
       doubled++
       continue
     }
-    keep({ ...candidate, state })
+    const spot = centreSpots.near(candidate.at, 0.35).find((hit) => !hit.item.used)
+    if (spot) {
+      spot.item.used = true
+      centres++
+      keep({ ...candidate, kind: 'services', state })
+    } else keep({ ...candidate, state })
   }
-  notes.push(`OpenStreetMap fuel stops: ${osmFuel.length} read, ${offHighway} not on a highway, ${outside} outside Australia, ${folded} folded into a service centre, ${doubled} listed twice`)
+  notes.push(
+    `OpenStreetMap fuel stops: ${osmFuel.length} read, ${offHighway} not on a highway, ${outside} outside Australia, ${folded} folded into a service centre, ${doubled} listed twice, ` +
+      `${centres} shown as a service centre because the national list has one there`,
+  )
 
   // The road each stop is on, and the nearest town.
   const townGrid = new PointGrid<Town>(0.5)
@@ -488,6 +549,11 @@ async function buildStops(areas: Area[], pieces: RoadPiece[], towns: Town[]): Pr
     if (!stop.road) {
       const road = roads.near(stop.at, 0.35).find((hit) => hit.item.name)
       if (road) stop.road = road.item.name
+      // A rest stop from the national list can be on a regional road that is not drawn.
+      else if (stop.from === 'national') {
+        const other = nearestRoad(stop.at, everyRoad, 0.35)
+        if (other?.name) stop.road = other.name
+      }
     }
     const town = townGrid.near(stop.at, 150)[0]
     if (town) stop.near = { town: town.item.name, km: Math.round(town.km), way: COMPASS[Math.round(bearingDeg(town.item.at, stop.at) / 45) % 8]! }
@@ -598,6 +664,13 @@ const CREDITS: CreditsFile = {
       link: 'https://opendata.transport.nsw.gov.au/',
     },
     {
+      id: 'national',
+      what: 'Rest areas in the other states and the Northern Territory',
+      by: 'National Formal Rest Areas, from the National Freight Data Hub (Australian Government). Source: State and Territories of the Commonwealth of Australia.',
+      licence: 'None is written on the list. Re-use is to be confirmed with the Hub before launch.',
+      link: 'https://data.gov.au/data/dataset/national-formal-rest-areas',
+    },
+    {
       id: 'osm',
       what: 'Other rest areas, service centres and fuel stops',
       by: '© OpenStreetMap contributors.',
@@ -632,14 +705,18 @@ async function main() {
   await save('base.json', base)
   await save('stops.json', stopsFile)
   await save('lap.json', lap)
-  await save('credits.json', CREDITS)
+  await save('credits.json', { ...CREDITS, credits: CREDITS.credits.filter((credit) => credit.id !== 'national' || USE_NATIONAL_REST_AREAS) } satisfies CreditsFile)
 
   const count = (test: (stop: Stop) => boolean) => stops.filter(test).length
   console.log('\nWhat is in them:')
   console.log(`  land: ${land.length} pieces; roads: ${roads.length} lines; towns: ${towns.length}`)
   console.log(`  stops: ${stops.length} = ${count((s) => s.kind === 'rest')} rest areas + ${count((s) => s.kind === 'services')} service centres + ${count((s) => s.kind === 'fuel')} fuel stops`)
   console.log(`  stops that list truck parking: ${count((s) => s.has.includes('trucks'))}; with toilets: ${count((s) => s.has.includes('toilets'))}`)
-  for (const state of ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT']) console.log(`    ${state}: ${count((s) => s.state === state)}`)
+  for (const state of ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT']) {
+    const inState = (s: Stop) => s.state === state
+    console.log(`    ${state}: ${count(inState)} = ${count((s) => inState(s) && s.kind === 'rest')} rest areas (${count((s) => inState(s) && s.has.includes('trucks'))} list truck parking) + ${count((s) => inState(s) && s.kind === 'services')} service centres + ${count((s) => inState(s) && s.kind === 'fuel')} fuel stops`)
+  }
+  console.log(`  by source: ${['tfnsw', 'national', 'osm'].map((from) => `${from} ${count((s) => s.from === from)}`).join(', ')}`)
   console.log(`  holes in named roads mended with a straight link: ${mends.filter((m) => m.drawn).length}`)
   for (const note of [...stopNotes, ...lapNotes]) console.log(`  ${note}`)
 }

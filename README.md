@@ -52,7 +52,7 @@ There are four big tabs along the bottom: **Today, Stops, Body and Coach.** Ever
 - **Are you parked?** Asked every time the app opens, and again after 5 minutes away. "No, I'm driving" locks the app.
 - **Today.** One big button, **Start pit stop**. Under it, three small tasks from the driver's program, and a check-in for the five areas: Eat, Move, Sleep, Mind, Check-ups. The check-in asks one question at a time, and one tap answers it. No calorie counting.
 - **Pit stop.** A guided five minutes for when the truck is stopped: the check-in, one stretch and the day's tasks, one thing on the screen at a time. It suits the point in the shift, and goes gently on a rough day.
-- **Stops.** A real map of Australia with about 4,800 real rest areas, service centres and fuel stops. Find a town, or tap **Near me**. Show only the stops with truck parking, toilets, food or fuel. Each stop says what it has, what it does not have, and what is not known. It works with no signal.
+- **Stops.** A real map of Australia with about 8,200 real rest areas, service centres and fuel stops, in every state and territory. Find a town, or tap **Near me**. Show only the stops with truck parking, toilets, food or fuel. Each stop says what it has, what it does not have, and what is not known. It works with no signal.
 - **Body.** Blood pressure, waist, weight, sleep hours and the diabetes risk (AUSDRISK) questions, shown like a truck dashboard with green, amber and red lights, and history over time.
 - **Coach.** An AI coach, and the driver's side of a chat with a human coach.
 - **Lap of Australia.** Every point moves the driver's truck 1 km around a real lap of the country, town by town.
@@ -76,7 +76,7 @@ There are four big tabs along the bottom: **Today, Stops, Body and Coach.** Ever
 | Health numbers and messages | Each one has its source and is in the review sheet. | **None has been clinically reviewed.** Some sources could not be opened. |
 | Daily tasks, habits, check-in questions | Work as designed. | The wording is a first draft for you to review. |
 | Programs and routines | The player works: steps, timer, points, and a moving picture for every step. | The programs and routines are samples. The pictures are simple drawings made for the demo, not photos or video, and no physio has checked them. |
-| The Stops map | Real places, from open data: the coast, borders, highways and towns from the Australian Government's Digital Atlas, rest areas in New South Wales from Transport for NSW, and other rest areas, service centres and fuel stops from OpenStreetMap. Search, "Near me", the choices and the list all work, with no signal too. | Outside New South Wales the stops come from a map made by volunteers, so some stops and facts are missing. Nobody has checked the stops on the road. The national list of rest areas is not in yet. "Near me" has not been tried on a real phone. |
+| The Stops map | Real places, from open data: the coast, borders, highways and towns from the Australian Government's Digital Atlas, rest areas from government lists (Transport for NSW's, and the national list for the other states and the Northern Territory), and fuel stops and most service centres from OpenStreetMap. Search, "Near me", the choices and the list all work, with no signal too. | **The national list has no licence written on it.** Ask its publisher before launch ([launch checklist](LAUNCH-CHECKLIST.md), item 25). One switch takes it off the map. Fuel stops come from a map made by volunteers, so some are missing. Nobody has checked the stops on the road. "Near me" has not been tried on a real phone. |
 | Street detail on the map | The switch works, and it is off until the driver turns it on. | It uses OpenStreetMap's free service, which is fine for a demo only. No real street picture has been seen yet. |
 | Pit stop | Works from start to finish, and earns the same points as doing its parts one at a time. | Which routines it offers, and when it "goes gently", are a first draft for clinical review. |
 | Lap of Australia | The route is real: 14,910 km along real highways, through 99 real towns. | The distance is points, not driving: 1 point is 1 km. |
@@ -170,12 +170,12 @@ Every change is checked before it is published. Nothing reaches the public addre
 | AI coach | 105 | What is sent, what never is, the safety steps, and the server log. |
 | Saving and syncing | 64 | Working with no signal, two phones, access codes. |
 | Typing and switches | 25 | Number boxes typed one key at a time. The diabetes screen with the built-in questions switched off. The demo strip with the demo switch off. The app with every part of the upgrade switched off. |
-| The map and the stops | 43 | The map files hold real, sensible data. Closest stops, the choices, finding a town. Location is asked for first and can be taken back. Street detail stays off until switched on. |
+| The map and the stops | 74 | The map files hold real, sensible data. The rules that turn the national list of rest areas into stops. Closest stops, the choices, finding a town. Location is asked for first and can be taken back. Street detail stays off until switched on. |
 | Pit stop and Today | 19 | The pit stop from start to finish, skipping, going gently, and the points it earns. The one-at-a-time check-in. |
 | Lap of Australia | 13 | Points to kilometres, towns reached, going round again. |
 | Moving pictures | 50 | Every routine step has a drawing. No drawing ever breaks. They stand still when paused, when the phone asks for less motion, and when switched off. |
 | Everything else | 113 | Shifts, dates, body check lights, wording, and these documents. |
-| Phone-browser tests | 46 | The real app in a phone-sized Chrome: the parked check, the demo, no signal, installing, big buttons, typing one key at a time, the Stops map, the pit stop and the moving pictures. One of them only runs when the diabetes questions are switched off. |
+| Phone-browser tests | 47 | The real app in a phone-sized Chrome: the parked check, the demo, no signal, installing, big buttons, typing one key at a time, the Stops map (a stop picked from the list comes into view), the pit stop and the moving pictures. One of them only runs when the diabetes questions are switched off. |
 | Server check | 274 + 1 | The privacy, points and syncing tests again, on a real throwaway Supabase. Plus a made-up driver's whole first day in a real browser. |
 
 ## What is in each folder

@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { USE_NATIONAL_REST_AREAS } from '../scripts/map/sources.ts'
 import { distanceKm, lineLengthKm, unpackLine } from '../src/domain/geo.ts'
 import {
   FACILITIES,
@@ -100,6 +101,49 @@ describe('the stops', () => {
 
   it('does not list a business name on a rest area as a brand', () => {
     for (const stop of stops.filter((x) => x.kind === 'rest')) expect(stop.brand).toBeUndefined()
+  })
+
+  it('takes rest areas outside New South Wales from the national list, when that list is switched on', () => {
+    const national = stops.filter((stop) => stop.from === 'national')
+    if (!USE_NATIONAL_REST_AREAS) {
+      // Switched off in scripts/map/sources.ts: nothing from the list, and no credit for it.
+      expect(national).toEqual([])
+      expect(credits.map((credit) => credit.id)).not.toContain('national')
+      return
+    }
+    expect(national.length).toBeGreaterThan(3000)
+    for (const state of ['VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT'] as const) {
+      expect(national.some((stop) => stop.state === state), `no national-list stops in ${state}`).toBe(true)
+      expect(national.some((stop) => stop.state === state && stop.has.includes('trucks')), `no truck parking listed in ${state}`).toBe(true)
+    }
+    for (const stop of national) {
+      // Service centres and roadhouses are not taken from this list, and New South Wales has its own.
+      expect(stop.kind, stop.id).toBe('rest')
+      expect(stop.state, stop.id).not.toBe('NSW')
+    }
+  })
+
+  it('does not show a rest area twice: none from OpenStreetMap sits on one from a government list', () => {
+    const listed = stops.filter((stop) => stop.from !== 'osm' && stop.kind !== 'fuel')
+    for (const stop of stops.filter((x) => x.from === 'osm' && x.kind === 'rest')) {
+      const twin = listed.find((other) => Math.abs(other.at[1] - stop.at[1]) < 0.003 && distanceKm(other.at, stop.at) < 0.25)
+      expect(twin?.id, `${stop.id} is on top of ${twin?.id}`).toBeUndefined()
+    }
+  })
+
+  it('has the roadhouses across the Nullarbor, which mappers drew as outlines, not points', () => {
+    const places = stops.filter((stop) => stop.kind !== 'rest')
+    for (const name of ['Balladonia', 'Caiguna', 'Cocklebiddy', 'Madura', 'Mundrabilla', 'Eucla']) {
+      expect(places.some((stop) => stop.name?.includes(name)), `${name} roadhouse is missing`).toBe(true)
+    }
+  })
+
+  it('does not call a town servo a service centre: there are far more fuel stops than service centres', () => {
+    const centres = stops.filter((stop) => stop.kind === 'services')
+    expect(centres.length).toBeGreaterThan(100)
+    expect(centres.length).toBeLessThan(stops.filter((stop) => stop.kind === 'fuel').length / 10)
+    // A service centre from OpenStreetMap always sells fuel: that is how it is told from a rest area.
+    for (const stop of centres.filter((x) => x.from === 'osm')) expect(stop.has, stop.id).toContain('fuel')
   })
 })
 

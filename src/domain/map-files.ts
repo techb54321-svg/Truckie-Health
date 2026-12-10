@@ -47,7 +47,7 @@ export const FACILITIES = ['trucks', 'toilets', 'accessibleToilet', 'lights', 's
 export type Facility = (typeof FACILITIES)[number]
 
 /** Where a stop's details came from. The licence for each is in public/map/credits.json. */
-export const STOP_SOURCES = ['tfnsw', 'osm'] as const
+export const STOP_SOURCES = ['tfnsw', 'national', 'osm'] as const
 export type StopSource = (typeof STOP_SOURCES)[number]
 
 export const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const

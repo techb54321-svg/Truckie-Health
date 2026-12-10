@@ -42,9 +42,16 @@ const BASE: BaseMapFile = {
 }
 const CREDITS: CreditsFile = { version: 1, built: '2026-01-01', credits: [{ id: 'osm', what: 'Stops', by: 'Map makers', licence: 'Open', link: 'https://example.test/' }] }
 
+/** A rest area from the national list: bins, no toilets, and nothing said about trucks. */
+const NATIONAL_STOP = stop('west', [121.9, -30.9], { state: 'WA', has: ['bins'], hasNot: ['toilets'], from: 'national', road: 'Great Eastern Highway' })
+const NATIONAL_CREDIT = { id: 'national', what: 'Rest areas', by: 'The national list', licence: 'To be confirmed', link: 'https://example.test/national' }
+
+/** The map files each test gets. A test can swap in its own. */
+const mapFiles = { stops: STOPS, credits: CREDITS }
+
 vi.mock('../../src/lib/map-data.ts', async (importOriginal) => {
   const real = await importOriginal<typeof MapData>()
-  return { ...real, loadBaseMap: () => Promise.resolve(BASE), loadStops: () => Promise.resolve(STOPS), loadCredits: () => Promise.resolve(CREDITS) }
+  return { ...real, loadBaseMap: () => Promise.resolve(BASE), loadStops: () => Promise.resolve(mapFiles.stops), loadCredits: () => Promise.resolve(mapFiles.credits) }
 })
 
 /** How the stand-in map behaves in each test. */
@@ -86,7 +93,7 @@ function phoneSaysNo() {
 }
 
 /** Opens the app as the demo driver and goes to the Stops tab. */
-async function openStops(): Promise<UserEvent> {
+async function openStops(stopsOnTheMap = 3): Promise<UserEvent> {
   const user = userEvent.setup()
   render(<App backend={new FakeBackend()} Router={Router} />)
   await user.click(await screen.findByRole('button', { name: words('parked.yes') }))
@@ -95,7 +102,7 @@ async function openStops(): Promise<UserEvent> {
   await user.click(within(screen.getByRole('navigation', { name: words('nav.label') })).getByRole('link', { name: words('nav.stops') }))
   await screen.findByRole('heading', { level: 1, name: words('stops.title') })
   // The map files have been read once the map (or the list that stands in for it) is showing.
-  await waitFor(() => expect(screen.queryByText(words('stops.found_other', { number: 3 })) ?? screen.queryByText(words('stops.noMap'))).not.toBeNull())
+  await waitFor(() => expect(screen.queryByText(words('stops.found_other', { number: stopsOnTheMap })) ?? screen.queryByText(words('stops.noMap'))).not.toBeNull())
   return user
 }
 
@@ -108,6 +115,8 @@ async function sayYesToLocation(user: UserEvent) {
 beforeEach(() => {
   localStorage.clear()
   fakeMap.works = true
+  mapFiles.stops = STOPS
+  mapFiles.credits = CREDITS
 })
 
 afterEach(() => {
@@ -261,6 +270,54 @@ describe('Stops: finding a stop', () => {
     // Tapping a row opens the stop's details straight away.
     await user.click(screen.getByRole('button', { name: /Hilltop Rest Area/ }))
     expect(await screen.findByRole('dialog', { name: 'Hilltop Rest Area' })).toBeInTheDocument()
+  })
+})
+
+describe('Stops: rest areas from the national list', () => {
+  it('says where the facts came from, and that truck parking is not known unless the list marks it', async () => {
+    mapFiles.stops = { ...STOPS, stops: [...STOPS.stops, NATIONAL_STOP] }
+    const user = await openStops(4)
+    await user.click(screen.getByRole('button', { name: 'pin west' }))
+    // The list has no name for it, so it goes by what it is.
+    const card = await screen.findByRole('region', { name: words('stops.kind.rest') })
+    await user.click(within(card).getByRole('button', { name: words('stops.details') }))
+    const details = await screen.findByRole('dialog', { name: words('stops.kind.rest') })
+    expect(within(details).getByText('Great Eastern Highway')).toBeInTheDocument()
+    expect(within(details).getByText(wordsAnywhere('stops.source.national'))).toBeInTheDocument()
+
+    const listUnder = (heading: string) => within(details).getByRole('heading', { name: heading }).nextElementSibling
+    expect(listUnder(words('stops.facts.has'))).toHaveTextContent(words('stops.facility.bins'))
+    expect(listUnder(words('stops.facts.hasNot'))).toHaveTextContent(words('stops.facility.toilets'))
+    // "Not known" is not the same as "no": the list just does not mark this stop for heavy vehicles.
+    expect(listUnder(words('stops.facts.hasNot'))).not.toHaveTextContent(words('stops.facility.trucks'))
+    expect(listUnder(words('stops.facts.notKnown'))).toHaveTextContent(words('stops.facility.trucks'))
+  })
+
+  it('is left out when the driver asks for truck parking, because the list does not mark it', async () => {
+    mapFiles.stops = { ...STOPS, stops: [...STOPS.stops, NATIONAL_STOP] }
+    const user = await openStops(4)
+    await user.click(screen.getByRole('button', { name: words('stops.needs.trucks') }))
+    expect(await screen.findByText(words('stops.found_other', { number: 2 }))).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'pin west' })).toBeNull()
+  })
+
+  it('says on the About sheet which lists the rest areas come from', async () => {
+    mapFiles.credits = { ...CREDITS, credits: [NATIONAL_CREDIT, ...CREDITS.credits] }
+    const user = await openStops()
+    await user.click(screen.getByRole('button', { name: words('stops.about') }))
+    const about = await screen.findByRole('dialog', { name: words('stops.about') })
+    expect(await within(about).findByText('The national list')).toBeInTheDocument()
+    expect(within(about).getByText(wordsAnywhere('stops.coverage.national'))).toBeInTheDocument()
+    expect(within(about).getByText(wordsAnywhere('stops.licence', { licence: 'To be confirmed' }))).toBeInTheDocument()
+  })
+
+  it('does not mention the national list on the About sheet when the map was built without it', async () => {
+    const user = await openStops()
+    await user.click(screen.getByRole('button', { name: words('stops.about') }))
+    const about = await screen.findByRole('dialog', { name: words('stops.about') })
+    expect(await within(about).findByText('Map makers')).toBeInTheDocument()
+    expect(await within(about).findByText(wordsAnywhere('stops.coverage.plain'))).toBeInTheDocument()
+    expect(within(about).queryByText(wordsAnywhere('stops.coverage.national'))).toBeNull()
   })
 })
 

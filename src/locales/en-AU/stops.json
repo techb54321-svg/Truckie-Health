@@ -19,7 +19,7 @@
   "showList": "List",
   "showMap": "Map",
   "about": "About this map",
-  "credit": "© OpenStreetMap contributors · Geoscape Australia · Transport for NSW",
+  "credit": "© OpenStreetMap contributors · Geoscape Australia · Transport for NSW · Australian Government",
   "found_one": "{{number}} stop",
   "found_other": "{{number}} stops",
   "needs": {
@@ -86,6 +86,7 @@
   },
   "source": {
     "tfnsw": "From Transport for NSW's list of rest areas.",
+    "national": "From the national list of rest areas, built from state and territory lists. Truck parking shows only where that list marks the stop for heavy vehicles.",
     "osm": "From OpenStreetMap, a map made by volunteers. It may not list everything that is here."
   },
   "checkSigns": "Places change. Follow the signs on the road.",
@@ -133,7 +134,10 @@
     "text": "This hands the place (not where you are) to your phone's own maps app, so you can get directions."
   },
   "creditsTitle": "Where the map comes from",
-  "coverage": "Rest areas in New South Wales come from the state's own list. Everything else comes from OpenStreetMap, which does not list every stop.",
+  "coverage": {
+    "national": "Rest areas come from government lists: New South Wales has its own, and a national list covers the other states. Fuel stops and most service centres come from OpenStreetMap, a map made by volunteers. No list has every stop.",
+    "plain": "Rest areas in New South Wales come from the state's own list. Everything else comes from OpenStreetMap, which does not list every stop."
+  },
   "licence": "Licence: {{licence}}",
   "built": "Map made on {{date}}.",
   "list": {
