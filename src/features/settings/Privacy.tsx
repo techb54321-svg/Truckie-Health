@@ -2,7 +2,7 @@
  * Privacy: what is kept and who can see it, the consent switches, and the driver's
  * right to download or delete everything.
  */
-import { Download, Eye, Lock, MapPin, Trash2 } from 'lucide-react'
+import { Download, Eye, Lock, Map as MapIcon, MapPin, Trash2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +10,7 @@ import { appSettings } from '../../../app.settings.ts'
 import { useAppState, useRepo } from '../../app/AppState.tsx'
 import { useConsents, useToday } from '../../app/hooks.ts'
 import { formatDate, localDateOfStamp } from '../../lib/format.ts'
+import { getLocationOk, getStreetDetail, setLocationOk, setStreetDetail } from '../../lib/prefs.ts'
 import { Button } from '../../ui/Button.tsx'
 import { Card, SectionTitle } from '../../ui/Card.tsx'
 import { Toggle } from '../../ui/Controls.tsx'
@@ -46,6 +47,9 @@ export function Privacy() {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
+  // The two map choices live on this phone only (see lib/prefs.ts), so they are read from there.
+  const [locationOk, setLocation] = useState(getLocationOk)
+  const [streets, setStreets] = useState(getStreetDetail)
 
   if (!consents) return <Screen title={t('privacy.title')} back="/more">{null}</Screen>
 
@@ -110,6 +114,41 @@ export function Privacy() {
           <li key={key}>{t(`privacy.later.${key}`)}</li>
         ))}
       </ul>
+
+      {appSettings.features.stopsMap ? (
+        <>
+          <SectionTitle>{t('privacy.map.title')}</SectionTitle>
+          <Card className="flex flex-col gap-5">
+            <p className="flex items-start gap-3">
+              <MapIcon aria-hidden className="mt-0.5 size-6 shrink-0 text-brand" />
+              <span>{t('privacy.map.own')}</span>
+            </p>
+            {appSettings.features.nearMe ? (
+              <Toggle
+                checked={locationOk}
+                onChange={(next) => {
+                  setLocationOk(next)
+                  setLocation(next)
+                }}
+                label={t('privacy.map.locationLabel')}
+                text={t('privacy.map.locationText')}
+              />
+            ) : null}
+            {appSettings.features.onlineStreetDetail ? (
+              <Toggle
+                checked={streets}
+                onChange={(next) => {
+                  setStreetDetail(next)
+                  setStreets(next)
+                }}
+                label={t('stops.street.label')}
+                text={t('stops.street.text')}
+              />
+            ) : null}
+            <p className="text-sm text-muted">{t('privacy.map.openIn')}</p>
+          </Card>
+        </>
+      ) : null}
 
       <SectionTitle>{t('privacy.historyTitle')}</SectionTitle>
       {history && history.length > 0 ? (

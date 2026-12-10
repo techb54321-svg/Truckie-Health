@@ -12,6 +12,13 @@
     "leaderboard": "Showing on challenge leaderboards.",
     "feed": "Taking part in the social feed."
   },
+  "map": {
+    "title": "Maps and location",
+    "own": "The map, the stops and the lap of Australia are part of the app. Looking at them sends nothing to anyone.",
+    "locationLabel": "Use my location for \"Near me\"",
+    "locationText": "Your phone works out where you are, to find the closest stops. Your location stays on this phone. It is not saved. It is never sent to us, your employer or anyone else. Your phone will still ask you itself.",
+    "openIn": "\"Open in maps\" hands the place (not where you are) to your phone's own maps app."
+  },
   "historyTitle": "What you have said yes or no to",
   "saidYes": "yes",
   "saidNo": "no",

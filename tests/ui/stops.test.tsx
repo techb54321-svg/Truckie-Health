@@ -282,3 +282,49 @@ describe('Stops: street detail', () => {
     expect(await within(about).findByText('Map makers')).toBeInTheDocument()
   })
 })
+
+describe('Stops: the same choices on the Privacy screen', () => {
+  const openPrivacy = async (user: UserEvent) => {
+    await user.click(screen.getByRole('button', { name: words('nav.more') }))
+    await user.click(await screen.findByRole('button', { name: new RegExp(words('more.privacy.title')) }))
+    await screen.findByRole('heading', { level: 1, name: words('privacy.title') })
+  }
+
+  it('shows both map switches, off until the driver turns them on, and says what each one shares', async () => {
+    const user = await openStops()
+    await openPrivacy(user)
+    expect(screen.getByText(words('privacy.map.own'))).toBeInTheDocument()
+    expect(screen.getByText(words('privacy.map.locationText'))).toBeInTheDocument()
+    expect(screen.getByText(words('stops.street.text'))).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: words('privacy.map.locationLabel') })).toHaveAttribute('aria-checked', 'false')
+    const streets = screen.getByRole('switch', { name: words('stops.street.label') })
+    expect(streets).toHaveAttribute('aria-checked', 'false')
+
+    await user.click(streets)
+    expect(streets).toHaveAttribute('aria-checked', 'true')
+    expect(localStorage.getItem('truckie.map.streetDetail')).toBe('on')
+    await user.click(streets)
+    expect(localStorage.getItem('truckie.map.streetDetail')).toBeNull()
+  })
+
+  it('lets the driver take back their yes to location: the app then asks again before using it', async () => {
+    const asked = phoneIsAt(-34.75, 149.72)
+    const user = await openStops()
+    await sayYesToLocation(user)
+    await screen.findByRole('region', { name: 'Southside Service Centre' })
+    expect(asked).toHaveBeenCalledTimes(1)
+
+    await openPrivacy(user)
+    const location = screen.getByRole('switch', { name: words('privacy.map.locationLabel') })
+    expect(location).toHaveAttribute('aria-checked', 'true')
+    await user.click(location)
+    expect(location).toHaveAttribute('aria-checked', 'false')
+    expect(localStorage.getItem('truckie.map.locationOk')).toBeNull()
+
+    // Back on the map, "Near me" explains itself again and leaves the phone alone until a yes.
+    await user.click(within(screen.getByRole('navigation', { name: words('nav.label') })).getByRole('link', { name: words('nav.stops') }))
+    await user.click(await screen.findByRole('button', { name: words('stops.nearMe') }))
+    expect(await screen.findByRole('dialog', { name: words('stops.location.title') })).toBeInTheDocument()
+    expect(asked).toHaveBeenCalledTimes(1)
+  })
+})
