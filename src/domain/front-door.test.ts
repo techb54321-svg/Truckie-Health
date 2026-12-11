@@ -5,13 +5,15 @@ import { checkNotNowKey } from './today-plan.ts'
 
 const rules = content.frontDoor
 const sleep = rules.goals.find((g) => g.id === 'sleep')!
-const heart = rules.goals.find((g) => g.id === 'heart')!
+const diabetes = rules.goals.find((g) => g.id === 'diabetes')!
+const bp = rules.goals.find((g) => g.id === 'bp')!
 
-describe('the two goal lights', () => {
+describe('the three lights', () => {
   it('shows no light, and counts what is missing, before anything is logged', () => {
     expect(goalNow(sleep, [])).toEqual({ id: 'sleep', light: null, red: 0, amber: 0, missing: 2 })
-    // Weight is optional, so a driver with no scales is not nagged about it.
-    expect(goalNow(heart, [])).toEqual({ id: 'heart', light: null, red: 0, amber: 0, missing: 3 })
+    // Waist and weight are optional, so a driver with no tape or scales is not nagged about them.
+    expect(goalNow(diabetes, [])).toEqual({ id: 'diabetes', light: null, red: 0, amber: 0, missing: 1 })
+    expect(goalNow(bp, [])).toEqual({ id: 'bp', light: null, red: 0, amber: 0, missing: 1 })
   })
 
   it('takes the worst light in the group', () => {
@@ -19,11 +21,13 @@ describe('the two goal lights', () => {
       { id: 'waist', light: 'red' },
       { id: 'bp', light: 'amber' },
       { id: 'weight', light: 'red' },
-      { id: 'diabetes', light: 'green' },
+      { id: 'diabetes', light: 'amber' },
     ]
-    expect(goalNow(heart, known)).toEqual({ id: 'heart', light: 'red', red: 2, amber: 1, missing: 0 })
-    expect(goalNow(heart, [{ id: 'bp', light: 'amber' }, { id: 'waist', light: 'green' }])).toMatchObject({ light: 'amber', red: 0, amber: 1, missing: 1 })
-    expect(goalNow(heart, [{ id: 'waist', light: 'green' }, { id: 'bp', light: 'green' }, { id: 'diabetes', light: 'green' }])).toMatchObject({ light: 'green', missing: 0 })
+    expect(goalNow(diabetes, known)).toEqual({ id: 'diabetes', light: 'red', red: 2, amber: 1, missing: 0 })
+    expect(goalNow(bp, known)).toEqual({ id: 'bp', light: 'amber', red: 0, amber: 1, missing: 0 })
+    // A waist with no risk check yet still shows its light, and says one thing is missing.
+    expect(goalNow(diabetes, [{ id: 'waist', light: 'amber' }])).toMatchObject({ light: 'amber', red: 0, amber: 1, missing: 1 })
+    expect(goalNow(diabetes, [{ id: 'waist', light: 'green' }, { id: 'weight', light: 'green' }, { id: 'diabetes', light: 'green' }])).toMatchObject({ light: 'green', missing: 0 })
   })
 
   it('only looks at its own members', () => {
@@ -51,61 +55,67 @@ describe('the two goal lights', () => {
   })
 })
 
-describe('the starting checks', () => {
+describe('the first checks', () => {
   const today = '2026-12-10'
 
   it('suggests them one at a time, in order, with the no-gear ones first', () => {
     expect(startingNow(rules.starting, { done: [], today })).toMatchObject({ next: 'sleep', complete: false, done: [] })
     expect(startingNow(rules.starting, { done: ['sleep'], today }).next).toBe('snore')
     expect(startingNow(rules.starting, { done: ['sleep', 'snore'], today }).next).toBe('diabetes')
-    expect(startingNow(rules.starting, { done: ['snore', 'sleep', 'diabetes'], today }).next).toBe('waist')
-    expect(rules.starting.order).toHaveLength(5)
+    expect(startingNow(rules.starting, { done: ['snore', 'sleep', 'diabetes'], today }).next).toBe('bp')
+    expect(rules.starting.order).toHaveLength(4)
+  })
+
+  it('are the checks the three lights wait for, in the order of the lights', () => {
+    // Waist and weight are optional, so they are not first checks. They come with the monthly service.
+    const needed = rules.goals.flatMap((g) => (g.members as readonly string[]).filter((id) => !(g.optional as readonly string[]).includes(id)))
+    expect([...rules.starting.order]).toEqual(needed)
   })
 
   it('is complete once every check has been done once', () => {
-    const all = startingNow(rules.starting, { done: ['sleep', 'snore', 'diabetes', 'waist', 'bp'], today })
+    const all = startingNow(rules.starting, { done: ['sleep', 'snore', 'diabetes', 'bp'], today })
     expect(all).toMatchObject({ next: null, complete: true })
-    expect(all.done).toHaveLength(5)
+    expect(all.done).toHaveLength(4)
   })
 
   it('skips a check that was put off, until the day it may come back', () => {
     const putOff = { done: ['sleep', 'snore'] as const, hiddenUntil: { diabetes: '2026-12-24' } }
-    expect(startingNow(rules.starting, { ...putOff, today }).next).toBe('waist')
+    expect(startingNow(rules.starting, { ...putOff, today }).next).toBe('bp')
     expect(startingNow(rules.starting, { ...putOff, today: '2026-12-24' }).next).toBe('diabetes')
     // Everything left has been put off: no card, but the checks are not "complete".
-    expect(startingNow(rules.starting, { done: ['sleep', 'snore', 'diabetes'], hiddenUntil: { waist: '2026-12-24', bp: '2026-12-24' }, today })).toMatchObject({ next: null, complete: false })
+    expect(startingNow(rules.starting, { done: ['sleep', 'snore'], hiddenUntil: { diabetes: '2026-12-24', bp: '2026-12-24' }, today })).toMatchObject({ next: null, complete: false })
   })
 
   it('says which checks are put off right now, and stops saying so when they come back or are done', () => {
-    const hiddenUntil = { waist: '2026-12-24', bp: '2026-12-11', sleep: '2026-12-01' }
+    const hiddenUntil = { diabetes: '2026-12-24', bp: '2026-12-11', sleep: '2026-12-01' }
     const now = startingNow(rules.starting, { done: ['snore'], hiddenUntil, today })
     // Sleep was put off until a day that has passed, so it is on offer again.
-    expect(now).toMatchObject({ next: 'sleep', putOff: ['waist', 'bp'], complete: false })
-    expect(startingNow(rules.starting, { done: ['snore', 'waist'], hiddenUntil, today }).putOff).toEqual(['bp'])
+    expect(now).toMatchObject({ next: 'sleep', putOff: ['diabetes', 'bp'], complete: false })
+    expect(startingNow(rules.starting, { done: ['snore', 'diabetes'], hiddenUntil, today }).putOff).toEqual(['bp'])
     expect(startingNow(rules.starting, { done: ['snore'], hiddenUntil, today: '2026-12-24' }).putOff).toEqual([])
   })
 
-  it('reads what was put off from the phone, and only the starting checks', () => {
-    const remembered = { [checkNotNowKey('waist')]: '2026-12-24', [checkNotNowKey('snore')]: '2026-12-20', [checkNotNowKey('weight')]: '2026-12-30', 'something-else': '2026-12-30' }
-    expect(startingHidden(rules.starting, remembered)).toEqual({ waist: '2026-12-24', snore: '2026-12-20' })
+  it('reads what was put off from the phone, and only the first checks', () => {
+    const remembered = { [checkNotNowKey('bp')]: '2026-12-24', [checkNotNowKey('snore')]: '2026-12-20', [checkNotNowKey('weight')]: '2026-12-30', [checkNotNowKey('waist')]: '2026-12-30', 'something-else': '2026-12-30' }
+    expect(startingHidden(rules.starting, remembered)).toEqual({ bp: '2026-12-24', snore: '2026-12-20' })
     expect(startingHidden(rules.starting, {})).toEqual({})
-    // One name for each check, whoever asks for it. A check put off as a starting check is not asked for again as a monthly or yearly one.
+    // One name for each check, whoever asks for it. A check put off as a first check is not asked for again as a monthly or yearly one.
     for (const id of rules.starting.order) expect(checkNotNowKey(id)).toBe(`check:${id}`)
   })
 
   it('works out what has been done from what is saved, ignoring anything deleted', () => {
     const entry = (measure: 'sleep' | 'waist' | 'bp' | 'weight', deleted = false) => ({ measure, deleted })
     expect(startingDone({ entries: [], risks: [], snoreChecks: [] })).toEqual([])
-    expect(startingDone({ entries: [entry('waist'), entry('sleep'), entry('sleep')], risks: [{ deleted: false }], snoreChecks: [] })).toEqual(['sleep', 'diabetes', 'waist'])
+    expect(startingDone({ entries: [entry('bp'), entry('sleep'), entry('sleep')], risks: [{ deleted: false }], snoreChecks: [] })).toEqual(['sleep', 'diabetes', 'bp'])
     expect(startingDone({ entries: [entry('bp', true), entry('weight')], risks: [{ deleted: true }], snoreChecks: [{ deleted: true }] })).toEqual([])
     expect(startingDone({ entries: [entry('bp')], risks: [], snoreChecks: [{ deleted: true }, { deleted: false }] })).toEqual(['snore', 'bp'])
-    // Weight is not a starting check: logging it changes nothing here.
-    expect(startingDone({ entries: [entry('weight')], risks: [], snoreChecks: [] })).toEqual([])
+    // Waist and weight are not first checks: logging them changes nothing here.
+    expect(startingDone({ entries: [entry('weight'), entry('waist')], risks: [], snoreChecks: [] })).toEqual([])
   })
 
   it('leaves out a check that is switched off', () => {
     const noSnore = startingNow(rules.starting, { done: ['sleep'], available: (id) => id !== 'snore', today })
-    expect(noSnore.order).toEqual(['sleep', 'diabetes', 'waist', 'bp'])
+    expect(noSnore.order).toEqual(['sleep', 'diabetes', 'bp'])
     expect(noSnore.next).toBe('diabetes')
   })
 })

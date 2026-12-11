@@ -1,6 +1,7 @@
 /**
  * "Where you stand" on the Today screen: one quiet row with a light for each goal
- * (Sleep, and Waist and heart). Tapping it opens Body check, where every number has its own light.
+ * (Sleep, Diabetes risk and Blood pressure). Tapping it opens Body check, where every number has its own light.
+ * Used by the classic Today screen (TodayClassic.tsx); the three-lights Today shows the lights in full instead.
  *
  * It asks for nothing and has no button of its own. Each light is the worst light of the
  * numbers in its group (see health-content/front-door.ts). It is not a score.

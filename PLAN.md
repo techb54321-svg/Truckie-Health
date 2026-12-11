@@ -1,7 +1,7 @@
 # Truckie Health: the plan
 
-**Status: plan approved. Phase 1 (the driver app) is built. So is the upgrade you asked for on top of it ([section 11](#11-the-upgrade-health-happens-at-stops)), the changes that came out of the evidence review ([section 12](#12-after-the-evidence-review-from-red-light-to-gp)), the new front door you asked for when you said it was still confusing ([section 13](#13-the-front-door-one-goal-and-a-first-two-minutes-that-says-so)), and the step-by-step layout you asked for after that ([section 14](#14-step-by-step-one-list-one-count-one-button)). All five are waiting for your review. Phases 2 and 3 are not started.** What was built, and what is still placeholder, is in [README.md](README.md).
-Written 9 December 2026. Sections 11, 12 and 13 added 10 December 2026.
+**Status: plan approved. Phase 1 (the driver app) is built. So is the upgrade you asked for on top of it ([section 11](#11-the-upgrade-health-happens-at-stops)), the changes that came out of the evidence review ([section 12](#12-after-the-evidence-review-from-red-light-to-gp)), the new front door you asked for when you said it was still confusing ([section 13](#13-the-front-door-one-goal-and-a-first-two-minutes-that-says-so)), the step-by-step layout you asked for after that ([section 14](#14-step-by-step-one-list-one-count-one-button)), and the three lights and one change you asked for after trying it on your phone ([section 15](#15-three-lights-one-change)). All six are waiting for your review. Phases 2 and 3 are not started.** What was built, and what is still placeholder, is in [README.md](README.md).
+Written 9 December 2026. Sections 11 to 14 added 10 December 2026. Section 15 added 11 December 2026.
 
 ## 1. What I will build
 
@@ -171,7 +171,7 @@ The checks for the upgrade, and everything to settle before launch, are in [READ
 
 Written 10 December 2026. You asked me to add to the app, and tweak it, using the rapid evidence review done for this project (December 2026): what has been tried with truck drivers before, what worked, and where the gaps are.
 
-Before using a figure from the review, I checked it against the paper's own published summary or an Australian government page. Where a paper says less than the review did, the app follows the paper. Eight of the sixteen papers were read in full. For the other eight, only the summary was read. For one paper, the pooled 2024 review, the full paper says more than its own summary does, and the app follows the full paper.
+Before using a figure from the review, I checked it against the paper's own published summary or an Australian government page. Where a paper says less than the review did, the app follows the paper. Eight of the sixteen papers were read in full. (Section 15 added one more paper, read in full, so it is nine of seventeen now.) For the other eight, only the summary was read. For one paper, the pooled 2024 review, the full paper says more than its own summary does, and the app follows the full paper.
 
 **The idea.** Past programs mostly helped for a few months and then faded. The review found none that followed a worrying result through to a GP visit. So this round adds the "what next" after a red light, and builds the app for the long haul. As before, every new part has its own off switch in `app.settings.ts`.
 
@@ -228,7 +228,7 @@ Written 10 December 2026. You said: "I still find it confusing." You asked me to
 
 This round added almost nothing new. It put what was already there in order, behind one goal. As before, every new part has its own off switch in `app.settings.ts`.
 
-**Since then:** [section 14](#14-step-by-step-one-list-one-count-one-button) changed how Today is laid out. The two lights, the "Your starting checks" card and the words "pit stop" described below are no longer on Today. This section is kept as it was written.
+**Since then:** [section 14](#14-step-by-step-one-list-one-count-one-button) changed how Today is laid out, and [section 15](#15-three-lights-one-change) changed it again: the two lights are now three, and the welcome line and the first-program step are different. This section is kept as it was written.
 
 ### What a first-time driver met
 
@@ -308,6 +308,8 @@ The checks for these parts, and everything to settle before launch, are in [READ
 Written 10 December 2026. You said: "its still confusing. make it step by step." You asked what would make it unbeatable and very useful, and to imagine being a truck driver.
 
 This round added no feature and no health advice. It changed the order things are shown in, so a driver is never left to work out what to do next. No health number, light or safety card changed. As before, the parts have their own off switches in `app.settings.ts`.
+
+**Since then:** [section 15](#15-three-lights-one-change) moved the numbered list off Today to a screen of its own, "More for today", and built Today around three lights and one change. The list itself, the check-in, the stretch and the GP list's four steps are as described here. This section is kept as it was written, apart from one count that is kept up to date.
 
 ### What a first-time driver met
 
@@ -393,7 +395,7 @@ You asked this directly, so here is my honest answer. More screens will not do i
 2. **A real person.** Drivers in the United Kingdom trial asked for more frequent contact (section 12). An AI coach cannot be that. Phase 2 builds the coach console. Finding the coaches, and deciding who pays them, is yours.
 3. **A way from "see your GP" to a sleep study.** The snore check finds the risk and the GP list gets a driver to a GP. The next gap is the wait and cost of a sleep study, and the fear of what a result means for a licence. A sleep clinic or telehealth partner, with a known price and plain words about the licence, would close it. That needs a clinical partner, and wording a clinician and a lawyer have checked.
 4. **Real food, checked.** The roadhouse food guide is placeholder data marked "needs checking". A dietitian checking real menus at, say, the 50 busiest stops would make it something a driver could trust at the counter.
-5. **The clinical review.** 25 sections and 73 questions are waiting on the review sheet. No real driver should use the app before then.
+5. **The clinical review.** 26 sections and 83 questions are waiting on the review sheet. No real driver should use the app before then.
 6. **A try-out with real drivers.** Five drivers for a week, to see where they get stuck. Then a longer one that measures what matters: do they still open it after a month, did they do the snore check, did anyone with a red light see a GP.
 7. **Real accounts.** They wait on the secure Australian database ([docs/SETUP.md](docs/SETUP.md)). Until then everything stays on one phone, and a lost phone loses it.
 8. **Fleets and rewards.** Phase 3. An employer who pays for the app and rewards taking part, and who only ever sees totals for groups of ten or more, is the most likely way drivers would hear about it.
@@ -409,3 +411,98 @@ Wearables, voice mode, health check stations and app store versions are still on
 - **Proof that it works.** Still the honest gap, as in section 13.
 
 The checks for these parts, and everything to settle before launch, are in [README.md](README.md) and [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md), Part 13.
+
+## 15. Three lights, one change
+
+Written 11 December 2026. You tried the step-by-step app on your phone and said: "I dont think truckies will spend time on it." Then you said the whole point is to improve the risk of diabetes and high blood pressure, and sleep. I sent you a sketch of a Today screen built around those three, and you said: "can you 100x it". I took that as the go-ahead to build it.
+
+This round changed what the app asks of a driver: less each day, and all of it pointed at the three risks. No light changed its cut-offs, and no safety card changed. All of it sits behind one switch in `app.settings.ts`, `threeRisks`. Setting it to `false` puts the step-by-step layout of section 14 back.
+
+### What the app was asking for
+
+I looked at what the step-by-step Today asked of a driver, every day.
+
+- **Five steps a day.** A check-in of five questions, a five-minute stretch and three small things to tick. That is about six minutes and more than a dozen taps, every day, before any health check.
+- **Nothing on the first screen said sleep, diabetes or blood pressure.** The lights were one quiet row near the bottom of Today, named "Sleep" and "Waist and heart".
+- **The daily steps were not tied to the three risks.** A driver could finish all five steps every day for a month and never check their blood pressure.
+- **The checks that matter queued behind everything else,** as "one more thing" under the day's steps.
+
+Two reviews of the research point the same way. I found both through PubMed.
+
+- A 2026 review of 6 studies of health apps for truck drivers found that drivers kept tools that were quick and fitted their driving day. They dropped tools that needed a lot of input. Its authors recommend tasks of 10 to 20 seconds. The studies were small and short, and none was Australian. (Tadina and others, Healthcare 2026: <https://doi.org/10.3390/healthcare14030340>)
+- A 2024 review of 19 studies found that health programs for truck drivers did not shift blood pressure, weight or sleep. (Virgara and others, BMC Public Health 2024: <https://doi.org/10.1186/s12889-024-19929-1>) So habits alone are not enough to lean on. Knowing your numbers, and getting to a GP when a light says so, matter at least as much.
+
+### The rule
+
+**Three checks, done once. Three lights. One small change, one tap a day.** Everything else is one tap away, and nothing nags.
+
+### What changed
+
+| Part | What it is now | Off switch |
+|---|---|---|
+| **The welcome screen** | One line: "Know where you stand on sleep, diabetes risk and blood pressure. Then change one small thing at a time." Three steps: "Three quick checks", "Three lights", "One small change a week". The main button reads "Start the 2-minute sleep check". | `threeRisks` |
+| **The first two minutes** | The consent screen, the usual week, one tap for the last sleep, the five snore check questions, then "Where you stand". Then Today. The step that asked the driver to pick a program is gone: the app starts one quietly, by the same rules as before. | `threeRisks` (the program step), `startingCheck` (the sleep check) |
+| **Today: three lights** | One box at the top, the same shape every day: "Sleep", "Diabetes risk" and "Blood pressure". Each row says "Not checked yet" or the light's words: "Good", "Keep an eye on it" or "Act on this". Until all three are checked the box is headed "Your three checks" and counts them ("1 of 3 done"). A tap on a light opens its check, or Body check once the check is done. | `threeRisks` |
+| **Today: the next check** | One card under the lights, with the only main button on the screen: "Your next check. About 3 minutes. Diabetes risk. A few quick questions about you." "Not now" puts that check off for 14 days. Its light stays on the screen as "Not checked yet". | `startingCheck` |
+| **Today: your one change this week** | Once the checks are done, the app suggests one small habit for the light that needs it most, and says why in one line. After that the card has one button, "Did it today", and a strip showing the week day by day. After seven days it asks: keep going, or try a different one? | `threeRisks` |
+| **Today: a GP reminder** | "See a doctor today" sits above everything and cannot be put off. Any other GP reminder sits straight under the lights, on the first screenful. | `gpList` |
+| **Today: a check that is due again** | The yearly checks and the monthly service come back one at a time. Each waits as one quiet row until the day's change is ticked. | `longHaul` |
+| **"More for today"** | One row near the bottom of Today. It opens the day's numbered list on a screen of its own: check in, stretch and the three small things, with the one count, exactly as section 14 built it. | `threeRisks` (off puts the list back on Today) |
+| **Body check** | Three groups, to match: "Sleep", "Diabetes risk" (the risk check, waist and weight) and "Blood pressure". | `whereYouStand` |
+| **More** | "Your one change" takes the place of "Habits". The screen shows the change on the go and its week, then every habit on offer, grouped by light. | `threeRisks` |
+| **"Why it is built this way"** | One finding added: "Drivers keep apps that are quick and fit the shift." | `evidencePage` |
+| **The demo** | The made-up driver has all three lights checked and one change on the go. People who tried an earlier demo are asked once: "This demo has changed. It is now built around three lights: sleep, diabetes risk and blood pressure. Want to see it from the start, as a new driver?" | `demoFreshStart` |
+
+**What moved.** Nothing was removed from the app.
+
+| Was | Where it is now |
+|---|---|
+| "Today's steps" on Today | Behind "More for today", one tap from Today. The row shows the count. |
+| The two lights, as one quiet row near the bottom of Today | Three lights, in one box at the top of Today. |
+| A "See your GP" reminder under the day's steps, below the first screenful | Straight under the lights, on the first screenful. |
+| Habits under More, up to five at a time | "Your one change", one at a time. On Today and under More. |
+| Picking a program at the end of set-up | The app starts one. Programs is still under More, and any program can be swapped in there. |
+| Waist as one of the first checks | The diabetes risk check asks for a waist size range. A measured waist is asked for with the monthly service. |
+| "Welcome aboard. Start with step 1." | Gone. The next check sits under the lights with its button, so the screen says where to start. |
+
+**The honest count.** I measured the Today screen the same way on the published app and on this one, at phone size, for the same three drivers as in section 14. Both were measured on 11 December 2026.
+
+| Driver | Before (step by step) | Now |
+|---|---|---|
+| New driver, 5 hours of sleep, "Yes" to snoring | 151 words, 17 things to tap, 2.5 screens long, 1 main button | 120 words, 16 things to tap, 1.9 screens long, 1 main button |
+| New driver, 7 hours of sleep, "No" to every snore question | 152 words, 17 things to tap, 2.5 screens long, 1 main button | 112 words, 15 things to tap, 1.8 screens long, 1 main button |
+| The made-up driver, a month in | 168 words, 18 things to tap, 2.7 screens long, 1 main button | 140 words, 15 things to tap, 1.8 screens long, 1 main button |
+
+That is a fifth to a quarter fewer words for a new driver, and a sixth fewer for the made-up driver. Today is now two screens long or less, where it was two and a half or more. The main button is on the first screen in all three, as it was before. That is on a phone the size of a Pixel 7, with the text size the app starts with. With the biggest text, or on a smaller phone, the button can take a short scroll to reach.
+
+The bigger change does not show in that table. It is what a day asks for. Before: five steps, about six minutes. Now: three checks, done once, which the app says take about six minutes in all. After that, one tap a day. The check-in, the stretch and the three small things are still there for a driver who wants them.
+
+### Choices I made for you. Tell me if any are wrong.
+
+1. **The daily ask is one tap, and the day's numbered list is off Today.** Your brief put three small tasks and a one-tap check-in on the Today screen. Both are now one tap away, behind "More for today". This is the biggest step away from what you first asked for. I made it because you said drivers would not spend the time. To put the list back on Today, set `threeRisks` to `false`.
+2. **The three lights are named for the three risks: "Sleep", "Diabetes risk" and "Blood pressure".** "Waist and heart" is gone. Waist and weight sit under "Diabetes risk", so a red waist turns that light red even when the risk check itself came out low. On Body check each number keeps its own light under the group's, so a driver can see which number it comes from.
+3. **Three first checks, in this order: sleep, diabetes risk, blood pressure.** The ones that need no equipment come first. The sleep check is one tap for hours slept and the five snore check questions. Waist is no longer one of the first checks, because it needs a tape measure and the risk check already asks for a waist size range.
+4. **The minutes on the screen are my own estimates.** "About 2 minutes" for the sleep check, "about 3" for the diabetes risk check, "about 1" for a blood pressure reading, and "about 6 minutes in total" on the welcome screen. Nobody has timed them with a driver.
+5. **One main button on Today, and what it is for.** It goes to the first of these that applies: "See a doctor today" or "See your GP soon"; the next first check; any other GP reminder; the one change; then a check that is due again. Everything else stays on the screen as a quiet row. Nothing is hidden.
+6. **Where a GP reminder sits. This is a health-safety choice, so please look at it.** "See a doctor today" sits above everything and cannot be put off. Every other GP reminder sits straight under the lights, on the first screenful, which is higher than section 14 had it. But while a first check is still to do, a routine "See your GP" reminder is one amber row there, and the check holds the main button. I chose this because a new driver often gets "See your GP" from the snore check in their first two minutes, and I did not want that to stop them finishing the other two checks. "See your GP soon" never waits. Swapping the order is a small change.
+7. **One change at a time, a week at a time.** Starting a new change switches the old one off. After seven days the card asks "keep going, or try a different one?", and shows how many days were ticked. It never calls a week a failure. Seven days is my own number.
+8. **Which habit goes with which light.** Three habits are offered for each light, and the first is the one the app suggests. Sleep: no caffeine 6 hours before sleep. Diabetes risk: no sugary drinks today. Blood pressure: no salt added to my food today. The app suggests a change for a red light first, then an amber one. The driver can pick any habit, for any light. The full list is in [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md), item 51.
+9. **Two new habits: "No salt added to my food today" and "No alcohol today".** Both are for the blood pressure light. The alcohol one comes with a line of care that is my own, not from a source: "Drink heavily most days? Talk to your GP before you cut right back." The app gives no number of drinks and no grams of salt.
+10. **No promise is made.** The line under each habit says "can" or "helps", and none says a habit will change a light. The 2024 review found that programs did not shift blood pressure, weight or sleep, so a promise would not be honest. A test checks every line for promise words.
+11. **The first program starts without being asked for.** The rules are the ones from section 13: "Night shift reset" for a night roster, "Sleep first" for a red sleep light, "Kickstart" for everyone else. It decides which three small things show under "More for today".
+12. **Points and the streak are unchanged.** A tick earns the 5 points a habit always did, once a day, whatever any light says. "Days in a row" still counts days with a check-in. So a driver who only ever ticks their change earns points but builds no streak. Changing that means changing the points rules on the phone and in the database, so I left it for you.
+13. **Nothing new is kept, and nothing new is sent to the AI coach.** The one change is a habit and its ticks, which the app already kept, so the consent wording did not change. The three lights are not sent to the AI. A driver who has switched on "activity" for the AI coach was already sending a count of habits ticked.
+
+### Not done, and why
+
+- **Reminders.** Still not built, because it is your decision under the road-safety rule. It matters more now. The whole day is one tap, and nothing tells a driver it is waiting.
+- **No driver has tried it.** I measured the screen and tapped through it at phone size. That is not a tired driver at a roadhouse at 2 am.
+- **The three checks have not been timed.** See choice 4.
+- **Nothing was cut.** The check-in, the stretch, the tasks, the programs, the lap of Australia and the trophies are all still there, one or two taps from Today. If a try-out shows drivers never open them, taking them out is quick. I did not want to guess.
+- **A ticked change does not keep the streak going.** See choice 12.
+- **The first screen names two conditions.** That is what you asked for, and it is closer to the TGA's medical device line than "waist and heart" was. A regulatory adviser has not seen it. It is in [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md), items 3 and 48.
+- **Proof that it works.** Still the honest gap. No study has tested three lights and one change a week. The 2026 review behind "keep it quick" is six small studies from overseas.
+
+The list of what would make the most difference next is still the one in [section 14](#what-would-make-it-unbeatable). For this layout I would put three things first: a week's try-out with five drivers, your decision on reminders, and a clinician's answers to questions 66 to 83 on the review sheet.
+
+The checks for these parts, and everything to settle before launch, are in [README.md](README.md) and [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md), Part 14.

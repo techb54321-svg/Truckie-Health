@@ -8,7 +8,7 @@
 import { expect, test } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { agree, answerMoment, checkinQuestion, enterDemo, finishCheckin, goTo, keptRows, openCheckin, openTab, setUp, startAsNew, todayTasks, typeInto, untickedTasks, words } from './helpers.ts'
+import { agree, answerMoment, backToToday, changeCard, checkinQuestion, dayListHeading, enterDemo, finishCheckin, goTo, keptRows, lightRow, openCheckin, openDay, openTab, setUp, startAsNew, todayDrawn, todayTasks, typeInto, untickedTasks, words } from './helpers.ts'
 
 test.describe('Nothing leaves the phone in the demo', () => {
   // The app's own file store is switched off here so that every request shows up in the test.
@@ -31,9 +31,23 @@ test.describe('Nothing leaves the phone in the demo', () => {
     page.on('websocket', (socket) => elsewhere.push(socket.url()))
 
     await enterDemo(page)
+    await todayDrawn(page)
+    // Today's one change, ticked, then swapped for another one on its own screen.
+    if (appSettings.features.threeRisks) {
+      await changeCard(page).getByRole('button', { name: words('change.tick'), exact: true }).click()
+      await expect(changeCard(page).getByText(words('change.ticked'), { exact: true })).toBeVisible()
+      await changeCard(page).getByRole('button', { name: words('change.manage') }).click()
+      const choices = page.getByRole('radiogroup', { name: words('change.chooseTitle') })
+      // Any habit but the one running now: that one has nothing to start.
+      await choices.getByRole('radio', { checked: false }).filter({ hasNotText: words('change.now') }).first().click()
+      await page.getByRole('button', { name: words('change.start'), exact: true }).click()
+      await todayDrawn(page)
+    }
     // One of the day's small things, ticked.
+    await openDay(page)
     const [place] = await untickedTasks(page)
     await todayTasks(page).nth(place!).click()
+    await expect(todayTasks(page).nth(place!)).toHaveAttribute('aria-pressed', 'true')
 
     // Steps 1 and 2 of the day: the whole check-in and a whole routine. The lap picture at the end is the app's own file.
     if (appSettings.features.pitStop) {
@@ -53,7 +67,9 @@ test.describe('Nothing leaves the phone in the demo', () => {
       }
       await expect(page.getByRole('heading', { level: 1, name: words('pitstop.done.title') })).toBeVisible()
       await page.getByRole('button', { name: words('pitstop.done.backToToday') }).click()
+      await expect(dayListHeading(page)).toBeVisible()
     }
+    await backToToday(page)
 
     // The AI coach: turned on, asked a starter question, asked a typed question, and a red-flag message.
     await openTab(page, 'coach')
@@ -83,7 +99,7 @@ test.describe('Nothing leaves the phone in the demo', () => {
     await page.getByRole('dialog', { name: words('stops.location.title') }).getByRole('button', { name: words('stops.location.yes') }).click()
     await expect(page.getByRole('link', { name: words('stops.openInMaps') })).toBeVisible()
     await page.getByRole('button', { name: words('stops.zoomIn') }).click()
-    for (const screen of ['/programs', '/habits', '/progress', '/lap', '/medical', '/roster', '/more', '/settings', '/settings/privacy', '/settings/ai-data', '/settings/about', '/diabetes-check', '/phone-coaching', '/settings/evidence']) {
+    for (const screen of ['/programs', '/habits', '/day', '/change', '/progress', '/lap', '/medical', '/roster', '/more', '/settings', '/settings/privacy', '/settings/ai-data', '/settings/about', '/diabetes-check', '/phone-coaching', '/settings/evidence']) {
       await goTo(page, screen)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     }
@@ -92,7 +108,8 @@ test.describe('Nothing leaves the phone in the demo', () => {
     if (appSettings.features.snoreCheck) {
       const snore = content.snoreCheck
       await goTo(page, '/snore-check')
-      await page.getByRole('button', { name: words('snore.start') }).click()
+      // The made-up driver may have done this check before. Then the button says "again".
+      await page.getByRole('button', { name: new RegExp(`^(${words('snore.start')}|${words('snore.startAgain')})$`) }).click()
       for (const question of snore.questions) {
         await page.getByRole('radiogroup', { name: question.text }).getByRole('radio', { name: snore.answers.yes, exact: true }).click()
       }
@@ -102,8 +119,12 @@ test.describe('Nothing leaves the phone in the demo', () => {
     if (appSettings.features.gpList) {
       await goTo(page, '/gp-list')
       await expect(page.getByRole('heading', { level: 1, name: words('gp.title') })).toBeVisible()
-      if (appSettings.features.snoreCheck) await page.getByRole('button', { name: words('gp.booked') }).click()
-      await page.getByRole('button', { name: words('gp.seen') }).click()
+      // The made-up driver may have booked the visit already. Then "I've been" is the step that is left.
+      const booked = page.getByRole('button', { name: words('gp.booked') })
+      const been = page.getByRole('button', { name: words('gp.seen') })
+      await expect(booked.or(been).first()).toBeVisible()
+      if (await booked.count()) await booked.click()
+      await been.click()
       await expect(page.getByText(content.followUp.screen.afterSeen)).toBeVisible()
     }
     await page.waitForLoadState('networkidle')
@@ -134,6 +155,17 @@ test.describe('Nothing leaves the phone in the demo', () => {
     await agree(page)
     await setUp(page, { roster: 'day', sleepHours: 5, snoreYesTo: content.snoreCheck.questions.map((q) => q.id) })
 
+    // With the three lights: a light that has no check yet opens its check. As far as the first question.
+    if (appSettings.features.threeRisks) {
+      await lightRow(page, 'diabetes').click()
+      await expect(page.getByRole('heading', { level: 1, name: words('body.measure.diabetes'), exact: true })).toBeVisible()
+      if (appSettings.features.ausdriskInApp) {
+        await page.getByRole('button', { name: words('diabetes.start'), exact: true }).click()
+        await expect(page.getByText(words('diabetes.questionOf', { number: 1, total: content.ausdrisk.questions.length + 1 }))).toBeVisible()
+      }
+      await goTo(page, '/')
+      await todayDrawn(page)
+    }
     // Then the first question of the check-in, and a waist measurement.
     await openCheckin(page)
     const sleep = content.checkins.items.find((i) => i.area === 'sleep')!

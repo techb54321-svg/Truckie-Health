@@ -2,7 +2,8 @@
  * Poor signal: once the app has been opened one time with signal, it opens and works with none.
  */
 import { expect, test } from '@playwright/test'
-import { goTo, openTab, park, parkedCheck, reopen, todayHeading, todayTasks, typeInto, untickedTasks, words } from './helpers.ts'
+import { appSettings } from '../../app.settings.ts'
+import { changeCard, goTo, openDay, openTab, park, parkedCheck, reopen, todayHeading, todayTasks, typeInto, untickedTasks, words } from './helpers.ts'
 
 test.describe('No signal', () => {
   test('the app opens and keeps working with no signal, after one visit with signal', async ({ page, context }) => {
@@ -23,6 +24,14 @@ test.describe('No signal', () => {
     // The demo starts, and a tap is saved, all with no signal.
     await page.getByRole('button', { name: words('auth.tryDemo') }).click()
     await expect(todayHeading(page)).toBeVisible()
+    // With the three lights, the day's one tap: today's tick on the one change.
+    const ticked = changeCard(page).getByText(words('change.ticked'), { exact: true })
+    if (appSettings.features.threeRisks) {
+      await changeCard(page).getByRole('button', { name: words('change.tick'), exact: true }).click()
+      await expect(ticked).toBeVisible()
+    }
+    // And one of the day's small things.
+    await openDay(page)
     const [place] = await untickedTasks(page)
     const task = todayTasks(page).nth(place!)
     await task.click()
@@ -48,10 +57,12 @@ test.describe('No signal', () => {
     await expect(page.locator('[data-testid="stops-map"][data-ready="true"]')).toBeVisible({ timeout: 30_000 })
     await expect(page.getByRole('status').filter({ hasText: /\d,\d{3}/ })).toBeVisible()
 
-    // Closing and opening the app with no signal: the tap is still there.
+    // Closing and opening the app with no signal: the taps are still there.
     await reopen(page)
     await openTab(page, 'today')
     await expect(todayHeading(page)).toBeVisible()
+    if (appSettings.features.threeRisks) await expect(ticked).toBeVisible()
+    await openDay(page)
     await expect(todayTasks(page).nth(place!)).toHaveAttribute('aria-pressed', 'true')
 
     // Signal comes back: the "no signal" strip goes away.

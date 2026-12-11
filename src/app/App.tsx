@@ -13,6 +13,7 @@ import { SignIn } from '../features/auth/SignIn.tsx'
 import { SignUp } from '../features/auth/SignUp.tsx'
 import { Welcome } from '../features/auth/Welcome.tsx'
 import { Body } from '../features/body/Body.tsx'
+import { Change } from '../features/change/Change.tsx'
 import { Diabetes } from '../features/body/Diabetes.tsx'
 import { Measure } from '../features/body/Measure.tsx'
 import { SnoreCheck } from '../features/body/SnoreCheck.tsx'
@@ -38,6 +39,7 @@ import { Evidence } from '../features/settings/Evidence.tsx'
 import { Privacy } from '../features/settings/Privacy.tsx'
 import { Settings } from '../features/settings/Settings.tsx'
 import { Stops } from '../features/stops/Stops.tsx'
+import { Day } from '../features/today/Day.tsx'
 import { Today } from '../features/today/Today.tsx'
 import { useOnline } from '../lib/online.ts'
 import { ToastProvider } from '../ui/PointsToast.tsx'
@@ -146,10 +148,14 @@ function ReadyRoutes() {
 }
 
 function ReadyScreens() {
+  // With the three lights switched on, the day's steps have a screen of their own, and Habits is "Your one change".
+  const three = appSettings.features.threeRisks
   return (
     <Routes>
       <Route element={<TabsLayout />}>
         <Route index element={<Today />} />
+        {three ? <Route path="day" element={<Day />} /> : null}
+        {three ? <Route path="change" element={<Change />} /> : null}
         {appSettings.features.stopsMap ? <Route path="stops" element={<Stops />} /> : null}
         <Route path="programs" element={<Programs />} />
         <Route path="programs/:id" element={<ProgramDetail />} />
@@ -158,7 +164,7 @@ function ReadyScreens() {
         <Route path="body/:measure" element={<Measure />} />
         <Route path="coach" element={<Coach />} />
         <Route path="more" element={<More />} />
-        <Route path="habits" element={<Habits />} />
+        <Route path="habits" element={three ? <Navigate to="/change" replace /> : <Habits />} />
         <Route path="progress" element={<Progress />} />
         {appSettings.features.lapOfAustralia ? <Route path="lap" element={<Lap />} /> : null}
         <Route path="medical" element={<Medical />} />

@@ -10,14 +10,18 @@
  *   6. A program, suggested from their week and their sleep
  *
  * With it switched off, set-up is consent, the usual week and picking a program.
+ * With the three lights switched on there is no step 6: the app starts the program that fits
+ * without asking, and the driver lands on Today, where the next check is waiting. They can
+ * swap programs any time.
  *
  * The sleep hours and the snore result are held on this screen only. They are saved in one
  * go when the driver taps Save on step 5, and dropped if the driver chooses not to save.
  */
-import { Check, Database, Download, Eye, HeartPulse, MapPin, ShieldCheck } from 'lucide-react'
+import { Database, Download, Eye, HeartPulse, MapPin, ShieldCheck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { appSettings } from '../../../app.settings.ts'
+import type { Light } from '../../../health-content/schema.ts'
 import { useAppState, useRepo } from '../../app/AppState.tsx'
 import { useConsents, useContent } from '../../app/hooks.ts'
 import type { ShiftType, SnoreOutcome } from '../../data/types.ts'
@@ -26,6 +30,7 @@ import { suggestPlan } from '../../domain/front-door.ts'
 import type { Award } from '../../domain/points.ts'
 import { toStamp } from '../../domain/times.ts'
 import { Button } from '../../ui/Button.tsx'
+import { Choice } from '../../ui/Choice.tsx'
 import { ProgressBar, Toggle } from '../../ui/Controls.tsx'
 import { useToast } from '../../ui/PointsToast.tsx'
 import { ShiftIcon } from '../../ui/ShiftIcon.tsx'
@@ -44,8 +49,8 @@ const WEEK: Record<RosterChoice, ShiftType[]> = {
 }
 
 const f = appSettings.features
-/** The steps, in order. */
-const STEPS: StepId[] = f.startingCheck ? ['consent', 'week', 'sleep', ...(f.snoreCheck ? (['snore'] as const) : []), 'report', 'plan'] : ['consent', 'week', 'plan']
+/** The steps, in order. With the three lights there is no "pick a program" step: the app starts the one that fits. */
+const STEPS: StepId[] = ['consent', 'week', ...(f.startingCheck ? (['sleep', ...(f.snoreCheck ? (['snore'] as const) : []), 'report'] as const) : []), ...(f.threeRisks ? [] : (['plan'] as const))]
 
 export function Onboarding() {
   const { t } = useTranslation()
@@ -70,6 +75,7 @@ export function Onboarding() {
   // Someone who has already agreed (for example on another phone) skips straight to the roster.
   const current: StepId = step === 'consent' && consents?.core ? 'week' : step
   const index = STEPS.indexOf(current)
+  const isLast = index === STEPS.length - 1
   const next = () => setStep(STEPS[index + 1] ?? current)
   const back = () => setStep(STEPS[index - 1] ?? current)
   const stepLabel = t('onboarding.step', { step: index + 1, total: STEPS.length })
@@ -78,7 +84,9 @@ export function Onboarding() {
 
   const sleepLight = sleepHours === null ? null : (classifySleep(content.sleep, sleepHours)?.light ?? null)
   const suggestion = f.startingCheck ? suggestPlan(frontDoor.plan, { nightRoster: roster === 'night', sleepLight }) : null
-  const suggestedId = suggestion?.programId ?? (roster === 'night' ? 'night-shift-reset' : content.programs.defaultProgramId)
+  /** The first program for a driver with this sleep light. With the starting check switched off it goes by the usual week alone. */
+  const planFor = (light: Light | null) => (f.startingCheck ? suggestPlan(frontDoor.plan, { nightRoster: roster === 'night', sleepLight: light }).programId : roster === 'night' ? 'night-shift-reset' : content.programs.defaultProgramId)
+  const suggestedId = planFor(sleepLight)
   const chosenProgram = programId ?? suggestedId
   const allPlans = suggestion ? [...content.programs.items.filter((p) => p.id === suggestedId), ...content.programs.items.filter((p) => p.id !== suggestedId)] : content.programs.items
   const plansShown = suggestion && !otherPlans ? allPlans.filter((p) => p.id === chosenProgram) : allPlans
@@ -104,21 +112,31 @@ export function Onboarding() {
     showAwards(earned)
     setSaved(true)
     setBusy(false)
-    next()
+    await advance(sleepLight)
   }
 
-  /** "Don't save": the answers are dropped on the spot, and the suggested program no longer leans on them. */
+  /** "Don't save": the answers are dropped on the spot, and the first program no longer leans on them. */
   const dropCheck = () => {
     setSleepHours(null)
     setSnore(null)
-    next()
+    void advance(null)
   }
 
-  const finish = async () => {
+  const finish = async (program: string = chosenProgram) => {
     setBusy(true)
-    await repo.setProgram(chosenProgram)
+    await repo.setProgram(program)
     await repo.saveSettings({ roster: { pattern: [...WEEK[roster ?? 'mixed']] }, onboardedAt: toStamp(repo.now()) })
     setBusy(false)
+  }
+
+  /**
+   * Moves on: to the next step, or out of set-up when this was the last one (the three lights
+   * have no "pick a program" step). "light" is the sleep light the first program may lean on:
+   * null when the driver gave no sleep, or chose not to save it.
+   */
+  const advance = async (light: Light | null) => {
+    if (isLast) await finish(planFor(light))
+    else next()
   }
 
   return (
@@ -168,7 +186,7 @@ export function Onboarding() {
             ))}
           </div>
           <div className="mt-auto pt-2">
-            <Button size="xl" full disabled={!roster} onClick={next}>
+            <Button size="xl" full disabled={!roster || busy} onClick={() => void advance(null)}>
               {t('common.continue')}
             </Button>
           </div>
@@ -233,7 +251,7 @@ export function Onboarding() {
                 <p role="status" className="text-center font-bold">
                   {t('onboarding.check.saved')}
                 </p>
-                <Button size="xl" full onClick={next}>
+                <Button size="xl" full disabled={busy} onClick={() => void advance(sleepLight)}>
                   {t('common.continue')}
                 </Button>
               </>
@@ -254,10 +272,10 @@ export function Onboarding() {
               </>
             ) : (
               <>
-                <Button size="xl" full onClick={next}>
+                <Button size="xl" full disabled={busy} onClick={() => void advance(null)}>
                   {t('common.continue')}
                 </Button>
-                <Button variant="ghost" full onClick={back}>
+                <Button variant="ghost" full disabled={busy} onClick={back}>
                   {t('common.back')}
                 </Button>
               </>
@@ -325,25 +343,3 @@ function Point({ icon, title, text }: { icon: ReactNode; title: string; text: st
   )
 }
 
-function Choice({ selected, onSelect, icon, tag, title, text, note }: { selected: boolean; onSelect: () => void; icon?: ReactNode; tag?: string; title: string; text: string; note?: string }) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onSelect}
-      className={`flex min-h-20 w-full items-center gap-4 rounded-2xl border-2 p-4 text-left ${selected ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}
-    >
-      {icon}
-      <span className="min-w-0 flex-1">
-        {tag ? <span className="block text-sm font-bold text-brand">{tag}</span> : null}
-        <span className="block text-lg font-bold">{title}</span>
-        <span className="block text-muted">{text}</span>
-        {note ? <span className="mt-1 block">{note}</span> : null}
-      </span>
-      <span aria-hidden className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 ${selected ? 'border-brand bg-brand text-on-brand' : 'border-line'}`}>
-        {selected ? <Check className="size-5" strokeWidth={3} /> : null}
-      </span>
-    </button>
-  )
-}

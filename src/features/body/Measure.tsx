@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { useRepo } from '../../app/AppState.tsx'
 import { useContent, useSettings, useToday } from '../../app/hooks.ts'
 import type { BodyEntry } from '../../data/types.ts'
@@ -45,6 +45,7 @@ export function Measure() {
   const { t, i18n } = useTranslation()
   const { measure: route } = useParams()
   const measure = measureFromRoute(route)
+  const navigate = useNavigate()
   const repo = useRepo()
   const content = useContent()
   const today = useToday()
@@ -54,6 +55,8 @@ export function Measure() {
   const all = useLiveQuery(() => repo.db.bodyEntries.toArray(), [repo])
   const [pickedRange, setRange] = useState<Range | null>(null)
   const [adding, setAdding] = useState(false)
+  /** A reading was saved on this visit. Opened from Today, the way back then becomes the main button. */
+  const [justSaved, setJustSaved] = useState(false)
   const [deleting, setDeleting] = useState<BodyEntry | null>(null)
   const [first, setFirst] = useState(0)
   const [second, setSecond] = useState(0)
@@ -119,6 +122,7 @@ export function Measure() {
       showAwards((await repo.addBodyEntry({ measure, value: Math.round(first * 10) / 10 })).earned)
     }
     setAdding(false)
+    setJustSaved(true)
   }
 
   const saveHeight = () => {
@@ -135,9 +139,21 @@ export function Measure() {
       title={title}
       back={wayBack.to}
       footer={
-        <Button size="xl" full icon={<Plus aria-hidden className="size-7" />} onClick={openAdd}>
-          {t(`body.add.${measure}`)}
-        </Button>
+        wayBack.toToday && justSaved ? (
+          // A check opened from Today, now done: the next step is back on Today.
+          <div className="flex flex-col gap-2">
+            <Button size="xl" full onClick={() => void navigate(wayBack.to)}>
+              {t('common.backToToday')}
+            </Button>
+            <Button size="md" variant="ghost" full icon={<Plus aria-hidden className="size-5" />} onClick={openAdd}>
+              {t(`body.add.${measure}`)}
+            </Button>
+          </div>
+        ) : (
+          <Button size="xl" full icon={<Plus aria-hidden className="size-7" />} onClick={openAdd}>
+            {t(`body.add.${measure}`)}
+          </Button>
+        )
       }
     >
       <Card>
@@ -219,66 +235,71 @@ export function Measure() {
         </Card>
       ) : null}
 
-      <SectionTitle>{t('body.historyTitle')}</SectionTitle>
-      <Chips
-        wrap
-        label={t('body.rangeLabel')}
-        value={range}
-        onChange={setRange}
-        options={[
-          { id: '1m', label: t('body.range.1m') },
-          { id: '3m', label: t('body.range.3m') },
-          { id: '1y', label: t('body.range.1y') },
-          { id: 'all', label: t('body.range.all') },
-        ]}
-      />
-      <Card className="mt-2">
-        {hasChart ? (
-          <LineChart
-            series={series}
-            from={from}
-            to={today}
-            label={t('body.chartLabel', { measure: title })}
-            hint={t('body.chartHint')}
-            formatValue={n}
-            formatDate={(d) => formatDate(d, locale, { day: 'numeric', month: 'short' })}
-            minSpan={CHART_MIN_SPAN[measure]}
-          />
-        ) : (
-          <p className="py-6 text-center text-muted">{t('body.noHistory')}</p>
-        )}
-        {measure === 'sleep' ? <p className="mt-2 text-sm text-muted">{content.sleep.recommended}</p> : null}
-      </Card>
-
-      <SectionTitle>{t('body.readingsTitle')}</SectionTitle>
+      {/* Nothing logged yet: no empty chart and no empty list. How to measure comes straight after. */}
       {mine.length === 0 ? (
-        <p className="text-muted">{t('body.noReadings')}</p>
+        measure === 'sleep' ? (
+          <p className="mt-3 text-sm text-muted">{content.sleep.recommended}</p>
+        ) : null
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface">
-          {mine.slice(0, 60).map((e) => {
-            const band = bandFor(e)
-            return (
-              <li key={e.id} className="flex items-center gap-3 py-2 pl-4 pr-2">
-                <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-bold">
-                    {valueOf(e)} <span className="text-sm font-normal text-muted">{unit}</span>
+        <>
+          <SectionTitle>{t('body.historyTitle')}</SectionTitle>
+          <Chips
+            wrap
+            label={t('body.rangeLabel')}
+            value={range}
+            onChange={setRange}
+            options={[
+              { id: '1m', label: t('body.range.1m') },
+              { id: '3m', label: t('body.range.3m') },
+              { id: '1y', label: t('body.range.1y') },
+              { id: 'all', label: t('body.range.all') },
+            ]}
+          />
+          <Card className="mt-2">
+            {hasChart ? (
+              <LineChart
+                series={series}
+                from={from}
+                to={today}
+                label={t('body.chartLabel', { measure: title })}
+                hint={t('body.chartHint')}
+                formatValue={n}
+                formatDate={(d) => formatDate(d, locale, { day: 'numeric', month: 'short' })}
+                minSpan={CHART_MIN_SPAN[measure]}
+              />
+            ) : (
+              <p className="py-6 text-center text-muted">{t('body.noHistory')}</p>
+            )}
+            {measure === 'sleep' ? <p className="mt-2 text-sm text-muted">{content.sleep.recommended}</p> : null}
+          </Card>
+
+          <SectionTitle>{t('body.readingsTitle')}</SectionTitle>
+          <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface">
+            {mine.slice(0, 60).map((e) => {
+              const band = bandFor(e)
+              return (
+                <li key={e.id} className="flex items-center gap-3 py-2 pl-4 pr-2">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-lg font-bold">
+                      {valueOf(e)} <span className="text-sm font-normal text-muted">{unit}</span>
+                    </span>
+                    <span className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
+                      {formatDate(e.localDate, locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                      {band ? (
+                        <span className="flex items-center gap-1">
+                          <Dot light={band.light} /> {band.title}
+                        </span>
+                      ) : null}
+                    </span>
                   </span>
-                  <span className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
-                    {formatDate(e.localDate, locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
-                    {band ? (
-                      <span className="flex items-center gap-1">
-                        <Dot light={band.light} /> {band.title}
-                      </span>
-                    ) : null}
-                  </span>
-                </span>
-                <button type="button" aria-label={t('body.deleteReading')} onClick={() => setDeleting(e)} className="flex size-12 shrink-0 items-center justify-center rounded-full text-muted active:bg-raised">
-                  <Trash2 aria-hidden className="size-6" />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+                  <button type="button" aria-label={t('body.deleteReading')} onClick={() => setDeleting(e)} className="flex size-12 shrink-0 items-center justify-center rounded-full text-muted active:bg-raised">
+                    <Trash2 aria-hidden className="size-6" />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </>
       )}
 
       {howTo.length > 0 ? (

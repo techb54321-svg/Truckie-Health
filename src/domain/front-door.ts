@@ -1,5 +1,6 @@
 /**
- * The front door: the two goal lights, the starting checks and the first program.
+ * The front door: the three lights (Sleep, Diabetes risk, Blood pressure), the first checks
+ * and the first program.
  *
  * The groups, the order and the rules are health content (health-content/front-door.ts).
  * This file only applies them. Pure functions: nothing here is saved or sent.
@@ -15,7 +16,7 @@ import { checkNotNowKey } from './today-plan.ts'
 type Rules = Content['frontDoor']
 export type Goal = Rules['goals'][number]
 export type GoalId = Goal['id']
-/** A number or check that belongs to a goal: sleep hours, the snore check, waist and so on. */
+/** A number or check that belongs to a light: sleep hours, the snore check, waist and so on. */
 export type MemberId = Goal['members'][number]
 export type StartingId = Rules['starting']['order'][number]
 
@@ -92,7 +93,6 @@ export function startingDone(saved: { entries: readonly Pick<BodyEntry, 'measure
   if (logged('sleep')) done.push('sleep')
   if (saved.snoreChecks.some((r) => !r.deleted)) done.push('snore')
   if (saved.risks.some((r) => !r.deleted)) done.push('diabetes')
-  if (logged('waist')) done.push('waist')
   if (logged('bp')) done.push('bp')
   return done
 }

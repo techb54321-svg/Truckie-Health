@@ -1,12 +1,15 @@
 /**
  * Steps 1 and 2 of the day and the lap of Australia, in a real phone browser:
- * one run from the main button on the Today screen to the truck moving along the lap.
+ * one run from the main button on the day's list to the truck moving along the lap.
  * Then the moving pictures that go with each move of a routine.
+ *
+ * With the three lights switched on, the day's list is one tap from Today, under "More for
+ * today", and the guided steps come back to it. With them off the list is on Today itself.
  */
 import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { answerMoment, checkinChip, DAY_STEPS, dayCount, enterDemo, goTo, mainButtons, nextStepCard, openCheckin, pointsFor, pointsOnToday, stepName, todayHeading, todayTasks, words } from './helpers.ts'
+import { answerMoment, backToToday, checkinChip, DAY_STEPS, dayCount, dayCountWords, dayListHeading, enterDemo, goTo, mainButtons, moreForToday, nextStepCard, openCheckin, openDay, pointsFor, pointsOnToday, stepName, todayTasks, words } from './helpers.ts'
 
 const areaName = (area: string) => content.areas.items.find((a) => a.id === area)!.name
 const question = (area: string) => content.checkins.items.find((i) => i.area === area)!.question
@@ -18,7 +21,7 @@ async function answerMiddle(page: Page, area: string): Promise<void> {
   await expect(checkinChip(page, areaName(area))).toHaveAccessibleName(words('today.checkin.chip', { area: areaName(area), answer: said }))
 }
 
-/** "Step 1 of 5": the line at the top of a guided step. It uses the same numbers as the Today screen. */
+/** "Step 1 of 5": the line at the top of a guided step. It uses the same numbers as the day's list. */
 const stepLine = (page: Page, step: number) => page.getByText(words('pitstop.step', { step, total: DAY_STEPS }), { exact: true })
 
 test.describe('The check-in and the stretch', () => {
@@ -28,8 +31,9 @@ test.describe('The check-in and the stretch', () => {
     await enterDemo(page)
   })
 
-  test('goes from the check-in to a stretch, ticks both off on Today, then moves the truck along the lap', async ({ page }) => {
+  test('goes from the check-in to a stretch, ticks both off on the day\'s list, then moves the truck along the lap', async ({ page }) => {
     const before = await pointsOnToday(page)
+    await openDay(page)
     // One count for the day. The demo driver has ticked one small thing already.
     await expect(dayCount(page, 1)).toBeVisible()
     // Step 1 is opened up, and its button is the only main button on the screen.
@@ -71,20 +75,25 @@ test.describe('The check-in and the stretch', () => {
     await expect(page.locator('main p').filter({ hasText: words('points.toast', { points: earned }) })).toBeVisible()
     await expect(page.getByText(words('pitstop.done.moved', { km: earned * appSettings.lap.kmPerPoint }))).toBeVisible()
 
+    // The finish screen leads back to the day's list, where both steps are ticked off and the one count has moved on.
     await page.getByRole('button', { name: words('pitstop.done.backToToday') }).click()
-    await expect(todayHeading(page)).toBeVisible()
-    await expect.poll(() => pointsOnToday(page)).toBe(before + earned)
-    // Both steps are ticked off on Today, and the one count has moved on.
+    await expect(dayListHeading(page)).toBeVisible()
     await expect(page.getByRole('button', { name: stepName('checkin', true), exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: stepName('stretch', true), exact: true })).toBeVisible()
     await expect(dayCount(page, 3)).toBeVisible()
-    await expect(mainButtons(page)).toHaveCount(1)
+    // With both guided steps done, what is left on the list is ticks, so the list has no main button.
+    // (With the three lights switched off the list is on Today, and the one other thing Today offers takes the main button.)
+    await expect(mainButtons(page)).toHaveCount(appSettings.features.threeRisks ? 0 : 1)
 
     // The small things are ticked with one tap each.
     await todayTasks(page).and(page.locator('[aria-pressed="false"]')).first().click()
     await expect(dayCount(page, 4)).toBeVisible()
+
+    // On Today, the points for all of it are in.
+    await backToToday(page)
     const total = before + earned + pointsFor('task')
     await expect.poll(() => pointsOnToday(page)).toBe(total)
+    if (appSettings.features.threeRisks) await expect(moreForToday(page)).toContainText(dayCountWords(4))
 
     // The lap screen has the truck that many kilometres further on.
     await goTo(page, '/lap')
@@ -109,9 +118,9 @@ test.describe('The check-in and the stretch', () => {
     await expect(page.getByText(content.routines.items.find((r) => r.id === rule.routine)!.name)).toBeVisible()
     await expect(page.getByRole('button', { name: words('pitstop.move.swap') })).toHaveCount(0)
 
-    // "Not now" goes straight back to Today. The check-in is done, so the stretch is the step opened up.
+    // "Not now" goes straight back to the day's list. The check-in is done, so the stretch is the step opened up.
     await page.getByRole('button', { name: words('pitstop.move.skip') }).click()
-    await expect(todayHeading(page)).toBeVisible()
+    await expect(dayListHeading(page)).toBeVisible()
     await expect(nextStepCard(page, 'stretch')).toBeVisible()
     await expect(page.getByRole('button', { name: stepName('checkin', true), exact: true })).toBeVisible()
   })

@@ -24,7 +24,8 @@ import { words, wordsAnywhere } from './words.ts'
 
 vi.mock('../../app.settings.ts', async (importOriginal) => {
   const real = await importOriginal<typeof Settings>()
-  const off = { snoreCheck: false, gpList: false, longHaul: false, evidencePage: false, phoneCoaching: false }
+  // The three lights are off too: these tests look at the day's list on Today.
+  const off = { snoreCheck: false, gpList: false, longHaul: false, evidencePage: false, phoneCoaching: false, threeRisks: false }
   return { ...real, appSettings: { ...real.appSettings, features: { ...real.appSettings.features, ...off } } }
 })
 
@@ -176,7 +177,8 @@ describe('With everything added after the evidence review switched off', () => {
 
   it('sends the address of a switched-off screen back to Today', async () => {
     await openDemo()
-    for (const path of ['/snore-check', '/gp-list', '/phone-coaching', '/settings/evidence']) {
+    // "/day" and "/change" are screens of the three lights, which are switched off here too.
+    for (const path of ['/snore-check', '/gp-list', '/phone-coaching', '/settings/evidence', '/day', '/change']) {
       // Start from another screen each time, so landing on Today means the app sent us there.
       act(() => goTo('/more'))
       await screen.findByRole('heading', { level: 1, name: words('more.title') })
@@ -187,6 +189,8 @@ describe('With everything added after the evidence review switched off', () => {
       expect(screen.queryByRole('heading', { level: 1, name: words('gp.title') })).toBeNull()
       expect(screen.queryByRole('heading', { level: 1, name: words('more.phoneCoaching.title') })).toBeNull()
       expect(screen.queryByRole('heading', { level: 1, name: content.evidence.title })).toBeNull()
+      expect(screen.queryByRole('heading', { level: 1, name: content.oneChange.title })).toBeNull()
+      expect(screen.queryByRole('heading', { level: 1, name: words('today.three.more.title') })).toBeNull()
     }
   })
 })

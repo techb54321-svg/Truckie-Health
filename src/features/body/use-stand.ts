@@ -1,5 +1,5 @@
 /**
- * Where the driver stands on the two goals (Sleep, and Waist and heart), for the Today screen
+ * Where the driver stands on the three lights (Sleep, Diabetes risk and Blood pressure), for the Today screen
  * and Body check. It adds nothing new: it reads the lights the app already shows and groups
  * them the way health-content/front-door.ts says.
  */

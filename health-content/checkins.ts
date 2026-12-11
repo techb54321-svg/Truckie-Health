@@ -9,7 +9,7 @@ import { S } from './sources.ts'
 const meta: ContentMeta = {
   id: 'checkins',
   title: 'Daily check-in questions',
-  usedFor: 'Step 1 of the day on the Today screen ("Check in"): the five one-tap questions, and what is shown after a "rough" answer.',
+  usedFor: 'Step 1 of the day\'s steps ("Check in"), under "More for today" on the Today screen: the five one-tap questions, and what is shown after a "rough" answer.',
   review: 'needs-clinical-review',
   reviewNote: [
     'The questions and answers are our own wording.',

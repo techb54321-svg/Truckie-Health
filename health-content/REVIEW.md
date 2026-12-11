@@ -2,7 +2,7 @@
 
 **Do not type on this page.** A script makes it from the files in the `health-content` folder, so anything typed here is lost the next time it is made. To change the content, see [README.md](README.md).
 
-**Where things stand:** 0 of 25 sections are marked "Clinically reviewed". 25 still need clinical review.
+**Where things stand:** 0 of 26 sections are marked "Clinically reviewed". 26 still need clinical review.
 
 ## How to review
 
@@ -22,7 +22,7 @@ This sheet shows everything in the `health-content` folder: every health number,
 | Not opened | Written from general knowledge. The page was not read. Treat it as unconfirmed. |
 | Placeholder | Made up for the demo. Not from a source. |
 
-The sources were looked at between 9 December 2026 and 10 December 2026. Web pages change, so check again before launch.
+The sources were looked at between 9 December 2026 and 11 December 2026. Web pages change, so check again before launch.
 
 ### How to read the tables
 
@@ -56,7 +56,7 @@ The sources were looked at between 9 December 2026 and 10 December 2026. Web pag
 | [10. Driver medical reminder and checklist](#10-driver-medical-reminder-and-checklist) | `health-content/medical.ts` | Needs clinical review | 1 | 2 | 0 | 1 |
 | [11. Shift tips: meal timing and sleep](#11-shift-tips-meal-timing-and-sleep) | `health-content/shift-tips.ts` | Needs clinical review | 12 | 1 | 0 | 1 |
 | [12. Daily tasks](#12-daily-tasks) | `health-content/tasks.ts` | Needs clinical review | 13 | 2 | 0 | 1 |
-| [13. Habits](#13-habits) | `health-content/habits.ts` | Needs clinical review | 5 | 0 | 0 | 1 |
+| [13. Habits](#13-habits) | `health-content/habits.ts` | Needs clinical review | 10 | 0 | 0 | 1 |
 | [14. 5-minute routines](#14-5-minute-routines) | `health-content/routines.ts` | Needs clinical review | 6 | 0 | 0 | 1 |
 | [15. Drawings for the 5-minute routines](#15-drawings-for-the-5-minute-routines) | `health-content/routine-pictures.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
 | [16. Guided stretch (pit stop)](#16-guided-stretch-pit-stop) | `health-content/pit-stop.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
@@ -65,16 +65,17 @@ The sources were looked at between 9 December 2026 and 10 December 2026. Web pag
 | [19. The five health areas](#19-the-five-health-areas) | `health-content/areas.ts` | Needs clinical review | 0 | 0 | 0 | 1 |
 | [20. Snore check: signs of sleep apnoea](#20-snore-check-signs-of-sleep-apnoea) | `health-content/snore-check.ts` | Needs clinical review | 9 | 1 | 0 | 1 |
 | [21. GP list: follow-up after a red light](#21-gp-list-follow-up-after-a-red-light) | `health-content/follow-up.ts` | Needs clinical review | 3 | 0 | 0 | 1 |
-| [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | `health-content/long-haul.ts` | Needs clinical review | 4 | 0 | 0 | 1 |
+| [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | `health-content/long-haul.ts` | Needs clinical review | 5 | 0 | 0 | 1 |
 | [23. Free phone coaching services](#23-free-phone-coaching-services) | `health-content/phone-coaching.ts` | Needs clinical review | 6 | 0 | 0 | 0 |
-| [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | `health-content/evidence.ts` | Needs clinical review | 17 | 0 | 0 | 0 |
-| [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | `health-content/front-door.ts` | Needs clinical review | 9 | 0 | 0 | 1 |
+| [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | `health-content/evidence.ts` | Needs clinical review | 18 | 0 | 0 | 0 |
+| [25. Front door: the three lights, the first checks and the first program](#25-front-door-the-three-lights-the-first-checks-and-the-first-program) | `health-content/front-door.ts` | Needs clinical review | 13 | 0 | 0 | 1 |
+| [26. One change a week: which habit for which light](#26-one-change-a-week-which-habit-for-which-light) | `health-content/one-change.ts` | Needs clinical review | 13 | 0 | 0 | 1 |
 
-Counting each source once, 82 sources are used. Opened and read: 72. Search summary only: 9. Not opened: 0. Placeholder: 1. The full list is at the end of this sheet.
+Counting each source once, 86 sources are used. Opened and read: 76. Search summary only: 9. Not opened: 0. Placeholder: 1. The full list is at the end of this sheet.
 
 ## Questions for the reviewer
 
-73 points need a decision or a check. Each one is repeated in its own section.
+83 points need a decision or a check. Each one is repeated in its own section.
 
 | # | Section | Kind | Question |
 | --- | --- | --- | --- |
@@ -129,8 +130,8 @@ Counting each source once, 82 sources are used. Opened and read: 72. Search summ
 | 49 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 1 (first week):** the goal is to show up on 5 of the first 7 days. Any one thing counts (a check-in, a task, a routine). Is 5 of 7 the right goal? |
 | 50 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 2 (welcome back):** shown after 3 days away. It never mentions what was missed. Is the wording right? |
 | 51 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 3 (monthly service):** the app suggests logging blood pressure, waist and weight every 28 days. Is that the right gap for each? Sleep is left out because it is logged day by day. |
-| 52 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 4 (no machine):** the note for drivers with no blood pressure machine says some pharmacies can check it. Is that right to say, and is there a better pointer? |
-| 53 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 5 (order):** the Today screen offers one other thing at a time, in this order: a GP reminder, then the next check (the starting checks, then the yearly snore check, and after the first week the yearly diabetes risk check and the monthly service, one number at a time). While a GP reminder is on show, the checks wait behind it. A "See your GP" reminder sits under the day's steps, so on a phone the driver has to scroll to see it. "See a doctor today" sits above the steps and cannot be put off. Is that the right order, and should a "See your GP" reminder sit above the steps as well? |
+| 52 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 4 (no machine):** the note for drivers with no blood pressure machine says some pharmacies can check it. The Heart Foundation says blood pressure can be measured by a doctor, a nurse, a pharmacist, or at home with a validated monitor. The same note now shows on the first blood pressure check on the Today screen. Is "some pharmacies can check it for you" fair, and is there a better pointer for drivers? |
+| 53 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 5 (order):** with the three lights switched on, the Today screen gives its one main button to the first of these that applies: "See a doctor today" (above everything, and it cannot be put off) or "See your GP soon"; the first checks, one at a time; a routine "See your GP" reminder; the driver's one change for the week; then a check that is due again (the yearly snore check, and after the first week the yearly diabetes risk check and the monthly service, one number at a time). A check that is due again waits as one quiet row until today's change is ticked, and then opens into a card with the main button. Is that the right order? (Where a "See your GP" reminder sits is asked in the front door section.) |
 | 54 | [22. Long haul: first week, welcome back and regular checks](#22-long-haul-first-week-welcome-back-and-regular-checks) | Decision needed | **DECIDE 6 (reminders):** there are no phone notifications. Drivers in one study wanted more frequent contact. Should the app offer one opt-in reminder a day, sent only at a time the driver picks? |
 | 55 | [23. Free phone coaching services](#23-free-phone-coaching-services) | Check word for word | **CHECK WORD FOR WORD:** every phone number and every "who it is for" line against the service's own website again before launch, and at every content review. Services change. |
 | 56 | [23. Free phone coaching services](#23-free-phone-coaching-services) | Decision needed | **DECIDE 1 (who it is for):** each service has its own rules on who can join (age, weight, a risk score, health conditions). The app keeps each to one short line and says "Ring and ask". Is that enough? |
@@ -143,14 +144,24 @@ Counting each source once, 82 sources are used. Opened and read: 72. Search summ
 | 63 | [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | Decision needed | **DECIDE 2 (crash figure):** the "five times" figure comes from one United States trucking company where treatment was mandated by the employer, and drivers who did not use it left or were let go. It is a look back at records, not a trial. Is it fair to show drivers? |
 | 64 | [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | Decision needed | **DECIDE 3 (the gaps list):** "What nobody knows yet" is our own reading of the studies. Please correct it. |
 | 65 | [24. Why it is built this way: what the studies found](#24-why-it-is-built-this-way-what-the-studies-found) | Decision needed | **DECIDE 4 (who sees this page):** it sits under Settings where any driver can read it. Should it be there, or only in material for fleets and coaches? |
-| 66 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 1 (two groups):** Body check, the first "Where you stand" screen and one row on Today show two groups, each with a light. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right? |
-| 67 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 2 (worst light wins):** each group shows the worst light of the numbers in it, with the words "Good", "Keep an eye on it" or "Act on this", and how many are not checked yet. It is not a score. Is a roll-up light like this safe to show? |
-| 68 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 3 (starting checks):** the five starting checks, in order, are sleep hours, the snore check, the diabetes risk check, waist and blood pressure. The ones that need no gear come first. Weight is left out because few drivers have scales on the road. Is that the right list and order? |
-| 69 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 4 (one-tap sleep):** sleep is logged in whole hours with one tap, from "3 or less" (saved as 3) to "10 or more" (saved as 10). Body check still takes half hours. Is a rough whole number good enough for the sleep light? |
-| 70 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 5 (a light from one sleep):** the first "Where you stand" screen gives a sleep light from a single sleep, using the same cut-offs as the 7-day average, and says so. Under a red light it shows the heading ("Well short on sleep") but not the "See your GP" card, because the advice for that light is to see a GP if poor sleep keeps up for a few weeks. Under 5 hours it shows the "Sleepy? Stop and rest" card. The Sleep screen under Body check shows the full advice and the "See your GP" card, as it did before, and with one-tap logging more drivers will see that on their first day. Short sleep is still not put on the GP list. Is that right, or should the app wait for more sleeps before it shows a light? |
-| 71 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 6 (first program):** the app suggests "Night shift reset" to drivers who work nights, "Sleep first" when the sleep light is red, and "Kickstart" to everyone else. The driver can pick any program. Should waist or blood pressure steer the first program too? |
-| 72 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 7 (tired right now):** the "Tired right now?" help repeats what the tips already say: stop and rest, a 15 to 20 minute nap, walk around before driving again, and the snore check if it happens a lot. It says nothing about caffeine. Is anything missing or wrong? |
-| 73 | [25. Front door: the two goals, the starting checks and the first program](#25-front-door-the-two-goals-the-starting-checks-and-the-first-program) | Decision needed | **DECIDE 8 (the headline):** the welcome screen says "Sleep better. Feel better. Stay on the road." and "Helps you sleep better and look after your waist, blood pressure and diabetes risk." Are those fair for an app that gives general wellbeing information only? (The headline is in app.settings.ts.) |
+| 66 | [25. Front door: the three lights, the first checks and the first program](#25-front-door-the-three-lights-the-first-checks-and-the-first-program) | Decision needed | **DECIDE 1 (three groups):** Body check, the first "Where you stand" screen and the Today screen show three groups, each with a light. "Sleep" covers sleep hours and the snore check. "Diabetes risk" covers the diabetes risk check, waist and weight. "Blood pressure" is blood pressure on its own. Is that the right way to group them, and are the names right? In particular: waist and weight sit under "Diabetes risk", so a red waist turns that light red even when the risk check itself came out low. Is that right? |
+| 67 | [25. Front door: the three lights, the first checks and the first program](#25-front-door-the-three-lights-the-first-checks-and-the-first-program) | Decision needed | **DECIDE 2 (worst light wins):** each group shows the worst light of the numbers in it, with the words "Good", "Keep an eye on it" or "Act on this". It is not a score. Is a roll-up light like this safe to show? |
+| 68 | [25. Front door: the three lights, the first checks and the first program](#25-front-door-the-three-lights-the-first-checks-and-the-first-program) | Decision needed | **DECIDE 3 (the three checks):** the first checks, in order, are sleep (hours, then the snore check), the diabetes risk check and blood pressure. The ones that need no gear come first. Waist is no longer one of the first checks: the diabetes risk check asks for a waist size range, and the monthly service asks for a measured waist later. Weight is left out because few drivers have scales on the road. Is that the right list and order? |
+| 69 | [25. Front door: the three lights, the first checks and the first program](#25-front-door-the-three-lights-the-first-checks-and-the-first-program) | Decision needed | **DECIDE 4 (one-tap sleep):** sleep is logged in whole hours with one tap, from "3 or less" (saved as 3) to "10 or more" (saved as 10). Body check still takes half hours. Is a rough whole number good enough for the sleep light? |
+| 70 | [25. Front door: the three lights, the first checks and the first program](#25-front-door-the-three-lights-the-first-checks-and-the-first-program) | Decision needed | **DECIDE 5 (a light from one sleep):** the first "Where you stand" screen gives a sleep light from a single sleep, using the same cut-offs as the 7-day average, and says so. Under a red light it shows the heading ("Well short on sleep") but not the "See your GP" card, because the advice for that light is to see a GP if poor sleep keeps up for a few weeks. Under 5 hours it shows the "Sleepy? Stop and rest" card. The Sleep screen under Body check shows the full advice and the "See your GP" card, as it did before. Short sleep is still not put on the GP list. Is that right, or should the app wait for more sleeps before it shows a light? |
+| 71 | [25. Front door: the three lights, the first checks and the first program](#25-front-door-the-three-lights-the-first-checks-and-the-first-program) | Decision needed | **DECIDE 6 (first program):** with the three lights switched on, set-up no longer asks the driver to pick a program. The app starts one quietly, by the same rules as before ("Night shift reset" for drivers who work nights, "Sleep first" when the sleep light is red, "Kickstart" for everyone else), and the driver can swap it under Programs. Is that right, and should blood pressure or diabetes risk steer the first program too? |
+| 72 | [25. Front door: the three lights, the first checks and the first program](#25-front-door-the-three-lights-the-first-checks-and-the-first-program) | Decision needed | **DECIDE 7 (tired right now):** the "Tired right now?" help repeats what the tips already say: stop and rest, a 15 to 20 minute nap, walk around before driving again, and the snore check if it happens a lot. It says nothing about caffeine. Is anything missing or wrong? |
+| 73 | [25. Front door: the three lights, the first checks and the first program](#25-front-door-the-three-lights-the-first-checks-and-the-first-program) | Decision needed | **DECIDE 8 (the headline):** the welcome screen says "Sleep better. Feel better. Stay on the road." and "Know where you stand on sleep, diabetes risk and blood pressure. Then change one small thing at a time." Are those fair for an app that gives general wellbeing information only? (The headline is in app.settings.ts.) |
+| 74 | [25. Front door: the three lights, the first checks and the first program](#25-front-door-the-three-lights-the-first-checks-and-the-first-program) | Decision needed | **DECIDE 9 (where a GP reminder sits):** "See a doctor today" sits above everything on the Today screen and cannot be put off. Any other GP reminder sits straight under the three lights, on the first screenful. "See your GP soon" takes the main button at once, ahead of any check still to do. A routine "See your GP" waits its turn: while one of the first checks is still to do, that check holds the main button and the reminder is an amber row. Once the checks are done or put off, the reminder is the main card. Is that the right order, or should a routine "See your GP" reminder come before the remaining checks too? |
+| 75 | [25. Front door: the three lights, the first checks and the first program](#25-front-door-the-three-lights-the-first-checks-and-the-first-program) | Decision needed | **DECIDE 10 (the times):** "about 2 minutes" for the sleep check, "about 3 minutes" for the diabetes risk check, "about 1 minute" for a blood pressure reading and "about six minutes in total" are our own estimates. They have not been timed with drivers. |
+| 76 | [26. One change a week: which habit for which light](#26-one-change-a-week-which-habit-for-which-light) | Check word for word | **CHECK WORD FOR WORD:** each "why" line against its source. Sleep: the Sleep Health Foundation caffeine page and healthdirect's sleep page. Diabetes risk: healthdirect's type 2 diabetes page (a healthy weight, regular physical activity and eating healthily can prevent or delay it). Blood pressure: the Heart Foundation's blood pressure, salt and alcohol pages and healthdirect's salt page. |
+| 77 | [26. One change a week: which habit for which light](#26-one-change-a-week-which-habit-for-which-light) | Decision needed | **DECIDE 1 (which habit for which light):** Sleep has "No caffeine 6 hours before sleep", "Dark, cool place to sleep" and "Screens off 30 minutes before sleep". Diabetes risk has "No sugary drinks today", "10-minute walk at a stop" and "Fruit or veg with a meal". Blood pressure has "No salt added to my food today", "10-minute walk at a stop" and "No alcohol today". Are these the right three for each light, in the right order (the first one is the one the app suggests)? |
+| 78 | [26. One change a week: which habit for which light](#26-one-change-a-week-which-habit-for-which-light) | Decision needed | **DECIDE 2 (salt):** "No salt added to my food today" deals with only part of the salt a driver eats. Both salt pages say most salt comes from processed, packaged and takeaway food. Is "no salt added" the right salt habit for drivers, or should it be about takeaway and packaged food? |
+| 79 | [26. One change a week: which habit for which light](#26-one-change-a-week-which-habit-for-which-light) | Decision needed | **DECIDE 3 (alcohol):** "No alcohol today" is offered for the blood pressure light, with the line "Drink heavily most days? Talk to your GP before you cut right back." That line of care is our own. It is not from a source that was opened. Is the habit safe to offer to every driver, and is the line right? The app gives no number of drinks here. |
+| 80 | [26. One change a week: which habit for which light](#26-one-change-a-week-which-habit-for-which-light) | Decision needed | **DECIDE 4 (sugary drinks):** the two diabetes pages do not name sugary drinks. "No sugary drinks today" is offered for the diabetes risk light because both pages say healthy eating and a healthy weight lower the risk, and the Heart Foundation's drinks page says water is the best drink. Is that fair? |
+| 81 | [26. One change a week: which habit for which light](#26-one-change-a-week-which-habit-for-which-light) | Decision needed | **DECIDE 5 (screens):** "Time away from the screen helps you wind down before sleep" is our own wording. The 30 minutes is our own number too (see the Habits section). |
+| 82 | [26. One change a week: which habit for which light](#26-one-change-a-week-which-habit-for-which-light) | Decision needed | **DECIDE 6 (which light first):** the app suggests a change for a red light first, then an amber one. When two lights are the same colour it goes in the order Sleep, Diabetes risk, Blood pressure. The driver can pick any habit, for any light. Is that the right order? |
+| 83 | [26. One change a week: which habit for which light](#26-one-change-a-week-which-habit-for-which-light) | Decision needed | **DECIDE 7 (a week at a time):** after 7 days the card asks "Keep going, or try another?" and shows how many days were ticked. It never calls a week a failure. Seven days is our own choice. Is a week the right length? |
 
 ### Sources that need a second look
 
@@ -396,7 +407,7 @@ The same checks as the computer reads them (for the developer):
 - **[Blood pressure monitoring at home](https://www.healthdirect.gov.au/procedures/diagnostic-tests-and-scans/blood-pressure-monitoring-at-home).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Dec 2024.
   - Note: CONFLICT. This page uses 140/90 for home readings. The 2016 guideline uses 135/85 for home readings. A clinician needs to pick which one the app follows.
 - **[Blood pressure and heart health](https://www.heartfoundation.org.au/your-heart/blood-pressure-and-your-heart).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
-  - Note: Calls under 120/80 normal. healthdirect calls under 130/85 healthy. Both call 140/90 and above high.
+  - Note: Calls under 120/80 normal. healthdirect calls under 130/85 healthy. Both call 140/90 and above high. Read again on 11 December 2026: it says blood pressure can be measured by a doctor, a nurse, a pharmacist, or at home with a validated monitor; that a diet high in salt can lead to higher blood pressure; that drinking alcohol can raise blood pressure; and to get 30 minutes of physical activity on most days.
 - **[Hypertension clinical information and guidelines](https://www.heartfoundation.org.au/for-professionals/hypertension).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 12 Oct 2026.
   - Note: ABOUT TO CHANGE. Only the banner could be read, and it says new guidelines are coming soon. A new guideline may change the categories. Check this page before launch and at every content review.
 - **[High blood pressure](https://healthywa.health.wa.gov.au/Articles/F_I/High-blood-pressure).** WA Department of Health (HealthyWA). Search summary only, seen on 9 December 2026. The page itself was not opened.
@@ -618,6 +629,7 @@ When a single logged sleep is under 5 hours, the "Sleepy? Stop and rest" card is
 - **[Diabetes screening tests](https://www.healthdirect.gov.au/procedures/health-screenings/diabetes-screening-tests).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Aug 2026.
   - Note: Confirms that a score of 12 or more is high, and that the tool looks at the chance of type 2 diabetes in the next 5 years.
 - **[Pre-diabetes](https://www.healthdirect.gov.au/conditions/metabolic-diseases/pre-diabetes).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Oct 2024.
+  - Note: Read again on 11 December 2026: for people told they have pre-diabetes it lists three things to do (eat a balanced diet, do more physical activity, lose weight if overweight). It does not mention sugary drinks.
 
 ### What the app shows
 
@@ -852,7 +864,7 @@ Shown in demo mode for any other question:
 ## 9. Daily check-in questions
 
 - **File:** `health-content/checkins.ts`
-- **Used for:** Step 1 of the day on the Today screen ("Check in"): the five one-tap questions, and what is shown after a "rough" answer.
+- **Used for:** Step 1 of the day's steps ("Check in"), under "More for today" on the Today screen: the five one-tap questions, and what is shown after a "rough" answer.
 - **Status:** Needs clinical review
 - **Fingerprint:** `d28308b8` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
@@ -896,7 +908,7 @@ One question for each area, with three big buttons. The first answer is the "rou
 - **DECIDE:** the national standard could not be opened, so the checklist was written from memory. Is every item right, and is anything missing? Check it against the current Assessing Fitness to Drive book and with a GP who does commercial driver medicals.
 - The app never says how often a medical is due, because that depends on the state, licence, age and accreditation scheme: the driver types in their own date.
 - The countdown colours (amber at 60 days, red at 14 days) are our own choice.
-- Once the countdown is amber, red or overdue it shows as one row on the Today screen, under the day's steps, every day until the driver puts in a new date. It cannot be put off, and no other reminder hides it.
+- Once the countdown is amber, red or overdue it shows as one row on the Today screen, every day until the driver puts in a new date. It cannot be put off, and no other reminder hides it.
 
 ### Sources
 
@@ -1058,7 +1070,7 @@ The driver types in their own due date. The countdown turns amber within 60 days
 ## 12. Daily tasks
 
 - **File:** `health-content/tasks.ts`
-- **Used for:** The three small tasks at the end of the day's steps on the Today screen.
+- **Used for:** The three small tasks at the end of the day's steps, under "More for today" on the Today screen.
 - **Status:** Needs clinical review
 - **Fingerprint:** `706f232a` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
@@ -1101,7 +1113,7 @@ The driver types in their own due date. The countdown turns amber within 60 days
 
 ### What the app shows
 
-50 tasks. The Today screen shows three a day, picked from the driver's program to suit the day's shift. Every task is something to do when parked.
+50 tasks. The day's steps show three a day, picked from the driver's program to suit the day's shift. Every task is something to do when parked.
 
 #### Eat (14 tasks)
 
@@ -1181,14 +1193,15 @@ The driver types in their own due date. The countdown turns amber within 60 days
 ## 13. Habits
 
 - **File:** `health-content/habits.ts`
-- **Used for:** The list of daily habits a driver can choose from.
+- **Used for:** The list of daily habits a driver can choose from. With the three lights switched on, the driver has one at a time ("your one change this week"), ticked with one tap on the Today screen.
 - **Status:** Needs clinical review
-- **Fingerprint:** `8cd3b5e7` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+- **Fingerprint:** `b251d8ff` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
 - Placeholder list in our own words. Check each habit is sensible and safe for drivers.
 - Two numbers are our own choice: "screens off 30 minutes before sleep" is not from a source, and "no caffeine 6 hours before sleep" is one number picked from the 3 to 7 hours the sources give.
+- ADDED with the three lights: "No salt added to my food today" and "No alcohol today". Both are there for the blood pressure light. The Heart Foundation and healthdirect both say too much salt can raise blood pressure and both suggest not adding salt at the table. The Heart Foundation says drinking alcohol can raise blood pressure. The questions about them are in the "one change" section.
 
 ### Sources
 
@@ -1199,28 +1212,41 @@ The driver types in their own due date. The countdown turns amber within 60 days
 - **[The best (and worst) drinks for heart health](https://www.heartfoundation.org.au/healthy-living/healthy-eating/heart-healthy-drinks).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
 - **[Balanced diet](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/balanced-diet).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Jan 2025.
 - **[How to start exercising](https://www.healthdirect.gov.au/healthy-living/physical-activity/tips-for-getting-active).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Jul 2025.
+- **[Salt and heart health](https://www.heartfoundation.org.au/healthy-living/healthy-eating/salt-and-heart-health).** National Heart Foundation of Australia. Opened and read on 11 December 2026. The page's own date: updated 19 May 2025.
+  - Note: Read through a page-reading tool on 11 December 2026. Only words that were in the page text it returned are used. Says eating too much salt can raise blood pressure, and that adults should eat no more than 5 grams of salt a day (about one teaspoon). Its tips include not adding salt at the table and choosing low-salt products. It also says around 75 to 80% of the salt we eat comes from processed and packaged foods, so "no salt added" deals with only part of it.
+- **[Salt and sodium](https://www.healthdirect.gov.au/salt).** healthdirect (Healthdirect Australia). Opened and read on 11 December 2026. The page's own date: reviewed Oct 2025.
+  - Note: Read through a page-reading tool on 11 December 2026. Only words that were in the page text it returned are used. Says too much salt can increase the risk of health problems such as high blood pressure, and gives the same limit (about 5 grams of salt, or 1 teaspoon, a day). Its tips include: avoid adding salt at the table or while cooking, check food labels, and cook your own food as often as possible instead of eating takeaway and pre-packaged foods. It says most salt in the average Australian diet comes from processed foods.
+- **[Blood pressure and heart health](https://www.heartfoundation.org.au/your-heart/blood-pressure-and-your-heart).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
+  - Note: Calls under 120/80 normal. healthdirect calls under 130/85 healthy. Both call 140/90 and above high. Read again on 11 December 2026: it says blood pressure can be measured by a doctor, a nurse, a pharmacist, or at home with a validated monitor; that a diet high in salt can lead to higher blood pressure; that drinking alcohol can raise blood pressure; and to get 30 minutes of physical activity on most days.
+- **[Alcohol and Heart Health](https://www.heartfoundation.org.au/healthy-living/healthy-eating/alcohol-and-heart-health).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 4 Jan 2026.
+- **[Tips for safe and responsible drinking](https://www.healthdirect.gov.au/healthy-living/alcohol-and-drugs/tips-for-safe-drinking).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Apr 2026.
+  - Note: Gives the national advice (no more than 10 standard drinks a week and no more than 4 on any one day). The NHMRC guideline itself was not opened. No legal blood alcohol figure for heavy vehicle drivers was checked, and the app does not state one.
 
 ### What the app shows
 
-A driver can have up to 5 habits going at once, and ticks them off each day.
+A driver has ONE habit at a time: "Your one change this week", ticked with one tap a day on the Today screen. Which habits are offered for which light, and the line shown under each, is in the one-change section. A habit marked "Not offered" below is not shown to drivers while the three lights are switched on.
 
-| Area | Habit |
-| --- | --- |
-| Eat | Water bottle filled before I roll |
-| Eat | Fruit or veg with a meal |
-| Eat | No sugary drinks today |
-| Move | 10-minute walk at a stop |
-| Move | Stretch at a fuel stop |
-| Move | One 5-minute routine |
-| Sleep | Screens off 30 minutes before sleep |
-| Sleep | Dark, cool place to sleep |
-| Sleep | No caffeine 6 hours before sleep |
-| Mind | Call or text someone |
-| Mind | 5 slow breaths before I start |
-| Mind | Name one good thing |
-| Check-ups | Sunscreen on my window arm |
-| Check-ups | Seat and mirrors set right |
-| Check-ups | Log one number in Body check |
+With the three lights switched off in app.settings.ts, the Habits screen lists every habit below, and a driver can have up to 5 going at once.
+
+| Area | Habit | Offered as a one change for |
+| --- | --- | --- |
+| Eat | Water bottle filled before I roll | Not offered |
+| Eat | Fruit or veg with a meal | Diabetes risk |
+| Eat | No sugary drinks today | Diabetes risk |
+| Eat | No salt added to my food today | Blood pressure |
+| Eat | No alcohol today | Blood pressure |
+| Move | 10-minute walk at a stop | Diabetes risk; Blood pressure |
+| Move | Stretch at a fuel stop | Not offered |
+| Move | One 5-minute routine | Not offered |
+| Sleep | Screens off 30 minutes before sleep | Sleep |
+| Sleep | Dark, cool place to sleep | Sleep |
+| Sleep | No caffeine 6 hours before sleep | Sleep |
+| Mind | Call or text someone | Not offered |
+| Mind | 5 slow breaths before I start | Not offered |
+| Mind | Name one good thing | Not offered |
+| Check-ups | Sunscreen on my window arm | Not offered |
+| Check-ups | Seat and mirrors set right | Not offered |
+| Check-ups | Log one number in Body check | Not offered |
 
 ## 14. 5-minute routines
 
@@ -1460,7 +1486,7 @@ The drawings cannot be printed on this sheet. Watch each one in the app (More, P
 
 ### What the app shows
 
-The Today screen is one numbered list. Step 1 is the daily check-in. Step 2 is one stretch, which takes about 5 minutes. The last steps are today's three small tasks. The stretch gives no points of its own. On a work day it opens by asking "Where are you at?" The answer chooses the list of routines below.
+The day's steps are one numbered list. It is on the "More for today" screen, one tap from the Today screen. (With the three lights switched off in app.settings.ts, the list is the Today screen itself.) Step 1 is the daily check-in. Step 2 is one stretch, which takes about 5 minutes. The last steps are today's three small tasks. The stretch gives no points of its own. On a work day it opens by asking "Where are you at?" The answer chooses the list of routines below.
 
 The routines in a list take turns. A different one is offered first each day, and the button "A different one" moves on to the next.
 
@@ -1896,6 +1922,8 @@ A newer reading that asks for more than a routine visit always gets through. The
 
 #### Words on the Today reminder
 
+On the Today screen, "See a doctor today" sits above the three lights and cannot be put off. Any other reminder sits straight under the three lights. Which of them holds the screen's main button is set out in the front door section.
+
 | Where | Words |
 | --- | --- |
 | Lead-in to the list | On your GP list: |
@@ -1929,7 +1957,7 @@ Button: "Call healthdirect 1800 022 222" (dials 1800022222).
 ## 22. Long haul: first week, welcome back and regular checks
 
 - **File:** `health-content/long-haul.ts`
-- **Used for:** The "One more thing" card on the Today screen (the yearly checks and the monthly service, one check at a time), the welcome-back line under the greeting, the first-week goal on the finish screen after a stretch, and the "due" notes on the Body check screen.
+- **Used for:** The "Due again" card on the Today screen (the yearly checks and the monthly service, one check at a time), the welcome-back line under the greeting, the first-week goal on the finish screen after a stretch, and the "due" notes on the Body check screen.
 - **Status:** Needs clinical review
 - **Fingerprint:** `f57f8c1b` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
@@ -1940,8 +1968,8 @@ Button: "Call healthdirect 1800 022 222" (dials 1800022222).
 - **DECIDE 1 (first week):** the goal is to show up on 5 of the first 7 days. Any one thing counts (a check-in, a task, a routine). Is 5 of 7 the right goal?
 - **DECIDE 2 (welcome back):** shown after 3 days away. It never mentions what was missed. Is the wording right?
 - **DECIDE 3 (monthly service):** the app suggests logging blood pressure, waist and weight every 28 days. Is that the right gap for each? Sleep is left out because it is logged day by day.
-- **DECIDE 4 (no machine):** the note for drivers with no blood pressure machine says some pharmacies can check it. Is that right to say, and is there a better pointer?
-- **DECIDE 5 (order):** the Today screen offers one other thing at a time, in this order: a GP reminder, then the next check (the starting checks, then the yearly snore check, and after the first week the yearly diabetes risk check and the monthly service, one number at a time). While a GP reminder is on show, the checks wait behind it. A "See your GP" reminder sits under the day's steps, so on a phone the driver has to scroll to see it. "See a doctor today" sits above the steps and cannot be put off. Is that the right order, and should a "See your GP" reminder sit above the steps as well?
+- **DECIDE 4 (no machine):** the note for drivers with no blood pressure machine says some pharmacies can check it. The Heart Foundation says blood pressure can be measured by a doctor, a nurse, a pharmacist, or at home with a validated monitor. The same note now shows on the first blood pressure check on the Today screen. Is "some pharmacies can check it for you" fair, and is there a better pointer for drivers?
+- **DECIDE 5 (order):** with the three lights switched on, the Today screen gives its one main button to the first of these that applies: "See a doctor today" (above everything, and it cannot be put off) or "See your GP soon"; the first checks, one at a time; a routine "See your GP" reminder; the driver's one change for the week; then a check that is due again (the yearly snore check, and after the first week the yearly diabetes risk check and the monthly service, one number at a time). A check that is due again waits as one quiet row until today's change is ticked, and then opens into a card with the main button. Is that the right order? (Where a "See your GP" reminder sits is asked in the front door section.)
 - **DECIDE 6 (reminders):** there are no phone notifications. Drivers in one study wanted more frequent contact. Should the app offer one opt-in reminder a day, sent only at a time the driver picks?
 - "Not now" puts off one check for 14 days, and the next thing takes its place. The welcome-back line and the first-week goal go away by themselves. The driver medical countdown is not one of these cards: it is a row of its own on Today and cannot be put off.
 
@@ -1955,20 +1983,24 @@ Button: "Call healthdirect 1800 022 222" (dials 1800022222).
   - Note: The free full text on PubMed Central was read. What drivers and managers said about the United Kingdom program. About 9 in 10 drivers in the program said feedback from the health checks motivated them to change something (about 7 in 10 in the comparison group). The cab workout gear was used less, long hours and irregular shifts were the main barriers, and the most suggested improvement was more frequent contact. These are what people reported, not measured effects. DOI 10.1186/s12966-022-01316-x.
 - **[Blood pressure monitoring at home](https://www.healthdirect.gov.au/procedures/diagnostic-tests-and-scans/blood-pressure-monitoring-at-home).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Dec 2024.
   - Note: CONFLICT. This page uses 140/90 for home readings. The 2016 guideline uses 135/85 for home readings. A clinician needs to pick which one the app follows.
+- **[Blood pressure and heart health](https://www.heartfoundation.org.au/your-heart/blood-pressure-and-your-heart).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
+  - Note: Calls under 120/80 normal. healthdirect calls under 130/85 healthy. Both call 140/90 and above high. Read again on 11 December 2026: it says blood pressure can be measured by a doctor, a nurse, a pharmacist, or at home with a validated monitor; that a diet high in salt can lead to higher blood pressure; that drinking alcohol can raise blood pressure; and to get 30 minutes of physical activity on most days.
 - **Placeholder written for the demo.** Truckie Health (not from a source). Placeholder. Made up for the demo.
   - Note: Made-up demo content. Replace or check before real drivers use it.
 
 ### What the app shows
 
-Under the day's steps, the Today screen offers ONE other thing at a time, in a card headed "One more thing": a GP reminder first, then the next check. The checks come one at a time: the starting checks, then the yearly snore check, and once the first week is over the yearly diabetes risk check and the monthly service, one number at a time. "Not now" puts off the one check on show for 14 days and the next takes its place. A GP reminder has its own timing, set out in the GP list section. "See a doctor today" sits above the day's steps and cannot be put off. The driver medical countdown is not one of these cards: it is a row of its own on Today, always on show once the medical is close.
+A check that has been done before comes back when it is due again: the snore check and the diabetes risk check after a year, and once the first week is over the monthly service, one number at a time. The Today screen offers ONE of them at a time. It waits as one quiet row headed "Due again" until the driver has ticked today's one change, and then it opens into a card with the screen's main button. "Not now" puts off the one check on show for 14 days and the next takes its place. A GP reminder comes first and has its own timing, set out in the GP list section. The driver medical countdown is not one of these: it is a row of its own on Today, always on show once the medical is close.
+
+With the three lights switched off in app.settings.ts, the same checks are offered under the day's steps, in a card headed "One more thing".
 
 | What | Shown when | Where | Words |
 | --- | --- | --- | --- |
 | First week | In the first 7 days. The goal is to do any one thing on 5 of them. | On the finish screen after a stretch | Your first week. Show up on most days this week. One tap on the check-in counts. When reached: First-week goal reached. Keep it rolling. |
 | Welcome back | After 3 or more days away. | One line under the greeting on Today | Good to see you back. No catching up needed. One small thing today is a good day. |
-| Monthly service | Every 28 days, for: Blood pressure lights; Waist lights; Weight lights (BMI). One number at a time. | The "One more thing" card, under the small line "Monthly service" | Time to log your numbers. Once a month is plenty. No machine: No blood pressure machine? Some pharmacies can check it for you. Skip it if you cannot get to one. |
-| Snore check | Never done, or due again. | The "One more thing" card, under the small line "Your next check" | Five quick questions about snoring and tiredness. It takes about a minute. |
-| Diabetes risk check | Never done, or more than a year old. | The "One more thing" card, under the small line "Your next check" | A few questions about you. It takes about 3 minutes. |
+| Monthly service | Every 28 days, for: Blood pressure lights; Waist lights; Weight lights (BMI). One number at a time. | A card on Today, under the small line "Monthly service" | Time to log your numbers. Once a month is plenty. No machine: No blood pressure machine? Some pharmacies can check it for you. Skip it if you cannot get to one. |
+| Snore check | More than a year old. (The first one is part of the Sleep check: see the front door section.) | A card on Today, under the small line "Due again" | Five quick questions about snoring and tiredness. It takes about a minute. |
+| Diabetes risk check | More than a year old. (The first one is the Diabetes risk check: see the front door section.) | A card on Today, under the small line "Due again" | A few questions about you. It takes about 3 minutes. |
 
 Note shown on a Body check tile that is due: "Due for a check".
 
@@ -2032,11 +2064,12 @@ Note shown on a Body check tile that is due: "Due for a check".
 - **File:** `health-content/evidence.ts`
 - **Used for:** The "Why it is built this way" page under Settings. It tells drivers, fleets and coaches what the research says and how the app uses it.
 - **Status:** Needs clinical review
-- **Fingerprint:** `7213b22c` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+- **Fingerprint:** `1a2b47e0` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
-- Each "found" line was checked against the paper's own summary on PubMed. Eight of the sixteen papers were read in full; for the other eight only the summary was read. The list of sources says which.
+- Each "found" line was checked against the paper's own summary on PubMed. Nine of the seventeen papers were read in full; for the other eight only the summary was read. The list of sources says which.
+- ADDED with the three lights: the finding "Drivers keep apps that are quick and fit the shift" (a 2026 review of 6 studies). The paper mixes what the six studies reported with the authors' own recommendations. The "found" line keeps to what the studies reported.
 - **CHECK WORD FOR WORD:** every "found" line against the paper it names. Nothing here should claim more than the paper does.
 - The 2024 pooled review (Virgara and others): its own summary says fruit and vegetables was the only change that reached significance. Its results also show physical activity rising from before to after a program, and say neither change showed up against comparison groups. The page follows the results, not the summary.
 - **DECIDE 1 (how sure to sound):** several findings rest on one small study, or on studies of people who were not truck drivers. The wording says so each time ("one study", "small", "not truck drivers"). Is it careful enough?
@@ -2079,6 +2112,8 @@ Note shown on a Body check tile that is due: "Due for a check".
   - Note: The free full text on PubMed Central was read. A sleep laboratory study of 44 healthy young adults. A snack overnight eased hunger without the extra sleepiness that followed a large meal. DOI 10.3390/nu11061352.
 - **[The impact of a meal, snack, or not eating during the night shift on simulated driving performance post-shift (Gupta CC and others)](https://pubmed.ncbi.nlm.nih.gov/33190160/).** Scandinavian Journal of Work, Environment & Health 2021; 47 (1): 78-84. Opened and read on 10 December 2026. The page's own date: 2021.
   - Note: The free full text on PubMed Central was read. The same laboratory study as the 39-person one above. On a simulated drive home at 7.30am, those who had eaten a large meal overnight drove worse than those who had a snack or nothing. A snack and nothing came out the same. DOI 10.5271/sjweh.3934.
+- **[Increasing Truck Drivers' Compliance, Retention, and Long-Term Engagement with e-Health & Mobile Applications: A PRISMA Systematic Review (Tadina R and others)](https://pubmed.ncbi.nlm.nih.gov/41682191/).** Healthcare (Basel) 2026; 14 (3): 340. Opened and read on 11 December 2026. The page's own date: 2026.
+  - Note: The free full text on PubMed Central was read. A review of 6 studies (United States, Canada and United Kingdom, 2016 to 2022) of what keeps truck drivers using health apps and online programs. None was Australian and all were short. It reports that drivers kept using tools they found useful and that fitted their driving day, and dropped tools that clashed with shifts, needed frequent input or did not work offline. The authors recommend very short tasks (10 to 20 seconds, at breaks), optional check-ins instead of fixed daily tasks, automatic data capture instead of typing, coaching support, and keeping drivers' information out of the employer's hands. Those are the authors' recommendations drawn from six small studies. They are not tested effects. DOI 10.3390/healthcare14030340.
 - **[Healthy Sleep Practices for Shift Workers](https://www.sleephealthfoundation.org.au/sleep-topics/healthy-sleep-practices-for-shift-workers).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 20 Jan 2026.
   - Note: The only Australian source found on eating during night shifts. It gives no clock times.
 
@@ -2107,14 +2142,15 @@ Each finding is shown as a card with two parts, labelled "What was found" and "W
 | --- | --- | --- | --- | --- |
 | 1 | Sleep apnoea is common in drivers, and mostly missed | In one Australian study of 517 long-distance drivers, a home sleep test found about 4 in 10 were likely to have sleep apnoea. Fewer than 1 in 20 had been told. What drivers said about their own sleepiness did not pick it up well. | The snore check asks five quick questions, and any "yes" points to a GP. Because questions miss a lot, a clear result is never shown as an all-clear. | Sharwood and others, 2012 |
 | 2 | Getting it treated seems to matter for safety | At one large United States trucking company, drivers with sleep apnoea who used their treatment had about the same rate of serious crashes as other drivers. Drivers who did not use it had about five times the rate. This was a look back at records, not a trial. | The app keeps a GP list, so "see your GP" does not get forgotten. What you do about it is between you and your GP. | Burks and others, 2016 |
-| 3 | A bit more fruit, veg and movement, but the proof is thin | A 2024 review pooled 19 studies of health programs for truck drivers. From before a program to after it, drivers ate a little more fruit and vegetables and were more active. Weight, blood pressure and sleep did not change. Where a program was compared with drivers who did not get it, no clear difference was found. The authors say the evidence is very uncertain. | Daily tasks stay small: fruit in the cab, extra veg with a meal, a short walk at a stop. There is no calorie counting and no weight target. | Virgara and others, 2024 |
+| 3 | A bit more fruit, veg and movement, but the proof is thin | A 2024 review pooled 19 studies of health programs for truck drivers. From before a program to after it, drivers ate a little more fruit and vegetables and were more active. Weight, blood pressure and sleep did not change. Where a program was compared with drivers who did not get it, no clear difference was found. The authors say the evidence is very uncertain. | Changes stay small and come one at a time: water instead of a sugary drink, fruit or veg with a meal, a short walk at a stop. There is no calorie counting and no weight target. Because habits alone did not shift the numbers in these studies, a worrying light also goes on your GP list. | Virgara and others, 2024 |
 | 4 | Programs work for a while, then fade | In a United Kingdom trial, after 6 months drivers in the program were walking about 1,000 more steps a day than drivers who were not in it. The difference was gone by 16 to 18 months. In a United States trial, a weight difference at 6 months was no longer clear a year after the program ended. | The app is built for the long haul: a no-guilt welcome back, a monthly service for your numbers, and trophies that count weeks, not perfect streaks. | Clemes and others, 2022. Olson and others, 2016 and 2025 |
 | 5 | A good first few weeks matters | In the United States trial, drivers who took part a lot early on had lost more weight 18 months later than drivers who took part less. Drivers with a supportive supervisor also did better. | The first week has one small goal: show up on 5 days out of 7. One tap counts. | Olson and others, 2025 |
-| 6 | Seeing your own numbers is a push | In the United Kingdom trial, about 9 in 10 drivers in the program said the feedback from their health checks pushed them to change something. The checks were not even meant to be part of the program. | Body check shows your blood pressure, waist, weight and sleep as dashboard lights, with your latest numbers ready to take to a GP. | Guest and others, 2022 |
+| 6 | Seeing your own numbers is a push | In the United Kingdom trial, about 9 in 10 drivers in the program said the feedback from their health checks pushed them to change something. The checks were not even meant to be part of the program. | The app starts with three quick checks and shows each one as a dashboard light: sleep, diabetes risk and blood pressure. Your latest numbers are ready to take to a GP. | Guest and others, 2022 |
 | 7 | If logging is a hassle, drivers stop | In a small Australian study, 4 in 10 drivers never started, mainly because the phone technology was a hassle. Those who did kept counting steps, but logging food dropped away to almost nothing. | Check-ins are one tap. There is no food diary. The app works with poor signal, and nothing needs typing while the truck is moving. | Gilson and others, 2016 |
-| 8 | Money rewards were not the main thing | In a small Australian study, drivers found the money rewards less useful than the activity tracker and the app. | Points and trophies are for taking part. They are never for a result such as weight. | Gilson and others, 2017 |
-| 9 | A big meal in the middle of a night shift may not help | In small Australian sleep laboratory studies, healthy young adults drove worse on a simulator, and felt sleepier, after a large meal in the middle of a night shift. A snack did not do that. They were not truck drivers. | Night shift tips say: main meal before the shift, light snacks overnight. The app gives no clock times. | Gupta and others, 2017 to 2021 |
-| 10 | Short exercise sessions can fit a driver's day | In a pilot study of 44 delivery drivers in Brisbane, one short, hard exercise session three times a week improved fitness over 12 weeks. It started with supervision at the depot. | Routines take 5 minutes beside the truck. They are gentler than the study on purpose, because nobody is supervising: you should still be able to talk. | Gilson and others, 2023 |
+| 8 | Drivers keep apps that are quick and fit the shift | A 2026 review looked at 6 studies of health apps and online programs for truck drivers in the United States, Canada and the United Kingdom. Drivers kept using tools they found useful and that fitted their driving day. They dropped tools that clashed with their shifts, needed a lot of input or did not work without signal. The studies were small and short, and none was Australian. | The main screen asks for very little: three checks, done once, then one tap a day on one small change. The daily check-in and the stretch are still there for drivers who want them. Nothing nags. | Tadina and others, 2026 |
+| 9 | Money rewards were not the main thing | In a small Australian study, drivers found the money rewards less useful than the activity tracker and the app. | Points and trophies are for taking part. They are never for a result such as weight. | Gilson and others, 2017 |
+| 10 | A big meal in the middle of a night shift may not help | In small Australian sleep laboratory studies, healthy young adults drove worse on a simulator, and felt sleepier, after a large meal in the middle of a night shift. A snack did not do that. They were not truck drivers. | Night shift tips say: main meal before the shift, light snacks overnight. The app gives no clock times. | Gupta and others, 2017 to 2021 |
+| 11 | Short exercise sessions can fit a driver's day | In a pilot study of 44 delivery drivers in Brisbane, one short, hard exercise session three times a week improved fitness over 12 weeks. It started with supervision at the depot. | Routines take 5 minutes beside the truck. They are gentler than the study on purpose, because nobody is supervising: you should still be able to talk. | Gilson and others, 2023 |
 
 #### What nobody knows yet
 
@@ -2128,34 +2164,42 @@ Each finding is shown as a card with two parts, labelled "What was found" and "W
 
 > These notes come from a review of the research done for this project in December 2026. Each study was checked against its published summary. They are not medical advice.
 
-## 25. Front door: the two goals, the starting checks and the first program
+## 25. Front door: the three lights, the first checks and the first program
 
 - **File:** `health-content/front-door.ts`
-- **Used for:** The first-time check and its "Where you stand" screen, the "Your next check" card on Today (one check at a time), the "Where you stand" row on Today, the two groups on Body check, the first program the app suggests, and the "Tired right now?" help.
+- **Used for:** The three lights on the Today screen (Sleep, Diabetes risk, Blood pressure) and the three checks behind them, offered one at a time; the first-time check and its "Where you stand" screen; the three groups on Body check; the first program the app starts; and the "Tired right now?" help.
 - **Status:** Needs clinical review
-- **Fingerprint:** `16c34f19` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+- **Fingerprint:** `a23d6538` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
 
 ### Please check
 
-- This file adds no new numbers. Each light comes from the threshold files and the snore check. The groups, the order and the wording here are our own.
-- Why a first check: in the United Kingdom trial, about 9 in 10 drivers in the program said feedback from their health checks pushed them to change something. So the app now starts by showing a driver where they stand, and suggests the first program from that. The trial did not test a check like this one on its own.
-- **CHANGED (step by step):** the Today screen no longer shows the two lights as tiles at the top, or a "starting checks" card with its own count. Today is now one numbered list of the day's steps, and under it the app offers ONE other thing at a time. The two lights sit in one quiet row near the bottom of Today, headed "Where you stand". A tap on it opens Body check. The row is always there, so a red light stays in sight on Today even when its GP reminder has been put off, or when it has none (a red sleep light does not go on the GP list).
-- **DECIDE 1 (two groups):** Body check, the first "Where you stand" screen and one row on Today show two groups, each with a light. "Sleep" covers sleep hours and the snore check. "Waist and heart" covers waist, blood pressure, weight and the diabetes risk check. Is that the right way to group them, and are the names right?
-- **DECIDE 2 (worst light wins):** each group shows the worst light of the numbers in it, with the words "Good", "Keep an eye on it" or "Act on this", and how many are not checked yet. It is not a score. Is a roll-up light like this safe to show?
-- **DECIDE 3 (starting checks):** the five starting checks, in order, are sleep hours, the snore check, the diabetes risk check, waist and blood pressure. The ones that need no gear come first. Weight is left out because few drivers have scales on the road. Is that the right list and order?
-- One check at a time: the Today screen offers the next starting check in a card called "Your next check". "Not now" puts off that one check for 14 days and the next one takes its place. The yearly checks and the monthly service (see the long haul section) follow once the starting checks are done or put off. A GP reminder comes before any check. The driver medical countdown is not part of this: it is a row of its own on Today.
+- This file adds no new numbers. Each light comes from the threshold files, the diabetes risk check and the snore check. The groups, the order and the wording here are our own.
+- Why a first check: in the United Kingdom trial, about 9 in 10 drivers in the program said feedback from their health checks pushed them to change something. So the app starts by showing a driver where they stand. The trial did not test a check like this one on its own.
+- **CHANGED (three lights):** the Today screen is now built around three lights: Sleep, Diabetes risk and Blood pressure. A new driver does three checks, one at a time (about six minutes in total, once). Each check turns into a light. After that the screen shows the three lights, any GP reminder, and "your one change this week" with one tap a day (see the "one change" section). The daily check-in, the stretch and the three small tasks are still in the app, one tap away under "More for today". Why: a 2024 review of 19 studies found driver health programs did not shift blood pressure, weight or sleep, so the app leans on knowing your numbers and getting to a GP, and a 2026 review of 6 studies of driver health apps found drivers drop tools that need frequent input. Neither review tested a design like this one.
+- **DECIDE 1 (three groups):** Body check, the first "Where you stand" screen and the Today screen show three groups, each with a light. "Sleep" covers sleep hours and the snore check. "Diabetes risk" covers the diabetes risk check, waist and weight. "Blood pressure" is blood pressure on its own. Is that the right way to group them, and are the names right? In particular: waist and weight sit under "Diabetes risk", so a red waist turns that light red even when the risk check itself came out low. Is that right?
+- **DECIDE 2 (worst light wins):** each group shows the worst light of the numbers in it, with the words "Good", "Keep an eye on it" or "Act on this". It is not a score. Is a roll-up light like this safe to show?
+- **DECIDE 3 (the three checks):** the first checks, in order, are sleep (hours, then the snore check), the diabetes risk check and blood pressure. The ones that need no gear come first. Waist is no longer one of the first checks: the diabetes risk check asks for a waist size range, and the monthly service asks for a measured waist later. Weight is left out because few drivers have scales on the road. Is that the right list and order?
+- One check at a time: on the Today screen the next check is opened up and holds the main button. "Not now" puts off that one check for 14 days and the next thing takes its place. A check that has been put off stays on the screen as a row with no light, so it is never hidden. The yearly checks and the monthly service (see the long haul section) come back the same way, one at a time.
 - **DECIDE 4 (one-tap sleep):** sleep is logged in whole hours with one tap, from "3 or less" (saved as 3) to "10 or more" (saved as 10). Body check still takes half hours. Is a rough whole number good enough for the sleep light?
-- **DECIDE 5 (a light from one sleep):** the first "Where you stand" screen gives a sleep light from a single sleep, using the same cut-offs as the 7-day average, and says so. Under a red light it shows the heading ("Well short on sleep") but not the "See your GP" card, because the advice for that light is to see a GP if poor sleep keeps up for a few weeks. Under 5 hours it shows the "Sleepy? Stop and rest" card. The Sleep screen under Body check shows the full advice and the "See your GP" card, as it did before, and with one-tap logging more drivers will see that on their first day. Short sleep is still not put on the GP list. Is that right, or should the app wait for more sleeps before it shows a light?
-- **DECIDE 6 (first program):** the app suggests "Night shift reset" to drivers who work nights, "Sleep first" when the sleep light is red, and "Kickstart" to everyone else. The driver can pick any program. Should waist or blood pressure steer the first program too?
+- **DECIDE 5 (a light from one sleep):** the first "Where you stand" screen gives a sleep light from a single sleep, using the same cut-offs as the 7-day average, and says so. Under a red light it shows the heading ("Well short on sleep") but not the "See your GP" card, because the advice for that light is to see a GP if poor sleep keeps up for a few weeks. Under 5 hours it shows the "Sleepy? Stop and rest" card. The Sleep screen under Body check shows the full advice and the "See your GP" card, as it did before. Short sleep is still not put on the GP list. Is that right, or should the app wait for more sleeps before it shows a light?
+- **DECIDE 6 (first program):** with the three lights switched on, set-up no longer asks the driver to pick a program. The app starts one quietly, by the same rules as before ("Night shift reset" for drivers who work nights, "Sleep first" when the sleep light is red, "Kickstart" for everyone else), and the driver can swap it under Programs. Is that right, and should blood pressure or diabetes risk steer the first program too?
 - **DECIDE 7 (tired right now):** the "Tired right now?" help repeats what the tips already say: stop and rest, a 15 to 20 minute nap, walk around before driving again, and the snore check if it happens a lot. It says nothing about caffeine. Is anything missing or wrong?
-- **DECIDE 8 (the headline):** the welcome screen says "Sleep better. Feel better. Stay on the road." and "Helps you sleep better and look after your waist, blood pressure and diabetes risk." Are those fair for an app that gives general wellbeing information only? (The headline is in app.settings.ts.)
-- The "Sleep first" program is a new placeholder, like the other programs. It uses tasks and routines that were already in the app.
+- **DECIDE 8 (the headline):** the welcome screen says "Sleep better. Feel better. Stay on the road." and "Know where you stand on sleep, diabetes risk and blood pressure. Then change one small thing at a time." Are those fair for an app that gives general wellbeing information only? (The headline is in app.settings.ts.)
+- **DECIDE 9 (where a GP reminder sits):** "See a doctor today" sits above everything on the Today screen and cannot be put off. Any other GP reminder sits straight under the three lights, on the first screenful. "See your GP soon" takes the main button at once, ahead of any check still to do. A routine "See your GP" waits its turn: while one of the first checks is still to do, that check holds the main button and the reminder is an amber row. Once the checks are done or put off, the reminder is the main card. Is that the right order, or should a routine "See your GP" reminder come before the remaining checks too?
+- **DECIDE 10 (the times):** "about 2 minutes" for the sleep check, "about 3 minutes" for the diabetes risk check, "about 1 minute" for a blood pressure reading and "about six minutes in total" are our own estimates. They have not been timed with drivers.
+- The "Sleep first" program is a placeholder, like the other programs. It uses tasks and routines that were already in the app.
 
 ### Sources
 
 - **[The structured health intervention for truckers (SHIFT) cluster randomised controlled trial: a mixed methods process evaluation (Guest AJ and others)](https://pubmed.ncbi.nlm.nih.gov/35799298/).** International Journal of Behavioral Nutrition and Physical Activity 2022; 19: 79. Opened and read on 10 December 2026. The page's own date: 2022.
   - Note: The free full text on PubMed Central was read. What drivers and managers said about the United Kingdom program. About 9 in 10 drivers in the program said feedback from the health checks motivated them to change something (about 7 in 10 in the comparison group). The cab workout gear was used less, long hours and irregular shifts were the main barriers, and the most suggested improvement was more frequent contact. These are what people reported, not measured effects. DOI 10.1186/s12966-022-01316-x.
+- **[Keep on truckin': how effective are health behaviour interventions on truck drivers' health? A systematic review and meta-analysis (Virgara R and others)](https://pubmed.ncbi.nlm.nih.gov/39334100/).** BMC Public Health 2024; 24: 2623. Opened and read on 10 December 2026. The page's own date: 2024.
+  - Note: The free full text on PubMed Central was read. 19 studies, 2,137 drivers. From before a program to after it, fruit and vegetable intake rose a little (8 studies) and physical activity rose moderately (12 studies). Weight, blood pressure, cholesterol, blood glucose and sleep did not change. Against comparison groups, in the randomised trials, there was no significant effect on physical activity, weight, blood pressure or any blood marker, and too little data to pool diet or sleep. The authors rate the certainty of the evidence as very low for almost every outcome. The paper's own summary mentions only the fruit and vegetable result. DOI 10.1186/s12889-024-19929-1.
+- **[Increasing Truck Drivers' Compliance, Retention, and Long-Term Engagement with e-Health & Mobile Applications: A PRISMA Systematic Review (Tadina R and others)](https://pubmed.ncbi.nlm.nih.gov/41682191/).** Healthcare (Basel) 2026; 14 (3): 340. Opened and read on 11 December 2026. The page's own date: 2026.
+  - Note: The free full text on PubMed Central was read. A review of 6 studies (United States, Canada and United Kingdom, 2016 to 2022) of what keeps truck drivers using health apps and online programs. None was Australian and all were short. It reports that drivers kept using tools they found useful and that fitted their driving day, and dropped tools that clashed with shifts, needed frequent input or did not work offline. The authors recommend very short tasks (10 to 20 seconds, at breaks), optional check-ins instead of fixed daily tasks, automatic data capture instead of typing, coaching support, and keeping drivers' information out of the employer's hands. Those are the authors' recommendations drawn from six small studies. They are not tested effects. DOI 10.3390/healthcare14030340.
 - **[Body mass index (BMI) and waist circumference](https://www.healthdirect.gov.au/procedures/health-screenings/body-mass-index-bmi-and-waist-circumference).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Dec 2024.
+- **[Pre-diabetes](https://www.healthdirect.gov.au/conditions/metabolic-diseases/pre-diabetes).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Oct 2024.
+  - Note: Read again on 11 December 2026: for people told they have pre-diabetes it lists three things to do (eat a balanced diet, do more physical activity, lose weight if overweight). It does not mention sugary drinks.
 - **[Sleep](https://www.healthdirect.gov.au/healthy-living/physical-wellbeing/sleep).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Nov 2023.
 - **[How much sleep do you really need?](https://www.sleephealthfoundation.org.au/sleep-topics/how-much-sleep-do-you-really-need).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 12 Jan 2024.
   - Note: The table of hours by age is a picture and could not be read. No separate figure for people aged 65 and over was confirmed.
@@ -2167,6 +2211,8 @@ Each finding is shown as a card with two parts, labelled "What was found" and "W
   - Note: Its "break every 2 hours" line is general advice for car drivers. Heavy vehicle work and rest hours are set by law and are not covered in the app.
 - **[Obstructive sleep apnoea](https://www.healthdirect.gov.au/conditions/sleep-disorders/obstructive-sleep-apnoea).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Apr 2026.
 - **[Obstructive Sleep Apnoea (OSA)](https://www.sleephealthfoundation.org.au/sleep-disorders/obstructive-sleep-apnoea).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 27 Aug 2026.
+- **[Blood pressure and heart health](https://www.heartfoundation.org.au/your-heart/blood-pressure-and-your-heart).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
+  - Note: Calls under 120/80 normal. healthdirect calls under 130/85 healthy. Both call 140/90 and above high. Read again on 11 December 2026: it says blood pressure can be measured by a doctor, a nurse, a pharmacist, or at home with a validated monitor; that a diet high in salt can lead to higher blood pressure; that drinking alcohol can raise blood pressure; and to get 30 minutes of physical activity on most days.
 - **Placeholder written for the demo.** Truckie Health (not from a source). Placeholder. Made up for the demo.
   - Note: Made-up demo content. Replace or check before real drivers use it.
 
@@ -2174,28 +2220,34 @@ Each finding is shown as a card with two parts, labelled "What was found" and "W
 
 This file adds no numbers of its own. It groups the lights the other files work out, and says what the app offers next.
 
-#### The two goals
+#### The three lights
 
-Each goal is one group on Body check and on the first "Where you stand" screen, and one line of the "Where you stand" row near the bottom of the Today screen. The group's light is the worst light of the numbers in it.
+Each light is one row of the box at the top of the Today screen, one group on Body check, and one group on the first "Where you stand" screen. The light is the worst light of the numbers in its group. Before any check in a group is done, its row on Today says "Not checked yet".
 
-| Goal | In the group | Not counted as "not checked yet" when missing | Programs offered, best fit first |
-| --- | --- | --- | --- |
-| Sleep | Sleep hours; Snore check | None | Sleep first; Night shift reset |
-| Waist and heart | Waist; Blood pressure; Weight; Diabetes risk check | Weight | Eat well on the road; Move more |
+| Light | In the group | Not counted as "not checked yet" when missing | Its first check, as Today words it | Programs offered, best fit first |
+| --- | --- | --- | --- | --- |
+| Sleep | Sleep hours; Snore check | None | How long you sleep, and a few questions about snoring. About 2 minutes. | Sleep first; Night shift reset |
+| Diabetes risk | Diabetes risk check; Waist; Weight | Waist; Weight | A few quick questions about you. About 3 minutes. | Eat well on the road; Move more |
+| Blood pressure | Blood pressure | None | One reading from a machine. About 1 minute. | Move more; Eat well on the road |
+
+The welcome screen names the three lights and adds the minutes up: "About 6 minutes in total, done once." Its main button says "Start the 2-minute sleep check". With the three lights switched off in app.settings.ts, the Today screen shows the lights as one quiet row near the bottom instead.
 
 On Body check each group has a row headed "A program for this", or "You are on this program." when the driver is already on one of its programs.
 
 #### The starting checks
 
-Until every check has been done once, the "One more thing" card on the Today screen offers the next one, under the small line "Your next check". It offers one check at a time, in this order:
+Until every check has been done once, the Today screen opens the next one up in a card straight under the three lights, with the screen's main button. The card has the small line "Your next check" and about how long the check takes, the name of the light, the line from the table above, and two buttons: "Start" and "Not now". It offers one check at a time, in this order:
 
 1. Sleep hours
 2. Snore check
 3. Diabetes risk check
-4. Waist
-5. Blood pressure
+4. Blood pressure
 
-"Not now" puts off the one check on show for 14 days, and the next one takes its place. The yearly checks and the monthly service follow once these are done or put off. A check put off here is not asked for there either. A GP reminder comes before any check.
+"Not now" puts off the one check on show for 14 days, and the next thing takes its place. Its light stays in the box at the top and still says "Not checked yet", so a check that is put off is never hidden. A light counts as checked only when every check in its group has been done.
+
+What holds the main button on the Today screen, most important first: "See a doctor today" or "See your GP soon (within days)"; then the next check that has never been done; then any other GP reminder; then the driver's one change (see the one-change section); then a check that is due again (see the long haul section). There is never more than one main button, and nothing is hidden by this order: the other things stay on the screen as quiet rows.
+
+With the three lights switched off in app.settings.ts, the same checks are offered under the day's steps, in a card headed "One more thing".
 
 #### Logging sleep with one tap
 
@@ -2212,17 +2264,21 @@ Shown at the end of the first check. The sleep light comes from the one sleep th
 | Under the sleep light | This light is from one sleep. Log your sleep each day and it will follow your average over a week. |
 | The driver skipped the sleep question | No sleep logged yet. You can add it when you check in. |
 | The driver skipped the snore questions | Snore check not done yet. The app will offer it again on Today. |
-| Above the three checks still to do | Three more checks show where you stand here. The app will offer them one at a time. |
+| Above the other lights, whose checks are still to come | The next checks show where you stand on these. The app offers them one at a time. |
 | Under the Save button | Nothing from this check is saved until you tap Save. |
 
-"Save and carry on" saves the sleep hours and the snore check result. "Don't save" drops both.
+Under that lead-in, the screen lists the other lights. Each has the line and the minutes from the table of lights above.
+
+"Save and carry on" saves the sleep hours and the snore check result. "Don't save" drops both. Either way the Today screen opens next.
 
 #### The first program
 
+Set-up does not ask the driver to pick a program. The app starts one by the rules below, and the driver can swap it under Programs at any time. The rules are checked from the top and the first one that fits is used. If the driver taps "Don't save", the answers are not used here either.
+
+With the three lights switched off in app.settings.ts, set-up ends with a step that shows the words below and the reason from the table, and the driver can pick any other program.
+
 > Your program
 > A program gives you three small things to do each day, picked to fit your shift. You can swap programs any time.
-
-The rules are checked from the top and the first one that fits is used. The driver can pick any other program.
 
 | If | Program suggested | Reason shown |
 | --- | --- | --- |
@@ -2240,13 +2296,97 @@ A row on the Today screen. It opens the "Sleepy? Stop and rest" safety card, the
 
 Under them are two buttons: one to the Stops map, and one to the snore check.
 
+## 26. One change a week: which habit for which light
+
+- **File:** `health-content/one-change.ts`
+- **Used for:** The "Your one change this week" card on the Today screen, and the screen where a driver picks or swaps it: which habits are offered for each of the three lights, and the one line under each that says why.
+- **Status:** Needs clinical review
+- **Fingerprint:** `dae4f1c1` (a code that changes whenever this section's content changes; it is used when marking the section as reviewed)
+
+### Please check
+
+- The habits themselves are in the Habits section. This section says which ones are offered for which light, and why. A driver has one at a time and ticks it with one tap a day.
+- Why one at a time: a 2026 review of 6 studies of health apps for truck drivers reports that drivers dropped tools that needed frequent input, and its authors recommend very short tasks (10 to 20 seconds). That is the authors' advice from six small studies overseas. Nobody has tested "one change a week".
+- No promise is made: a 2024 review of 19 studies found driver health programs did not shift blood pressure, weight or sleep. So the card never says a habit will change a light. Each "why" line says "can" or "helps".
+- **CHECK WORD FOR WORD:** each "why" line against its source. Sleep: the Sleep Health Foundation caffeine page and healthdirect's sleep page. Diabetes risk: healthdirect's type 2 diabetes page (a healthy weight, regular physical activity and eating healthily can prevent or delay it). Blood pressure: the Heart Foundation's blood pressure, salt and alcohol pages and healthdirect's salt page.
+- **DECIDE 1 (which habit for which light):** Sleep has "No caffeine 6 hours before sleep", "Dark, cool place to sleep" and "Screens off 30 minutes before sleep". Diabetes risk has "No sugary drinks today", "10-minute walk at a stop" and "Fruit or veg with a meal". Blood pressure has "No salt added to my food today", "10-minute walk at a stop" and "No alcohol today". Are these the right three for each light, in the right order (the first one is the one the app suggests)?
+- **DECIDE 2 (salt):** "No salt added to my food today" deals with only part of the salt a driver eats. Both salt pages say most salt comes from processed, packaged and takeaway food. Is "no salt added" the right salt habit for drivers, or should it be about takeaway and packaged food?
+- **DECIDE 3 (alcohol):** "No alcohol today" is offered for the blood pressure light, with the line "Drink heavily most days? Talk to your GP before you cut right back." That line of care is our own. It is not from a source that was opened. Is the habit safe to offer to every driver, and is the line right? The app gives no number of drinks here.
+- **DECIDE 4 (sugary drinks):** the two diabetes pages do not name sugary drinks. "No sugary drinks today" is offered for the diabetes risk light because both pages say healthy eating and a healthy weight lower the risk, and the Heart Foundation's drinks page says water is the best drink. Is that fair?
+- **DECIDE 5 (screens):** "Time away from the screen helps you wind down before sleep" is our own wording. The 30 minutes is our own number too (see the Habits section).
+- **DECIDE 6 (which light first):** the app suggests a change for a red light first, then an amber one. When two lights are the same colour it goes in the order Sleep, Diabetes risk, Blood pressure. The driver can pick any habit, for any light. Is that the right order?
+- **DECIDE 7 (a week at a time):** after 7 days the card asks "Keep going, or try another?" and shows how many days were ticked. It never calls a week a failure. Seven days is our own choice. Is a week the right length?
+- Points: a tick earns the same points a habit always did. Points are for ticking, never for a light changing colour.
+
+### Sources
+
+- **[Increasing Truck Drivers' Compliance, Retention, and Long-Term Engagement with e-Health & Mobile Applications: A PRISMA Systematic Review (Tadina R and others)](https://pubmed.ncbi.nlm.nih.gov/41682191/).** Healthcare (Basel) 2026; 14 (3): 340. Opened and read on 11 December 2026. The page's own date: 2026.
+  - Note: The free full text on PubMed Central was read. A review of 6 studies (United States, Canada and United Kingdom, 2016 to 2022) of what keeps truck drivers using health apps and online programs. None was Australian and all were short. It reports that drivers kept using tools they found useful and that fitted their driving day, and dropped tools that clashed with shifts, needed frequent input or did not work offline. The authors recommend very short tasks (10 to 20 seconds, at breaks), optional check-ins instead of fixed daily tasks, automatic data capture instead of typing, coaching support, and keeping drivers' information out of the employer's hands. Those are the authors' recommendations drawn from six small studies. They are not tested effects. DOI 10.3390/healthcare14030340.
+- **[Keep on truckin': how effective are health behaviour interventions on truck drivers' health? A systematic review and meta-analysis (Virgara R and others)](https://pubmed.ncbi.nlm.nih.gov/39334100/).** BMC Public Health 2024; 24: 2623. Opened and read on 10 December 2026. The page's own date: 2024.
+  - Note: The free full text on PubMed Central was read. 19 studies, 2,137 drivers. From before a program to after it, fruit and vegetable intake rose a little (8 studies) and physical activity rose moderately (12 studies). Weight, blood pressure, cholesterol, blood glucose and sleep did not change. Against comparison groups, in the randomised trials, there was no significant effect on physical activity, weight, blood pressure or any blood marker, and too little data to pool diet or sleep. The authors rate the certainty of the evidence as very low for almost every outcome. The paper's own summary mentions only the fruit and vegetable result. DOI 10.1186/s12889-024-19929-1.
+- **[Caffeine and Sleep](https://www.sleephealthfoundation.org.au/sleep-topics/caffeine-and-sleep).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 12 Jan 2024.
+- **[Sleep](https://www.healthdirect.gov.au/healthy-living/physical-wellbeing/sleep).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Nov 2023.
+- **[Type 2 diabetes](https://www.healthdirect.gov.au/conditions/metabolic-diseases/type-2-diabetes).** healthdirect (Healthdirect Australia). Opened and read on 11 December 2026. The page's own date: reviewed Oct 2024.
+  - Note: Read through a page-reading tool on 11 December 2026. Only words that were in the page text it returned are used. Says type 2 diabetes can be prevented or delayed by reaching and keeping a healthy weight, regular physical activity and eating healthily, and that not smoking and limiting alcohol also lower the risk. Its prevention section gives no amounts, and it does not mention sugary drinks.
+- **[Pre-diabetes](https://www.healthdirect.gov.au/conditions/metabolic-diseases/pre-diabetes).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Oct 2024.
+  - Note: Read again on 11 December 2026: for people told they have pre-diabetes it lists three things to do (eat a balanced diet, do more physical activity, lose weight if overweight). It does not mention sugary drinks.
+- **[The best (and worst) drinks for heart health](https://www.heartfoundation.org.au/healthy-living/healthy-eating/heart-healthy-drinks).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
+- **[Blood pressure and heart health](https://www.heartfoundation.org.au/your-heart/blood-pressure-and-your-heart).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
+  - Note: Calls under 120/80 normal. healthdirect calls under 130/85 healthy. Both call 140/90 and above high. Read again on 11 December 2026: it says blood pressure can be measured by a doctor, a nurse, a pharmacist, or at home with a validated monitor; that a diet high in salt can lead to higher blood pressure; that drinking alcohol can raise blood pressure; and to get 30 minutes of physical activity on most days.
+- **[High blood pressure (hypertension)](https://www.healthdirect.gov.au/conditions/heart-diseases/high-blood-pressure-hypertension).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Nov 2024.
+  - Note: Says to go to hospital or call 000 for SYMPTOMS with very high blood pressure. It gives no number for calling 000. Its per-day alcohol line is older wording and is not used in the app.
+- **[Salt and heart health](https://www.heartfoundation.org.au/healthy-living/healthy-eating/salt-and-heart-health).** National Heart Foundation of Australia. Opened and read on 11 December 2026. The page's own date: updated 19 May 2025.
+  - Note: Read through a page-reading tool on 11 December 2026. Only words that were in the page text it returned are used. Says eating too much salt can raise blood pressure, and that adults should eat no more than 5 grams of salt a day (about one teaspoon). Its tips include not adding salt at the table and choosing low-salt products. It also says around 75 to 80% of the salt we eat comes from processed and packaged foods, so "no salt added" deals with only part of it.
+- **[Salt and sodium](https://www.healthdirect.gov.au/salt).** healthdirect (Healthdirect Australia). Opened and read on 11 December 2026. The page's own date: reviewed Oct 2025.
+  - Note: Read through a page-reading tool on 11 December 2026. Only words that were in the page text it returned are used. Says too much salt can increase the risk of health problems such as high blood pressure, and gives the same limit (about 5 grams of salt, or 1 teaspoon, a day). Its tips include: avoid adding salt at the table or while cooking, check food labels, and cook your own food as often as possible instead of eating takeaway and pre-packaged foods. It says most salt in the average Australian diet comes from processed foods.
+- **[Alcohol and Heart Health](https://www.heartfoundation.org.au/healthy-living/healthy-eating/alcohol-and-heart-health).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 4 Jan 2026.
+- **[Tips for safe and responsible drinking](https://www.healthdirect.gov.au/healthy-living/alcohol-and-drugs/tips-for-safe-drinking).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Apr 2026.
+  - Note: Gives the national advice (no more than 10 standard drinks a week and no more than 4 on any one day). The NHMRC guideline itself was not opened. No legal blood alcohol figure for heavy vehicle drivers was checked, and the app does not state one.
+- **Placeholder written for the demo.** Truckie Health (not from a source). Placeholder. Made up for the demo.
+  - Note: Made-up demo content. Replace or check before real drivers use it.
+
+### What the app shows
+
+A card on the Today screen, headed "Your one change this week". A driver has one habit at a time and ticks it with one tap a day, on the button "Did it today". The habits themselves are in the Habits section. This section says which ones are offered for which light, and the line shown under each.
+
+#### Before a driver has picked one
+
+> One small thing, ticked with one tap a day. One at a time is plenty.
+
+The card offers one habit: the first one listed below for a red light, or else for an amber light, or else for the first light. Two lights of the same colour go in the order of the table. When that light is amber or red, the habit carries the tag "A good place to start". "See others" opens the full list, where the driver can pick any habit for any light.
+
+#### The habits on offer
+
+| Light | Small line shown | Habit | Line shown under it | Extra line of care |
+| --- | --- | --- | --- | --- |
+| Sleep | For your sleep | No caffeine 6 hours before sleep | Caffeine can keep you awake for hours after your last cup. | None |
+| Sleep | For your sleep | Dark, cool place to sleep | A dark, cool, quiet spot makes it easier to sleep. | None |
+| Sleep | For your sleep | Screens off 30 minutes before sleep | Time away from the screen helps you wind down before sleep. | None |
+| Diabetes risk | For your diabetes risk | No sugary drinks today | Water instead of soft drinks and energy drinks is an easy way to cut down on sugar. | None |
+| Diabetes risk | For your diabetes risk | 10-minute walk at a stop | Regular activity helps lower the risk of type 2 diabetes. | None |
+| Diabetes risk | For your diabetes risk | Fruit or veg with a meal | Eating well helps lower the risk of type 2 diabetes. | None |
+| Blood pressure | For your blood pressure | No salt added to my food today | Too much salt can raise blood pressure. | None |
+| Blood pressure | For your blood pressure | 10-minute walk at a stop | Regular activity is good for your blood pressure. | None |
+| Blood pressure | For your blood pressure | No alcohol today | Alcohol can raise blood pressure. | Drink heavily most days? Talk to your GP before you cut right back. |
+
+#### After a week
+
+A change runs for 7 days. The card shows one circle for each day, ticked when the habit was done. A day with no tick is an empty circle. It is never called a miss. When the 7 days are up, the card shows how many days were ticked and asks:
+
+> A week on this one
+> Keep it going for another week, or try a different one. Either is fine.
+
+"Keep going" starts another week of the same habit. "Try a different one" opens the list with a different habit already picked. Only one habit runs at a time: starting a new one takes the place of the old one. "Stop this one" leaves none running.
+
+Points: a tick earns the same points a habit always did, once a day. No points are given for a light changing colour.
+
 ## Every source
 
 All the sources in `health-content/sources.ts`, with the sections that use each one.
 
 - **Placeholder written for the demo.** Truckie Health (not from a source). Placeholder. Made up for the demo.
   - Note: Made-up demo content. Replace or check before real drivers use it.
-  - Used in: sections 2, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25
+  - Used in: sections 2, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 26
 - **[Guideline for the diagnosis and management of hypertension in adults — 2016 (MJA 2016; 205 (2))](https://www.mja.com.au/journal/2016/205/2/guideline-diagnosis-and-management-hypertension-adults-2016).** Medical Journal of Australia. Opened and read on 9 December 2026. The page's own date: 2016.
   - Note: Summary of the Heart Foundation 2016 guideline. The category table and the thresholds for clinic and home readings were read here. It gives no numbers for a blood pressure emergency.
   - Used in: section 3
@@ -2257,13 +2397,19 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
   - Note: Reported to describe a draft guideline with a new "elevated" category of 120 to 139 and/or 80 to 89. Not final. Seen in a search summary only.
   - Used in: section 3
 - **[Blood pressure and heart health](https://www.heartfoundation.org.au/your-heart/blood-pressure-and-your-heart).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
-  - Note: Calls under 120/80 normal. healthdirect calls under 130/85 healthy. Both call 140/90 and above high.
-  - Used in: section 3
+  - Note: Calls under 120/80 normal. healthdirect calls under 130/85 healthy. Both call 140/90 and above high. Read again on 11 December 2026: it says blood pressure can be measured by a doctor, a nurse, a pharmacist, or at home with a validated monitor; that a diet high in salt can lead to higher blood pressure; that drinking alcohol can raise blood pressure; and to get 30 minutes of physical activity on most days.
+  - Used in: sections 3, 13, 22, 25, 26
+- **[Salt and heart health](https://www.heartfoundation.org.au/healthy-living/healthy-eating/salt-and-heart-health).** National Heart Foundation of Australia. Opened and read on 11 December 2026. The page's own date: updated 19 May 2025.
+  - Note: Read through a page-reading tool on 11 December 2026. Only words that were in the page text it returned are used. Says eating too much salt can raise blood pressure, and that adults should eat no more than 5 grams of salt a day (about one teaspoon). Its tips include not adding salt at the table and choosing low-salt products. It also says around 75 to 80% of the salt we eat comes from processed and packaged foods, so "no salt added" deals with only part of it.
+  - Used in: sections 13, 26
+- **[Salt and sodium](https://www.healthdirect.gov.au/salt).** healthdirect (Healthdirect Australia). Opened and read on 11 December 2026. The page's own date: reviewed Oct 2025.
+  - Note: Read through a page-reading tool on 11 December 2026. Only words that were in the page text it returned are used. Says too much salt can increase the risk of health problems such as high blood pressure, and gives the same limit (about 5 grams of salt, or 1 teaspoon, a day). Its tips include: avoid adding salt at the table or while cooking, check food labels, and cook your own food as often as possible instead of eating takeaway and pre-packaged foods. It says most salt in the average Australian diet comes from processed foods.
+  - Used in: sections 13, 26
 - **[What is a healthy blood pressure?](https://www.healthdirect.gov.au/conditions/heart-diseases/what-is-a-healthy-blood-pressure).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Nov 2024.
   - Used in: section 3
 - **[High blood pressure (hypertension)](https://www.healthdirect.gov.au/conditions/heart-diseases/high-blood-pressure-hypertension).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Nov 2024.
   - Note: Says to go to hospital or call 000 for SYMPTOMS with very high blood pressure. It gives no number for calling 000. Its per-day alcohol line is older wording and is not used in the app.
-  - Used in: sections 1, 3
+  - Used in: sections 1, 3, 26
 - **[Low blood pressure (hypotension)](https://www.healthdirect.gov.au/conditions/heart-diseases/low-blood-pressure-hypotension).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Nov 2024.
   - Used in: sections 1, 3
 - **[Blood pressure monitoring at home](https://www.healthdirect.gov.au/procedures/diagnostic-tests-and-scans/blood-pressure-monitoring-at-home).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Dec 2024.
@@ -2278,7 +2424,7 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
   - Note: CONFLICT at the boundary. This page says "over" 94 cm (men) and 80 cm (women). healthdirect says 94 cm and 80 cm "or more". The app follows healthdirect.
   - Used in: section 4
 - **[Sleep](https://www.healthdirect.gov.au/healthy-living/physical-wellbeing/sleep).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Nov 2023.
-  - Used in: sections 6, 8, 11, 12, 13, 25
+  - Used in: sections 6, 8, 11, 12, 13, 25, 26
 - **[Obstructive sleep apnoea](https://www.healthdirect.gov.au/conditions/sleep-disorders/obstructive-sleep-apnoea).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Apr 2026.
   - Used in: sections 6, 8, 11, 20, 25
 - **[How much sleep do you really need?](https://www.sleephealthfoundation.org.au/sleep-topics/how-much-sleep-do-you-really-need).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 12 Jan 2024.
@@ -2296,7 +2442,7 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
 - **[Obstructive Sleep Apnoea (OSA)](https://www.sleephealthfoundation.org.au/sleep-disorders/obstructive-sleep-apnoea).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 27 Aug 2026.
   - Used in: sections 6, 8, 11, 20, 25
 - **[Caffeine and Sleep](https://www.sleephealthfoundation.org.au/sleep-topics/caffeine-and-sleep).** Sleep Health Foundation (Australia). Opened and read on 9 December 2026. The page's own date: 12 Jan 2024.
-  - Used in: sections 8, 11, 12, 13
+  - Used in: sections 8, 11, 12, 13, 26
 - **[Sleep apnoea](https://www.betterhealth.vic.gov.au/health/conditionsandtreatments/sleep-apnoea).** Better Health Channel (Victorian Government). Opened and read on 10 December 2026. The page's own date: reviewed 27 Oct 2021.
   - Note: A Victorian page. It says drivers there are legally required to tell the licensing authority about a serious or long-term condition that may affect driving, that people with sleep apnoea are assessed case by case and may be asked for medical reports, and that options may include a conditional licence until it is adequately treated. Used for the two lines about licences in the snore check.
   - Used in: section 20
@@ -2330,15 +2476,15 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
   - Note: Its "cups of coffee" examples do not add up against its own table. If a caffeine amount is ever shown, use milligrams, not cups.
   - Used in: section 18
 - **[The best (and worst) drinks for heart health](https://www.heartfoundation.org.au/healthy-living/healthy-eating/heart-healthy-drinks).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 3 Sep 2026.
-  - Used in: sections 8, 12, 13, 18
+  - Used in: sections 8, 12, 13, 18, 26
 - **[Australian Dietary Guidelines (2013)](https://www.eatforhealth.gov.au).** National Health and Medical Research Council (eatforhealth.gov.au). Search summary only, seen on 9 December 2026. The page itself was not opened.
   - Note: ABOUT TO CHANGE. Not opened. A revised draft was reported out for public consultation in December 2026. The 2013 edition stays current until the new one is final.
   - Used in: sections 11, 12, 18
 - **[Tips for safe and responsible drinking](https://www.healthdirect.gov.au/healthy-living/alcohol-and-drugs/tips-for-safe-drinking).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Apr 2026.
   - Note: Gives the national advice (no more than 10 standard drinks a week and no more than 4 on any one day). The NHMRC guideline itself was not opened. No legal blood alcohol figure for heavy vehicle drivers was checked, and the app does not state one.
-  - Used in: section 8
+  - Used in: sections 8, 13, 26
 - **[Alcohol and Heart Health](https://www.heartfoundation.org.au/healthy-living/healthy-eating/alcohol-and-heart-health).** National Heart Foundation of Australia. Opened and read on 9 December 2026. The page's own date: updated 4 Jan 2026.
-  - Used in: section 8
+  - Used in: sections 8, 13, 26
 - **[Quitting smoking and vaping](https://www.healthdirect.gov.au/healthy-living/smoking-and-vaping/quit-smoking-vaping).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Dec 2025.
   - Note: Gives the Quitline number. Quitline opening hours were not checked.
   - Used in: sections 1, 8
@@ -2355,7 +2501,11 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
   - Note: Confirms that a score of 12 or more is high, and that the tool looks at the chance of type 2 diabetes in the next 5 years.
   - Used in: section 7
 - **[Pre-diabetes](https://www.healthdirect.gov.au/conditions/metabolic-diseases/pre-diabetes).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Oct 2024.
-  - Used in: section 7
+  - Note: Read again on 11 December 2026: for people told they have pre-diabetes it lists three things to do (eat a balanced diet, do more physical activity, lose weight if overweight). It does not mention sugary drinks.
+  - Used in: sections 7, 25, 26
+- **[Type 2 diabetes](https://www.healthdirect.gov.au/conditions/metabolic-diseases/type-2-diabetes).** healthdirect (Healthdirect Australia). Opened and read on 11 December 2026. The page's own date: reviewed Oct 2024.
+  - Note: Read through a page-reading tool on 11 December 2026. Only words that were in the page text it returned are used. Says type 2 diabetes can be prevented or delayed by reaching and keeping a healthy weight, regular physical activity and eating healthily, and that not smoking and limiting alcohol also lower the risk. Its prevention section gives no amounts, and it does not mention sugary drinks.
+  - Used in: section 26
 - **[Calling triple zero (000)](https://www.healthdirect.gov.au/healthcare-and-services/emergency-and-urgent-care/calling-triple-zero).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Aug 2025.
   - Used in: sections 1, 2
 - **[Heart attack](https://www.healthdirect.gov.au/conditions/heart-diseases/heart-attack).** healthdirect (Healthdirect Australia). Opened and read on 9 December 2026. The page's own date: reviewed Oct 2024.
@@ -2429,7 +2579,7 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
   - Used in: sections 20, 24
 - **[Keep on truckin': how effective are health behaviour interventions on truck drivers' health? A systematic review and meta-analysis (Virgara R and others)](https://pubmed.ncbi.nlm.nih.gov/39334100/).** BMC Public Health 2024; 24: 2623. Opened and read on 10 December 2026. The page's own date: 2024.
   - Note: The free full text on PubMed Central was read. 19 studies, 2,137 drivers. From before a program to after it, fruit and vegetable intake rose a little (8 studies) and physical activity rose moderately (12 studies). Weight, blood pressure, cholesterol, blood glucose and sleep did not change. Against comparison groups, in the randomised trials, there was no significant effect on physical activity, weight, blood pressure or any blood marker, and too little data to pool diet or sleep. The authors rate the certainty of the evidence as very low for almost every outcome. The paper's own summary mentions only the fruit and vegetable result. DOI 10.1186/s12889-024-19929-1.
-  - Used in: sections 12, 24
+  - Used in: sections 12, 24, 25, 26
 - **[Weight Control Intervention for Truck Drivers: The SHIFT Randomized Controlled Trial, United States (Olson R and others)](https://pubmed.ncbi.nlm.nih.gov/27463067/).** American Journal of Public Health 2016; 106 (9): 1698-1706. Opened and read on 10 December 2026. The page's own date: 2016.
   - Note: Abstract only: the PubMed record was read through a PubMed search tool. The full paper was not read. 452 drivers at 22 terminals of 5 United States companies. A weight-loss competition with self-monitoring, computer-based training and motivational interviewing (a coaching method). After 6 months the difference between the groups in the change in body mass index was 1.00 (down 0.73 in the program group, up 0.27 in the comparison group). This app does NOT copy the weight-loss competition: it never rewards a result such as weight. DOI 10.2105/AJPH.2016.303262.
   - Used in: section 24
@@ -2466,6 +2616,9 @@ All the sources in `health-content/sources.ts`, with the sections that use each 
 - **[The physical and mental health of Australian truck drivers: a national cross-sectional study (van Vreden C and others)](https://pubmed.ncbi.nlm.nih.gov/35260120/).** BMC Public Health 2022; 22: 464. Opened and read on 10 December 2026. The page's own date: 2022.
   - Note: The free full text on PubMed Central was read. An online survey of 1,390 Australian truck drivers in 2019 and 2020. 54.3% were in the obese range and 25.2% overweight. 25.8% had been told they had high blood pressure, 29.5% reported three or more long-term conditions, and 13.3% reported severe psychological distress. Drivers chose to answer, so the figures may not match all drivers. DOI 10.1186/s12889-022-12850-5.
   - Used in: section 24
+- **[Increasing Truck Drivers' Compliance, Retention, and Long-Term Engagement with e-Health & Mobile Applications: A PRISMA Systematic Review (Tadina R and others)](https://pubmed.ncbi.nlm.nih.gov/41682191/).** Healthcare (Basel) 2026; 14 (3): 340. Opened and read on 11 December 2026. The page's own date: 2026.
+  - Note: The free full text on PubMed Central was read. A review of 6 studies (United States, Canada and United Kingdom, 2016 to 2022) of what keeps truck drivers using health apps and online programs. None was Australian and all were short. It reports that drivers kept using tools they found useful and that fitted their driving day, and dropped tools that clashed with shifts, needed frequent input or did not work offline. The authors recommend very short tasks (10 to 20 seconds, at breaks), optional check-ins instead of fixed daily tasks, automatic data capture instead of typing, coaching support, and keeping drivers' information out of the employer's hands. Those are the authors' recommendations drawn from six small studies. They are not tested effects. DOI 10.3390/healthcare14030340.
+  - Used in: sections 24, 25, 26
 
 ## Sign-off record
 
@@ -2497,4 +2650,5 @@ For a printed copy. To record a review in the app itself, see [README.md](README
 | 22. Long haul: first week, welcome back and regular checks |  |  |  |
 | 23. Free phone coaching services |  |  |  |
 | 24. Why it is built this way: what the studies found |  |  |  |
-| 25. Front door: the two goals, the starting checks and the first program |  |  |  |
+| 25. Front door: the three lights, the first checks and the first program |  |  |  |
+| 26. One change a week: which habit for which light |  |  |  |

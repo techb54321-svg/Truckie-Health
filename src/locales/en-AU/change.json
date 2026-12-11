@@ -1,0 +1,27 @@
+{
+  "start": "Start this one",
+  "seeOthers": "See others",
+  "started": "Started. Tick it on Today each day you do it.",
+  "pickRow": "Pick your one change",
+  "tick": "Did it today",
+  "ticked": "Ticked for today",
+  "undo": "Undo",
+  "manage": "Swap or stop",
+  "weekLabel": "This week, day by day",
+  "weekCount": "{{ticked}} of {{total}} days",
+  "weekTicked": "Days ticked: {{ticked}} of {{total}}.",
+  "keep": "Keep going",
+  "tryAnother": "Try a different one",
+  "now": "Your change now",
+  "stop": "Stop this one",
+  "stopped": "Stopped. Pick another one any time.",
+  "chooseTitle": "Pick one",
+  "oneAtATime": "One at a time. A new one takes the place of the old one.",
+  "pointsNote": "{{points}} points each day you tick it. Points are for doing it, never for a result.",
+  "day": {
+    "done": "{{day}}: done",
+    "today": "{{day}}: today, not ticked yet",
+    "ahead": "{{day}}: still to come",
+    "open": "{{day}}: not ticked"
+  }
+}

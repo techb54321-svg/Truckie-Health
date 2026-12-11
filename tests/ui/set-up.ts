@@ -1,6 +1,7 @@
 /**
  * First-time set-up, tapped through the way a new driver would do it:
- * agree, pick a usual week, do (or skip) the 2-minute starting check, start a program.
+ * agree, pick a usual week, do (or skip) the 2-minute starting check, and (with the three
+ * lights switched off) start a program.
  *
  * The login tests and the tests for the newer parts both use it, so a change to the
  * set-up screens is fixed here once.
@@ -94,7 +95,8 @@ export async function setUp(user: UserEvent, choices: SetUpChoices = {}): Promis
     await user.click(screen.getByRole('button', { name: words(somethingToSave ? (save ? 'onboarding.check.save' : 'onboarding.check.dontSave') : 'common.continue') }))
   }
 
-  await user.click(await programStep())
+  // With the three lights there is no program to pick: the app starts one that suits, and Today opens.
+  if (!appSettings.features.threeRisks) await user.click(await programStep())
   await screen.findByRole('heading', { name: words('today.title') })
 }
 

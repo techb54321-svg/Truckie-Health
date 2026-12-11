@@ -20,6 +20,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type * as Settings from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
 import type { Action } from '../../health-content/schema.ts'
 import { App } from '../../src/app/App.tsx'
@@ -31,6 +32,15 @@ import type * as MapData from '../../src/lib/map-data.ts'
 import { freshPhone } from './fresh.ts'
 import { agreeAndSetUp } from './set-up.ts'
 import { words, wordsAnywhere, wordsPattern } from './words.ts'
+
+// The three lights are switched off for this file. Today is then the day's list with "one other
+// thing" under it, and the made-up driver still has the snore check to do. The snore check, the
+// GP list and the other screens here are the same either way. (Today with the three lights on:
+// see three-risks.test.tsx.)
+vi.mock('../../app.settings.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof Settings>()
+  return { ...real, appSettings: { ...real.appSettings, features: { ...real.appSettings.features, threeRisks: false } } }
+})
 
 /** The lap on the stretch's finish screen is made up for the test, so no map file is fetched. */
 const LAP: LapFile = { version: 1, built: '2026-01-01', km: 1000, line: [], towns: [{ name: 'Startville', state: 'NSW', km: 0, at: [150, -34], capital: true }], land: [] }

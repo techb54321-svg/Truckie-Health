@@ -87,7 +87,7 @@ describe('the one other thing on the Today screen', () => {
     let input: OneMoreInput = {
       ...quiet,
       gp: seeGp,
-      starting: startingNow(rules, { done: ['sleep', 'snore', 'diabetes', 'waist'], today: TODAY }),
+      starting: startingNow(rules, { done: ['sleep', 'snore', 'diabetes'], today: TODAY }),
       snoreCheckDue: true,
       diabetesCheckDue: true,
       serviceDue: ['waist', 'weight'],
@@ -115,13 +115,13 @@ describe('the one other thing on the Today screen', () => {
     const upTo = (done: readonly (typeof rules.order)[number][]) => oneMore({ ...quiet, starting: startingNow(rules, { done, today: TODAY }) })
     expect(upTo([])).toEqual({ kind: 'check', check: 'sleep', why: 'starting' })
     expect(upTo(['sleep', 'snore'])).toEqual({ kind: 'check', check: 'diabetes', why: 'starting' })
-    expect(upTo(['sleep', 'snore', 'diabetes', 'waist'])).toEqual({ kind: 'check', check: 'bp', why: 'starting' })
+    expect(upTo(['sleep', 'snore', 'diabetes'])).toEqual({ kind: 'check', check: 'bp', why: 'starting' })
   })
 
   it('"Not now" puts off that one check, and the next one is offered instead', () => {
     const hiddenUntil = { [checkNotNowKey('diabetes')]: addDays(TODAY, 14) }
     const starting = (today: LocalDate) => startingNow(rules, { done: ['sleep', 'snore'], hiddenUntil: startingHidden(rules, hiddenUntil), today })
-    expect(oneMore({ ...quiet, starting: starting(TODAY), hiddenUntil })).toEqual({ kind: 'check', check: 'waist', why: 'starting' })
+    expect(oneMore({ ...quiet, starting: starting(TODAY), hiddenUntil })).toEqual({ kind: 'check', check: 'bp', why: 'starting' })
     // It comes back on the day given.
     const later = addDays(TODAY, 14)
     expect(oneMore({ ...quiet, starting: starting(later), hiddenUntil, today: later })).toEqual({ kind: 'check', check: 'diabetes', why: 'starting' })

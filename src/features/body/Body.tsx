@@ -1,7 +1,7 @@
 /**
  * Body check: the dashboard. A row of warning lights, like a truck's instrument cluster,
- * then one dial for each number and check, grouped under the app's two goals (Sleep, and
- * Waist and heart) with a program that suits each, and the way in to the GP list.
+ * then one dial for each number and check, grouped under the app's three lights (Sleep,
+ * Diabetes risk and Blood pressure) with a program that suits each, and the way in to the GP list.
  *
  * The groups and the programs are health content: see health-content/front-door.ts.
  */
@@ -68,7 +68,7 @@ export function Body() {
   const openOnGpList = new Set(onGpList.filter((r) => r.status === 'open').map((r) => r.topic)).size
   const gpRowText = openOnGpList > 0 ? t('gp.rowText.open', { count: openOnGpList }) : onGpList.length > 0 ? t('gp.rowText.booked') : t('gp.rowText.empty')
 
-  // Every number and check, in the order the two goals list them. With the goals switched off, the old order.
+  // Every number and check, in the order the three lights list them. With the lights switched off, the old order.
   const grouped = f.whereYouStand
   const lightOf: Record<MemberId, Light | null> = {
     sleep: dials.find((d) => d.measure === 'sleep')?.band?.light ?? null,

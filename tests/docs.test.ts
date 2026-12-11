@@ -315,6 +315,8 @@ describe('The launch checklist keeps up with the review sheet and the map', () =
       'whereYouStand',
       'tiredNow',
       'demoFreshStart',
+      // Added with the three lights and the one change.
+      'threeRisks',
     ]
     for (const name of switches) {
       expect(appSettings.features, name).toHaveProperty(name)

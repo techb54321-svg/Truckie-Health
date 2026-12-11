@@ -585,7 +585,7 @@ function pitStopLayout(f: Content['pitStop'], c: Content): string[] {
   const checkinFor = (area: string) => c.checkins.items.find((i) => i.area === area)
   return [
     ...para(
-      `The Today screen is one numbered list. Step 1 is the daily check-in. Step 2 is one stretch, which takes about ${f.minutes} minutes. The last steps are today's three small tasks. The stretch gives no points of its own. On a work day it opens by asking "${f.question}" The answer chooses the list of routines below.`,
+      `The day's steps are one numbered list. It is on the "More for today" screen, one tap from the Today screen. (With the three lights switched off in app.settings.ts, the list is the Today screen itself.) Step 1 is the daily check-in. Step 2 is one stretch, which takes about ${f.minutes} minutes. The last steps are today's three small tasks. The stretch gives no points of its own. On a work day it opens by asking "${f.question}" The answer chooses the list of routines below.`,
     ),
     ...para('The routines in a list take turns. A different one is offered first each day, and the button "A different one" moves on to the next.'),
     ...table(['The driver says', 'Routines offered'], [...f.moments.map((m) => [m.name, m.routines.map(routineName).join('; ')]), ['(Day off: not asked)', f.dayOff.routines.map(routineName).join('; ')]]),
@@ -610,7 +610,7 @@ function pitStopLayout(f: Content['pitStop'], c: Content): string[] {
 
 function tasksLayout(f: Content['tasks'], c: Content): string[] {
   return [
-    ...para(`${f.items.length} tasks. The Today screen shows three a day, picked from the driver's program to suit the day's shift. Every task is something to do when parked.`),
+    ...para(`${f.items.length} tasks. The day's steps show three a day, picked from the driver's program to suit the day's shift. Every task is something to do when parked.`),
     ...c.areas.items.flatMap((area) => {
       const mine = f.items.filter((task) => task.area === area.id)
       return [
@@ -623,9 +623,15 @@ function tasksLayout(f: Content['tasks'], c: Content): string[] {
 }
 
 function habitsLayout(f: Content['habits'], c: Content): string[] {
+  const goalName = (id: string): string => c.frontDoor.goals.find((g) => g.id === id)?.name ?? id
+  const offeredFor = (key: string): string => {
+    const lights = c.oneChange.lights.filter((light) => light.options.some((o) => o.habit === key)).map((light) => goalName(light.goal))
+    return lights.length > 0 ? lights.join('; ') : 'Not offered'
+  }
   return [
-    ...para(`A driver can have up to ${f.maxActive} habits going at once, and ticks them off each day.`),
-    ...table(['Area', 'Habit'], f.items.map((habit) => [areaName(c, habit.area), habit.name])),
+    ...para(`A driver has ONE habit at a time: "${c.oneChange.title}", ticked with one tap a day on the Today screen. Which habits are offered for which light, and the line shown under each, is in the one-change section. A habit marked "Not offered" below is not shown to drivers while the three lights are switched on.`),
+    ...para(`With the three lights switched off in app.settings.ts, the Habits screen lists every habit below, and a driver can have up to ${f.maxActive} going at once.`),
+    ...table(['Area', 'Habit', 'Offered as a one change for'], f.items.map((habit) => [areaName(c, habit.area), habit.name, offeredFor(habit.key)])),
   ]
 }
 
@@ -769,6 +775,7 @@ function followUpLayout(f: Content['followUp'], c: Content): string[] {
     ...para(`A newer reading that asks for more than a routine visit always gets through. The "${cardTitle(c, 'see-gp')}" style cards still show with every red reading.`),
     '#### Words on the Today reminder',
     '',
+    ...para(`On the Today screen, "${ACTION_WORDS.urgent}" sits above the three lights and cannot be put off. Any other reminder sits straight under the three lights. Which of them holds the screen's main button is set out in the front door section.`),
     ...table(['Where', 'Words'], [['Lead-in to the list', f.reminder.listLead], ['Heading after a booking', f.reminder.beenYetTitle], ['Lead-in after a booking', f.reminder.beenYetLead], ['After "I\'ve been"', f.reminder.thanks]]),
     '#### Words on the GP list screen',
     '',
@@ -798,16 +805,17 @@ function longHaulLayout(f: Content['longHaul'], c: Content): string[] {
   const measureName = (id: string): string => (id === 'bp' ? c.bloodPressure.meta.title : id === 'waist' ? c.waist.meta.title : id === 'weight' ? c.weight.meta.title : id)
   return [
     ...para(
-      `Under the day's steps, the Today screen offers ONE other thing at a time, in a card headed "One more thing": a GP reminder first, then the next check. The checks come one at a time: the starting checks, then the yearly snore check, and once the first week is over the yearly diabetes risk check and the monthly service, one number at a time. "Not now" puts off the one check on show for ${f.notNowDays} days and the next takes its place. A GP reminder has its own timing, set out in the GP list section. "See a doctor today" sits above the day's steps and cannot be put off. The driver medical countdown is not one of these cards: it is a row of its own on Today, always on show once the medical is close.`,
+      `A check that has been done before comes back when it is due again: the snore check and the diabetes risk check after a year, and once the first week is over the monthly service, one number at a time. The Today screen offers ONE of them at a time. It waits as one quiet row headed "Due again" until the driver has ticked today's one change, and then it opens into a card with the screen's main button. "Not now" puts off the one check on show for ${f.notNowDays} days and the next takes its place. A GP reminder comes first and has its own timing, set out in the GP list section. The driver medical countdown is not one of these: it is a row of its own on Today, always on show once the medical is close.`,
     ),
+    ...para('With the three lights switched off in app.settings.ts, the same checks are offered under the day\'s steps, in a card headed "One more thing".'),
     ...table(
       ['What', 'Shown when', 'Where', 'Words'],
       [
         ['First week', `In the first ${f.firstWeek.days} days. The goal is to do any one thing on ${f.firstWeek.goalDays} of them.`, 'On the finish screen after a stretch', `${f.firstWeek.title}. ${f.firstWeek.text} When reached: ${f.firstWeek.reached}`],
         ['Welcome back', `After ${f.welcomeBack.afterDaysAway} or more days away.`, 'One line under the greeting on Today', `${f.welcomeBack.title}. ${f.welcomeBack.text}`],
-        ['Monthly service', `Every ${f.service.everyDays} days, for: ${f.service.measures.map(measureName).join('; ')}. One number at a time.`, `The "One more thing" card, under the small line "${f.service.title}"`, `${f.service.text} No machine: ${f.service.noGear}`],
-        ['Snore check', 'Never done, or due again.', `The "One more thing" card, under the small line "${c.frontDoor.starting.title}"`, f.yearly.snoreCheck.text],
-        ['Diabetes risk check', 'Never done, or more than a year old.', `The "One more thing" card, under the small line "${c.frontDoor.starting.title}"`, f.yearly.diabetesCheck.text],
+        ['Monthly service', `Every ${f.service.everyDays} days, for: ${f.service.measures.map(measureName).join('; ')}. One number at a time.`, `A card on Today, under the small line "${f.service.title}"`, `${f.service.text} No machine: ${f.service.noGear}`],
+        ['Snore check', 'More than a year old. (The first one is part of the Sleep check: see the front door section.)', 'A card on Today, under the small line "Due again"', f.yearly.snoreCheck.text],
+        ['Diabetes risk check', 'More than a year old. (The first one is the Diabetes risk check: see the front door section.)', 'A card on Today, under the small line "Due again"', f.yearly.diabetesCheck.text],
       ],
     ),
     ...para(`Note shown on a Body check tile that is due: "${f.service.dueNote}".`),
@@ -866,19 +874,28 @@ function frontDoorLayout(f: Content['frontDoor'], c: Content): string[] {
   const buttons = tap.hours.map((h, i) => (i === 0 ? `"${tap.lowestLabel}" (saved as ${h})` : i === tap.hours.length - 1 ? `"${tap.highestLabel}" (saved as ${h})` : String(h)))
   return [
     ...para('This file adds no numbers of its own. It groups the lights the other files work out, and says what the app offers next.'),
-    '#### The two goals',
+    '#### The three lights',
     '',
-    ...para('Each goal is one group on Body check and on the first "Where you stand" screen, and one line of the "Where you stand" row near the bottom of the Today screen. The group\'s light is the worst light of the numbers in it.'),
+    ...para('Each light is one row of the box at the top of the Today screen, one group on Body check, and one group on the first "Where you stand" screen. The light is the worst light of the numbers in its group. Before any check in a group is done, its row on Today says "Not checked yet".'),
     ...table(
-      ['Goal', 'In the group', 'Not counted as "not checked yet" when missing', 'Programs offered, best fit first'],
-      f.goals.map((g) => [g.name, g.members.map(partName).join('; '), g.optional.length > 0 ? g.optional.map(partName).join('; ') : 'None', g.programs.map(programName).join('; ')]),
+      ['Light', 'In the group', 'Not counted as "not checked yet" when missing', 'Its first check, as Today words it', 'Programs offered, best fit first'],
+      f.goals.map((g) => [
+        g.name,
+        g.members.map(partName).join('; '),
+        g.optional.length > 0 ? g.optional.map(partName).join('; ') : 'None',
+        `${g.check.text} About ${g.check.minutes} ${g.check.minutes === 1 ? 'minute' : 'minutes'}.`,
+        g.programs.map(programName).join('; '),
+      ]),
     ),
+    ...para(`The welcome screen names the three lights and adds the minutes up: "About ${f.goals.reduce((sum, g) => sum + g.check.minutes, 0)} minutes in total, done once." Its main button says "Start the ${f.goals[0]?.check.minutes ?? 0}-minute sleep check". With the three lights switched off in app.settings.ts, the Today screen shows the lights as one quiet row near the bottom instead.`),
     ...para(`On Body check each group has a row headed "${f.plan.forGoal}", or "${f.plan.onIt}" when the driver is already on one of its programs.`),
     '#### The starting checks',
     '',
-    ...para(`Until every check has been done once, the "One more thing" card on the Today screen offers the next one, under the small line "${f.starting.title}". It offers one check at a time, in this order:`),
+    ...para(`Until every check has been done once, the Today screen opens the next one up in a card straight under the three lights, with the screen's main button. The card has the small line "${f.starting.title}" and about how long the check takes, the name of the light, the line from the table above, and two buttons: "Start" and "Not now". It offers one check at a time, in this order:`),
     ...numbered(f.starting.order.map(partName)),
-    ...para(`"Not now" puts off the one check on show for ${c.longHaul.notNowDays} days, and the next one takes its place. The yearly checks and the monthly service follow once these are done or put off. A check put off here is not asked for there either. A GP reminder comes before any check.`),
+    ...para(`"Not now" puts off the one check on show for ${c.longHaul.notNowDays} days, and the next thing takes its place. Its light stays in the box at the top and still says "Not checked yet", so a check that is put off is never hidden. A light counts as checked only when every check in its group has been done.`),
+    ...para(`What holds the main button on the Today screen, most important first: "${ACTION_WORDS.urgent}" or "${ACTION_WORDS['gp-soon']}"; then the next check that has never been done; then any other GP reminder; then the driver's one change (see the one-change section); then a check that is due again (see the long haul section). There is never more than one main button, and nothing is hidden by this order: the other things stay on the screen as quiet rows.`),
+    ...para('With the three lights switched off in app.settings.ts, the same checks are offered under the day\'s steps, in a card headed "One more thing".'),
     '#### Logging sleep with one tap',
     '',
     ...para(`The first check asks: "${tap.question}" with the line "${tap.hint}". The daily check-in asks "${tap.followUp}" straight after the Sleep question, once a day. When today's sleep is already logged it shows "${tap.logged}" and does not ask.`),
@@ -892,21 +909,47 @@ function frontDoorLayout(f: Content['frontDoor'], c: Content): string[] {
         ['Under the sleep light', f.report.oneSleep],
         ['The driver skipped the sleep question', f.report.noSleep],
         ['The driver skipped the snore questions', f.report.noSnore],
-        ['Above the three checks still to do', f.report.heartLead],
+        ['Above the other lights, whose checks are still to come', f.report.restLead],
         ['Under the Save button', f.report.saveNote],
       ],
     ),
-    ...para('"Save and carry on" saves the sleep hours and the snore check result. "Don\'t save" drops both.'),
+    ...para('Under that lead-in, the screen lists the other lights. Each has the line and the minutes from the table of lights above.'),
+    ...para('"Save and carry on" saves the sleep hours and the snore check result. "Don\'t save" drops both. Either way the Today screen opens next.'),
     '#### The first program',
     '',
+    ...para('Set-up does not ask the driver to pick a program. The app starts one by the rules below, and the driver can swap it under Programs at any time. The rules are checked from the top and the first one that fits is used. If the driver taps "Don\'t save", the answers are not used here either.'),
+    ...para('With the three lights switched off in app.settings.ts, set-up ends with a step that shows the words below and the reason from the table, and the driver can pick any other program.'),
     ...shown(`${f.plan.title}\n${f.plan.text}`),
-    ...para('The rules are checked from the top and the first one that fits is used. The driver can pick any other program.'),
     ...table(['If', 'Program suggested', 'Reason shown'], f.plan.suggest.map((rule) => [WHEN[rule.when] ?? rule.when, programName(rule.programId), rule.reason])),
     `#### ${f.tired.title}`,
     '',
     ...para(`A row on the Today screen. It opens the "${cardTitle(c, f.tired.card)}" safety card, then these lines:`),
     ...bullets(f.tired.points.map((p) => p.text)),
     ...para('Under them are two buttons: one to the Stops map, and one to the snore check.'),
+  ]
+}
+
+function oneChangeLayout(f: Content['oneChange'], c: Content): string[] {
+  const goalName = (id: string): string => c.frontDoor.goals.find((g) => g.id === id)?.name ?? id
+  const habitName = (key: string): string => c.habits.items.find((h) => h.key === key)?.name ?? key
+  return [
+    ...para(`A card on the Today screen, headed "${f.title}". A driver has one habit at a time and ticks it with one tap a day, on the button "Did it today". The habits themselves are in the Habits section. This section says which ones are offered for which light, and the line shown under each.`),
+    '#### Before a driver has picked one',
+    '',
+    ...shown(f.intro),
+    ...para(`The card offers one habit: the first one listed below for a red light, or else for an amber light, or else for the first light. Two lights of the same colour go in the order of the table. When that light is amber or red, the habit carries the tag "${f.startHere}". "See others" opens the full list, where the driver can pick any habit for any light.`),
+    '#### The habits on offer',
+    '',
+    ...table(
+      ['Light', 'Small line shown', 'Habit', 'Line shown under it', 'Extra line of care'],
+      f.lights.flatMap((light) => light.options.map((option) => [goalName(light.goal), light.lead, habitName(option.habit), option.why, 'note' in option ? option.note : 'None'])),
+    ),
+    '#### After a week',
+    '',
+    ...para(`A change runs for ${f.weekDays} days. The card shows one circle for each day, ticked when the habit was done. A day with no tick is an empty circle. It is never called a miss. When the ${f.weekDays} days are up, the card shows how many days were ticked and asks:`),
+    ...shown(`${f.review.title}\n${f.review.text}`),
+    ...para('"Keep going" starts another week of the same habit. "Try a different one" opens the list with a different habit already picked. Only one habit runs at a time: starting a new one takes the place of the old one. "Stop this one" leaves none running.'),
+    ...para('Points: a tick earns the same points a habit always did, once a day. No points are given for a light changing colour.'),
   ]
 }
 
@@ -985,6 +1028,8 @@ const SECTIONS: readonly Section[] = [
   section('evidence', 'health-content/evidence.ts', evidenceLayout),
   // Added with the new front door. It stays at the end so the numbers above never move.
   section('frontDoor', 'health-content/front-door.ts', frontDoorLayout),
+  // Added with the three lights. It stays at the end so the numbers above never move.
+  section('oneChange', 'health-content/one-change.ts', oneChangeLayout),
 ]
 
 /** Every content file, in sheet order. A file added later with no entry above still gets a plain section at the end. */

@@ -133,6 +133,29 @@ describe("the driver's own data", () => {
     for (const table of db.tables) expect(await table.count(), table.name).toBe(0)
   })
 
+  it('picks one change at a time: the others are switched off, and picking it again starts a new week', async () => {
+    const { repo, setNow } = freshRepo('2026-03-12T08:00:00')
+    await repo.setHabitActive('water-bottle', true)
+    await repo.setHabitActive('screens-off', true)
+    await repo.chooseChange('no-sugary-drink')
+    const active = async () => (await repo.db.habits.toArray()).filter((h) => h.active).map((h) => [h.habitKey, h.startedOn])
+    expect(await active()).toEqual([['no-sugary-drink', '2026-03-12']])
+    // The habits that were switched off are kept, not deleted, and are queued for sending.
+    expect(await repo.db.habits.count()).toBe(3)
+    expect((await repo.db.habits.toArray()).every((h) => h.dirty === 1)).toBe(true)
+
+    // A tick, then "keep going" a week later: a new week starts, and the tick is still there.
+    await repo.setHabitDone('no-sugary-drink', true)
+    setNow('2026-03-19T08:00:00')
+    await repo.chooseChange('no-sugary-drink')
+    expect(await active()).toEqual([['no-sugary-drink', '2026-03-19']])
+    expect(await repo.db.habitLogs.count()).toBe(1)
+
+    // Swapping to another one switches the first off.
+    await repo.chooseChange('walk-at-stop')
+    expect(await active()).toEqual([['walk-at-stop', '2026-03-19']])
+  })
+
   it('counts what has not reached the server yet', async () => {
     const { repo } = freshRepo()
     expect(await repo.countUnsynced()).toBe(0)

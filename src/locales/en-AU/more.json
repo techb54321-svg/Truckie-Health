@@ -17,6 +17,10 @@
     "title": "Habits",
     "text": "Small things to tick off each day."
   },
+  "change": {
+    "title": "Your one change",
+    "text": "One small habit at a time, ticked once a day."
+  },
   "progress": {
     "title": "Progress",
     "text": "Points, streak, level and trophies."

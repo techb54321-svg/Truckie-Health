@@ -1,10 +1,12 @@
 /**
- * The ONE other thing the Today screen offers, apart from the day's steps.
+ * The cards the Today screen uses for a GP reminder and for a check that is due.
  *
- * Only one shows at a time (see oneMore in src/domain/today-plan.ts): a GP reminder first,
- * then the next check. The checks come one at a time too: the starting checks in their
- * order, then the yearly checks and the monthly service.
- * "See a doctor today" sits above the day's steps. Everything else sits under them.
+ * With the three lights switched off, the Today screen offers ONE of them at a time, apart
+ * from the day's steps (see oneMore in src/domain/today-plan.ts): a GP reminder first, then
+ * the next check. The checks come one at a time too: the first checks in their order, then
+ * the yearly checks and the monthly service. "See a doctor today" sits above the day's
+ * steps. Everything else sits under them.
+ * With the three lights switched on, TodayThree.tsx uses the same two cards.
  * (The driver medical countdown is not one of these. It is a row of its own on Today.)
  *
  * "Not now" puts off the one thing on show and the next one takes its place.
@@ -62,7 +64,7 @@ export function useOneMore(): OneMore | null | undefined {
 type Look = 'plain' | 'gp' | 'urgent'
 
 /** The frame every card shares: a small line saying what it is, an icon, a title, a line or two, and a row of buttons. */
-function Frame({ icon: Icon, variant = 'plain', lead, title, actions, children }: { icon: LucideIcon; variant?: Look; lead?: string; title: string; actions: ReactNode; children: ReactNode }) {
+function Frame({ icon: Icon, variant = 'plain', lead, title, actions, stack = false, children }: { icon: LucideIcon; variant?: Look; lead?: string; title: string; actions: ReactNode; stack?: boolean; children: ReactNode }) {
   const box = variant === 'urgent' ? 'border-2 border-stop bg-stop/10' : variant === 'gp' ? 'border-2 border-caution bg-caution/10' : 'border border-line bg-surface'
   const iconColour = variant === 'urgent' ? 'text-stop' : variant === 'gp' ? 'text-caution' : 'text-brand'
   return (
@@ -75,12 +77,13 @@ function Frame({ icon: Icon, variant = 'plain', lead, title, actions, children }
           {children}
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">{actions}</div>
+      <div className={stack ? 'mt-4 flex flex-col gap-2' : 'mt-3 flex flex-wrap gap-2'}>{actions}</div>
     </div>
   )
 }
 
-function GpCard({ card, main }: { card: FollowUpCard; main: boolean }) {
+/** "big" stacks the buttons and makes the first one full-size: for the three-lights Today screen, where this card can hold the screen's one main button. */
+export function GpCard({ card, main, big = false }: { card: FollowUpCard; main: boolean; big?: boolean }) {
   const { t } = useTranslation()
   const repo = useRepo()
   const { showMessage } = useToast()
@@ -96,10 +99,12 @@ function GpCard({ card, main }: { card: FollowUpCard; main: boolean }) {
       <Frame
         icon={Stethoscope}
         title={c.reminder.beenYetTitle}
+        stack={big}
         actions={
           <>
             <Button
-              size="md"
+              size={big ? 'xl' : 'md'}
+              full={big}
               variant={main ? 'primary' : 'secondary'}
               onClick={() => {
                 void repo.markFollowUps('seen', c)
@@ -108,7 +113,7 @@ function GpCard({ card, main }: { card: FollowUpCard; main: boolean }) {
             >
               {t('gp.seen')}
             </Button>
-            <Button size="md" variant="secondary" onClick={() => void repo.snoozeFollowUps('booked', askAgainOn(c, today))}>
+            <Button size="md" full={big} variant={big ? 'ghost' : 'secondary'} onClick={() => void repo.snoozeFollowUps('booked', askAgainOn(c, today))}>
               {t('gp.notYet')}
             </Button>
           </>
@@ -128,13 +133,14 @@ function GpCard({ card, main }: { card: FollowUpCard; main: boolean }) {
       icon={Stethoscope}
       variant={card.action === 'urgent' ? 'urgent' : 'gp'}
       title={safetyCard?.title ?? t('gp.title')}
+      stack={big}
       actions={
         <>
-          <Button size="md" variant={main ? 'primary' : 'secondary'} onClick={() => navigate('/gp-list')}>
+          <Button size={big ? 'xl' : 'md'} full={big} variant={main ? 'primary' : 'secondary'} onClick={() => navigate('/gp-list')}>
             {t('gp.open')}
           </Button>
           {snoozeDays === null ? null : (
-            <Button size="md" variant="secondary" onClick={() => void repo.snoozeFollowUps('open', addDays(today, snoozeDays))}>
+            <Button size="md" full={big} variant={big ? 'ghost' : 'secondary'} onClick={() => void repo.snoozeFollowUps('open', addDays(today, snoozeDays))}>
               {t('common.notNow')}
             </Button>
           )}
@@ -148,16 +154,23 @@ function GpCard({ card, main }: { card: FollowUpCard; main: boolean }) {
   )
 }
 
-const CHECK_ICONS: Record<CheckId, LucideIcon> = { sleep: BedDouble, snore: Moon, diabetes: Droplets, waist: Ruler, bp: HeartPulse, weight: Weight }
+export const CHECK_ICONS: Record<CheckId, LucideIcon> = { sleep: BedDouble, snore: Moon, diabetes: Droplets, waist: Ruler, bp: HeartPulse, weight: Weight }
 
-function CheckCard({ check, why, main }: { check: CheckId; why: CheckReason; main: boolean }) {
+export interface CheckWords {
+  name: string
+  /** The one line under the name. */
+  text: string
+  /** The screen the check lives on. */
+  to: string
+  button: string
+}
+
+/** What each check is called, the one line under it, where it lives and what its button says. */
+export function useCheckWords(): Record<CheckId, CheckWords> {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const content = useContent()
-  const today = useToday()
-  const { yearly, service, notNowDays } = content.longHaul
-  // What each check is called, the one line under it, where it lives and what its button says.
-  const checks: Record<CheckId, { name: string; text: string; to: string; button: string }> = {
+  const { yearly } = content.longHaul
+  return {
     sleep: { name: t('body.measure.sleep'), text: t('body.empty.sleep'), to: `/body/${MEASURE_ROUTES.sleep}`, button: t('body.add.sleep') },
     snore: { name: content.snoreCheck.name, text: yearly.snoreCheck.text, to: '/snore-check', button: t('common.start') },
     diabetes: { name: t('body.measure.diabetes'), text: yearly.diabetesCheck.text, to: '/diabetes-check', button: t('common.start') },
@@ -165,19 +178,29 @@ function CheckCard({ check, why, main }: { check: CheckId; why: CheckReason; mai
     bp: { name: t('body.measure.bp'), text: t('body.empty.bp'), to: `/body/${MEASURE_ROUTES.bp}`, button: t('body.add.bp') },
     weight: { name: t('body.measure.weight'), text: t('body.empty.weight'), to: `/body/${MEASURE_ROUTES.weight}`, button: t('body.add.weight') },
   }
-  const c = checks[check]
+}
+
+/** "lead" is the small line above the name. Left out, it is "Monthly service" or "Your next check". "big" stacks the buttons and makes the first one full-size. */
+export function CheckCard({ check, why, main, lead, big = false }: { check: CheckId; why: CheckReason; main: boolean; lead?: string; big?: boolean }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const content = useContent()
+  const today = useToday()
+  const { service, notNowDays } = content.longHaul
+  const c = useCheckWords()[check]
   return (
     <Frame
       icon={CHECK_ICONS[check]}
-      lead={why === 'service' ? service.title : content.frontDoor.starting.title}
+      lead={lead ?? (why === 'service' ? service.title : content.frontDoor.starting.title)}
       title={c.name}
+      stack={big}
       actions={
         <>
-          <Button size="md" variant={main ? 'primary' : 'secondary'} onClick={() => void navigate(c.to, FROM_TODAY)}>
+          <Button size={big ? 'xl' : 'md'} full={big} variant={main ? 'primary' : 'secondary'} onClick={() => void navigate(c.to, FROM_TODAY)}>
             {c.button}
           </Button>
           {/* Only this one check is put off. The next one takes its place. */}
-          <Button size="md" variant="secondary" onClick={() => setNotNow(checkNotNowKey(check), addDays(today, notNowDays))}>
+          <Button size="md" full={big} variant={big ? 'ghost' : 'secondary'} onClick={() => setNotNow(checkNotNowKey(check), addDays(today, notNowDays))}>
             {t('common.notNow')}
           </Button>
         </>

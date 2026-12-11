@@ -2,7 +2,8 @@
  * Every source used in this folder, in one list.
  *
  * "checked" says how well each one was checked (see schema.ts). Most were checked on
- * 9 December 2026; the ones added after the evidence review carry 10 December 2026.
+ * 9 December 2026; the ones added after the evidence review carry 10 December 2026, and the
+ * ones added with the three lights and "one change" carry 11 December 2026.
  *
  *   opened       the page itself was read
  *   search-only  the site blocked automated reading, so only a search summary was seen
@@ -18,6 +19,10 @@ import type { Source } from './schema.ts'
 const ACCESSED = '2026-12-09'
 /** Sources added after the evidence review. */
 const ACCESSED_REVIEW = '2026-12-10'
+/** Sources added with the three lights and "one change". */
+const ACCESSED_THREE = '2026-12-11'
+/** How the pages added on 11 December 2026 were read. */
+const PAGE_TOOL = 'Read through a page-reading tool on 11 December 2026. Only words that were in the page text it returned are used.'
 /** How the journal papers were read. */
 const ABSTRACT_ONLY = 'Abstract only: the PubMed record was read through a PubMed search tool. The full paper was not read.'
 const FULL_TEXT = 'The free full text on PubMed Central was read.'
@@ -72,7 +77,25 @@ export const S = {
     accessed: ACCESSED,
     checked: 'opened',
     pageDate: 'updated 3 Sep 2026',
-    note: 'Calls under 120/80 normal. healthdirect calls under 130/85 healthy. Both call 140/90 and above high.',
+    note: 'Calls under 120/80 normal. healthdirect calls under 130/85 healthy. Both call 140/90 and above high. Read again on 11 December 2026: it says blood pressure can be measured by a doctor, a nurse, a pharmacist, or at home with a validated monitor; that a diet high in salt can lead to higher blood pressure; that drinking alcohol can raise blood pressure; and to get 30 minutes of physical activity on most days.',
+  },
+  hfSalt: {
+    title: 'Salt and heart health',
+    publisher: HEART_FOUNDATION,
+    url: 'https://www.heartfoundation.org.au/healthy-living/healthy-eating/salt-and-heart-health',
+    accessed: ACCESSED_THREE,
+    checked: 'opened',
+    pageDate: 'updated 19 May 2025',
+    note: `${PAGE_TOOL} Says eating too much salt can raise blood pressure, and that adults should eat no more than 5 grams of salt a day (about one teaspoon). Its tips include not adding salt at the table and choosing low-salt products. It also says around 75 to 80% of the salt we eat comes from processed and packaged foods, so "no salt added" deals with only part of it.`,
+  },
+  healthdirectSalt: {
+    title: 'Salt and sodium',
+    publisher: HEALTHDIRECT,
+    url: 'https://www.healthdirect.gov.au/salt',
+    accessed: ACCESSED_THREE,
+    checked: 'opened',
+    pageDate: 'reviewed Oct 2025',
+    note: `${PAGE_TOOL} Says too much salt can increase the risk of health problems such as high blood pressure, and gives the same limit (about 5 grams of salt, or 1 teaspoon, a day). Its tips include: avoid adding salt at the table or while cooking, check food labels, and cook your own food as often as possible instead of eating takeaway and pre-packaged foods. It says most salt in the average Australian diet comes from processed foods.`,
   },
   healthdirectHealthyBp: {
     title: 'What is a healthy blood pressure?',
@@ -397,6 +420,16 @@ export const S = {
     accessed: ACCESSED,
     checked: 'opened',
     pageDate: 'reviewed Oct 2024',
+    note: 'Read again on 11 December 2026: for people told they have pre-diabetes it lists three things to do (eat a balanced diet, do more physical activity, lose weight if overweight). It does not mention sugary drinks.',
+  },
+  healthdirectType2: {
+    title: 'Type 2 diabetes',
+    publisher: HEALTHDIRECT,
+    url: 'https://www.healthdirect.gov.au/conditions/metabolic-diseases/type-2-diabetes',
+    accessed: ACCESSED_THREE,
+    checked: 'opened',
+    pageDate: 'reviewed Oct 2024',
+    note: `${PAGE_TOOL} Says type 2 diabetes can be prevented or delayed by reaching and keeping a healthy weight, regular physical activity and eating healthily, and that not smoking and limiting alcohol also lower the risk. Its prevention section gives no amounts, and it does not mention sugary drinks.`,
   },
 
   // ---- Emergencies and support lines ---------------------------------------------
@@ -749,5 +782,15 @@ export const S = {
     checked: 'opened',
     pageDate: '2022',
     note: `${FULL_TEXT} An online survey of 1,390 Australian truck drivers in 2019 and 2020. 54.3% were in the obese range and 25.2% overweight. 25.8% had been told they had high blood pressure, 29.5% reported three or more long-term conditions, and 13.3% reported severe psychological distress. Drivers chose to answer, so the figures may not match all drivers. DOI 10.1186/s12889-022-12850-5.`,
+  },
+  // Added on 11 December 2026, with the three lights and "one change". Found through a PubMed search.
+  tadina2026: {
+    title: "Increasing Truck Drivers' Compliance, Retention, and Long-Term Engagement with e-Health & Mobile Applications: A PRISMA Systematic Review (Tadina R and others)",
+    publisher: 'Healthcare (Basel) 2026; 14 (3): 340',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/41682191/',
+    accessed: ACCESSED_THREE,
+    checked: 'opened',
+    pageDate: '2026',
+    note: `${FULL_TEXT} A review of 6 studies (United States, Canada and United Kingdom, 2016 to 2022) of what keeps truck drivers using health apps and online programs. None was Australian and all were short. It reports that drivers kept using tools they found useful and that fitted their driving day, and dropped tools that clashed with shifts, needed frequent input or did not work offline. The authors recommend very short tasks (10 to 20 seconds, at breaks), optional check-ins instead of fixed daily tasks, automatic data capture instead of typing, coaching support, and keeping drivers' information out of the employer's hands. Those are the authors' recommendations drawn from six small studies. They are not tested effects. DOI 10.3390/healthcare14030340.`,
   },
 } as const satisfies Record<string, Source>

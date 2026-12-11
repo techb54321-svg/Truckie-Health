@@ -46,9 +46,10 @@ async function startDemo(backend?: Backend): Promise<UserEvent> {
   return user
 }
 
+/** The made-up driver has done all three checks, so the box of lights on Today is "Your three lights". */
 async function todayIsDrawn() {
   await screen.findByRole('heading', { level: 1, name: words('today.title') })
-  await waitFor(() => expect(screen.getByRole('main').querySelectorAll('ol > li > button[aria-pressed]')).toHaveLength(3))
+  await screen.findByRole('region', { name: words('today.three.lightsTitle') })
 }
 
 /** Closes the app, and makes the phone look the way an earlier version of the demo left it. */
@@ -80,11 +81,9 @@ describe('"This demo has changed"', () => {
 
   it('is asked once of someone coming back to an earlier demo, and "Keep going" changes nothing', async () => {
     const user = await startDemo()
-    // Tick one small thing, so there is something of theirs to keep.
-    const toDo = [...screen.getByRole('main').querySelectorAll<HTMLElement>('ol > li > button[aria-pressed="false"]')]
-    expect(toDo.length).toBeGreaterThan(0)
-    await user.click(toDo[0]!)
-    await waitFor(() => expect(screen.getByRole('main').querySelectorAll('ol > li > button[aria-pressed="false"]')).toHaveLength(toDo.length - 1))
+    // Tick today's one change, so there is something of theirs to keep.
+    await user.click(await screen.findByRole('button', { name: words('change.tick') }))
+    await screen.findByText(words('change.ticked'))
 
     closeAsEarlierVersion()
     const again = userEvent.setup()
@@ -94,7 +93,7 @@ describe('"This demo has changed"', () => {
     await again.click(parked)
 
     const sheet = within(await screen.findByRole('dialog', { name: words('auth.demoChanged.title') }))
-    expect(sheet.getByText(words('auth.demoChanged.text'))).toBeInTheDocument()
+    expect(sheet.getByText(words('auth.demoChanged.textThree'))).toBeInTheDocument()
     // It says plainly what starting again does.
     expect(sheet.getByText(words('auth.demoChanged.clears'))).toBeInTheDocument()
     expect(sheet.getByRole('button', { name: words('auth.demoChanged.restart') })).toBeInTheDocument()
@@ -103,7 +102,8 @@ describe('"This demo has changed"', () => {
     await waitFor(() => expect(prompt()).toBeNull())
     // Still on Today, with the tick from before.
     await todayIsDrawn()
-    expect(screen.getByRole('main').querySelectorAll('ol > li > button[aria-pressed="false"]')).toHaveLength(toDo.length - 1)
+    expect(await screen.findByText(words('change.ticked'))).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: words('change.tick') })).toBeNull()
     expect(demoIsCurrent()).toBe(true)
 
     // Asked once. Opening the app again does not ask again.
@@ -122,7 +122,7 @@ describe('"This demo has changed"', () => {
 
     // Back at the welcome screen, with the way in for a new driver.
     await screen.findByRole('heading', { level: 1, name: appSettings.name })
-    expect(await screen.findByRole('button', { name: words('auth.startCheck') })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: words('auth.startCheckThree') })).toBeInTheDocument()
     expect(prompt()).toBeNull()
     // What the demo saved on this phone is gone.
     await waitFor(async () => expect((await indexedDB.databases()).map((d) => d.name)).not.toContain(DEMO_DB))
@@ -136,7 +136,7 @@ describe('"This demo has changed"', () => {
 
   it('is not asked of someone who is still in set-up', async () => {
     const user = await open()
-    await user.click(await screen.findByRole('button', { name: words('auth.startCheck') }))
+    await user.click(await screen.findByRole('button', { name: words('auth.startCheckThree') }))
     await screen.findByRole('heading', { name: words('onboarding.consent.title') })
 
     closeAsEarlierVersion()

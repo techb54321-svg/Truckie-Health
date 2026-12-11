@@ -82,7 +82,6 @@
   "chartHint": "Touch the chart, or use the left and right arrow keys, to see each reading.",
   "noHistory": "No readings in this time.",
   "readingsTitle": "All readings",
-  "noReadings": "No readings yet.",
   "deleteReading": "Delete this reading",
   "deleteTitle": "Delete this reading?",
   "deleteText": "It will be wiped from this phone and from the server. This cannot be undone.",

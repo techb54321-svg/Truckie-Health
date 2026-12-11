@@ -1,7 +1,8 @@
 /**
  * A made-up driver's first day, in a real phone-sized browser, against a real local Supabase:
- * sign up, access code, consent, a ticked task that reaches the server, the same account on a
- * second phone, the AI coach function called from the browser, download, and delete.
+ * sign up, access code, consent, a ticked task, a check-in and today's tick on the one change
+ * that all reach the server, the same account on a second phone, the AI coach function called
+ * from the browser, download, and delete.
  *
  * The AI key on this local server is made up and its AI address is a dead end, so no AI
  * service is ever reached. The test checks that the request gets as far as that.
@@ -12,7 +13,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { devices, expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { checkinChip, checkinQuestion, closeStep, dayCount, goTo, keptRows, openCheckin, openTab, park, pointsFor, pointsOnToday, setUp, todayHeading, todayTasks, words } from '../e2e/helpers.ts'
+import { backToToday, changeCard, checkinChip, checkinQuestion, closeStep, dayCount, goTo, keptRows, openCheckin, openDay, openTab, park, pointsFor, pointsOnToday, setUp, todayDrawn, todayHeading, todayTasks, words } from '../e2e/helpers.ts'
 
 const SERVER = process.env.TRUCKIE_TEST_SUPABASE_URL!
 const PUBLIC_KEY = process.env.TRUCKIE_TEST_SUPABASE_KEY!
@@ -24,6 +25,10 @@ const ACCESS_CODE = `BROWSER-TEST-${randomUUID().slice(0, 8).toUpperCase()}`
 const EMAIL = `${randomUUID()}@example.test`
 const PASSWORD = 'made-up-password-123'
 const NAME = 'Test Driver'
+/** With the three lights switched on, the day has one more tap in it: today's tick on the one change. */
+const THREE_LIGHTS = appSettings.features.threeRisks
+/** The points the day's taps earn: one small task, one check-in answer and, with the three lights, one tick on the one change. */
+const POINTS = pointsFor('task') + pointsFor('checkin') + (THREE_LIGHTS ? pointsFor('habit') : 0)
 
 let asDriver: SupabaseClient | null = null
 let driverId = ''
@@ -109,14 +114,17 @@ test('a new driver signs up, saves to the server, sees it on a second phone, the
     await page.getByRole('switch', { name: words('onboarding.consent.adult') }).click()
     await page.getByRole('switch', { name: words('onboarding.consent.agree') }).click()
     await agreeButton.click()
-    // The rest of set-up: night shifts, the starting check skipped, and the program the app suggests.
+    // The rest of set-up: night shifts, the starting check skipped, and the program that fits
+    // (with the three lights the app starts it without asking).
     // (The ordinary phone-browser tests cover the starting check's answers. Skipped, it adds no points here.)
     await setUp(page, { roster: 'night' })
     await expect(todayHeading(page)).toBeVisible()
     await expect(page.getByText(words('today.greeting', { name: NAME }))).toBeVisible()
   })
 
-  await test.step('a ticked task and a check-in reach the server, with their points', async () => {
+  await test.step('a ticked task, a check-in and today\'s tick on the one change reach the server, with their points', async () => {
+    // The day's list is one tap from Today when the three lights are switched on.
+    await openDay(page)
     await todayTasks(page).first().click()
     await expect(todayTasks(page).first()).toHaveAttribute('aria-pressed', 'true')
     await expect(dayCount(page, 1)).toBeVisible()
@@ -135,17 +143,37 @@ test('a new driver signs up, saves to the server, sees it on a second phone, the
     await question.getByRole('button').nth(2).click()
     await expect(checkinChip(page, mindName)).toHaveAccessibleName(words('today.checkin.chip', { area: mindName, answer: mind.options[3] }))
     await closeStep(page)
+    await backToToday(page)
     await expect.poll(() => pointsOnToday(page)).toBe(pointsFor('task') + pointsFor('checkin'))
+
+    // With the three lights: pick the one change the app suggests, and tick it for today.
+    let change: unknown = null
+    if (THREE_LIGHTS) {
+      await todayDrawn(page)
+      await changeCard(page).getByRole('button', { name: new RegExp(`^${words('change.pickRow')}`) }).click()
+      await expect(page.getByRole('radiogroup', { name: words('change.chooseTitle') })).toBeVisible()
+      await page.getByRole('button', { name: words('change.start'), exact: true }).click()
+      await expect(todayHeading(page)).toBeVisible()
+      await changeCard(page).getByRole('button', { name: words('change.tick'), exact: true }).click()
+      await expect(changeCard(page).getByText(words('change.ticked'), { exact: true })).toBeVisible()
+      const switchedOn = (await keptRows(page, 'habits')).filter((row) => row.active === true)
+      expect(switchedOn).toHaveLength(1)
+      change = switchedOn[0]!.habitKey
+      await expect.poll(() => pointsOnToday(page)).toBe(POINTS)
+    }
     await saveNow(page)
 
     await expectOnServer('profiles', 'display_name', [{ display_name: NAME }])
     await expectOnServer('consents', 'kind, granted', [{ kind: 'core', granted: true }])
     await expectOnServer('task_done', 'slot, done', [{ slot, done: true }])
     await expectOnServer('checkins', 'area, value', [{ area: 'mind', value: 3 }])
+    // The one change is kept as one habit, switched on, with one tick for today.
+    await expectOnServer('habits', 'habit_key, active', THREE_LIGHTS ? [{ habit_key: change, active: true }] : [])
+    await expectOnServer('habit_logs', 'habit_key, done', THREE_LIGHTS ? [{ habit_key: change, done: true }] : [])
     // The server works the points out for itself, and gets the same answer as the phone.
     await expect
       .poll(async () => (await serverRows('points_ledger', 'points')).reduce((sum, row) => sum + Number(row.points), 0), { timeout: 30_000 })
-      .toBe(pointsFor('task') + pointsFor('checkin'))
+      .toBe(POINTS)
     await expect(page.getByText(words('settings.syncDone')).first()).toBeVisible()
   })
 
@@ -160,8 +188,10 @@ test('a new driver signs up, saves to the server, sees it on a second phone, the
     await phone.getByRole('button', { name: words('auth.signIn') }).click()
     // No access code and no set-up questions the second time: it all comes down from the server.
     await expect(todayHeading(phone)).toBeVisible()
+    await expect.poll(() => pointsOnToday(phone)).toBe(POINTS)
+    if (THREE_LIGHTS) await expect(changeCard(phone).getByText(words('change.ticked'), { exact: true })).toBeVisible()
+    await openDay(phone)
     await expect(todayTasks(phone).first()).toHaveAttribute('aria-pressed', 'true')
-    await expect.poll(() => pointsOnToday(phone)).toBe(pointsFor('task') + pointsFor('checkin'))
     await second.close()
   })
 

@@ -1,6 +1,6 @@
 /**
- * The small daily tasks. The Today screen shows three of these each day,
- * picked from the driver's program to suit today's shift.
+ * The small daily tasks. The day's steps ("More for today" on the Today screen) show three of
+ * these each day, picked from the driver's program to suit today's shift.
  *
  *   shifts: which shifts the task suits (day, night, longhaul, off)
  *   when:   start = before or at the start of the shift, break = at a stop,
@@ -13,7 +13,7 @@ import { S } from './sources.ts'
 const meta: ContentMeta = {
   id: 'tasks',
   title: 'Daily tasks',
-  usedFor: 'The three small tasks at the end of the day\'s steps on the Today screen.',
+  usedFor: 'The three small tasks at the end of the day\'s steps, under "More for today" on the Today screen.',
   review: 'needs-clinical-review',
   reviewNote: [
     'Placeholder tasks in our own words. Check each one is safe, sensible and realistic for drivers.',

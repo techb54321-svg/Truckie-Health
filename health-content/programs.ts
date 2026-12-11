@@ -1,6 +1,6 @@
 /**
  * Programs. A driver follows one program at a time.
- * Each day the Today screen shows three small tasks from the program.
+ * Each day the day's steps ("More for today" on the Today screen) show three small tasks from the program.
  *
  *   plan:     which three areas the daily tasks come from. The list repeats.
  *   routines: the 5-minute routines that belong to this program (see routines.ts).

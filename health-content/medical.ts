@@ -15,7 +15,7 @@ const meta: ContentMeta = {
     'DECIDE: the national standard could not be opened, so the checklist was written from memory. Is every item right, and is anything missing? Check it against the current Assessing Fitness to Drive book and with a GP who does commercial driver medicals.',
     'The app never says how often a medical is due, because that depends on the state, licence, age and accreditation scheme: the driver types in their own date.',
     'The countdown colours (amber at 60 days, red at 14 days) are our own choice.',
-    'Once the countdown is amber, red or overdue it shows as one row on the Today screen, under the day\'s steps, every day until the driver puts in a new date. It cannot be put off, and no other reminder hides it.',
+    'Once the countdown is amber, red or overdue it shows as one row on the Today screen, every day until the driver puts in a new date. It cannot be put off, and no other reminder hides it.',
   ].join('\n'),
   sources: [S.aftd, S.nhvasMedicals, S.healthdirectBpHome, S.placeholder],
 }

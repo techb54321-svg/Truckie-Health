@@ -1,6 +1,6 @@
 /**
- * The guided stretch: step 2 of the day's steps on the Today screen, for when the truck is
- * parked. (The code and the settings file call the guided check-in and stretch the "pit stop".)
+ * The guided stretch: step 2 of the day's steps ("More for today" on the Today screen), for
+ * when the truck is parked. (The code and the settings file call the guided check-in and stretch the "pit stop".)
  *
  * It strings together things the app already has: the daily check-in (step 1), then one
  * 5-minute routine (step 2). It gives no extra points of its own.

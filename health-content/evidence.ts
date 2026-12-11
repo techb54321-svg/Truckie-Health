@@ -24,7 +24,8 @@ const meta: ContentMeta = {
   usedFor: 'The "Why it is built this way" page under Settings. It tells drivers, fleets and coaches what the research says and how the app uses it.',
   review: 'needs-clinical-review',
   reviewNote: [
-    'Each "found" line was checked against the paper\'s own summary on PubMed. Eight of the sixteen papers were read in full; for the other eight only the summary was read. The list of sources says which.',
+    'Each "found" line was checked against the paper\'s own summary on PubMed. Nine of the seventeen papers were read in full; for the other eight only the summary was read. The list of sources says which.',
+    'ADDED with the three lights: the finding "Drivers keep apps that are quick and fit the shift" (a 2026 review of 6 studies). The paper mixes what the six studies reported with the authors\' own recommendations. The "found" line keeps to what the studies reported.',
     'CHECK WORD FOR WORD: every "found" line against the paper it names. Nothing here should claim more than the paper does.',
     'The 2024 pooled review (Virgara and others): its own summary says fruit and vegetables was the only change that reached significance. Its results also show physical activity rising from before to after a program, and say neither change showed up against comparison groups. The page follows the results, not the summary.',
     'DECIDE 1 (how sure to sound): several findings rest on one small study, or on studies of people who were not truck drivers. The wording says so each time ("one study", "small", "not truck drivers"). Is it careful enough?',
@@ -50,6 +51,7 @@ const meta: ContentMeta = {
     S.gupta2019Performance,
     S.gupta2019Hunger,
     S.gupta2021,
+    S.tadina2026,
     S.sleepHealthShiftPractices,
   ],
 }
@@ -89,7 +91,7 @@ export const evidence = {
       id: 'fruit-veg',
       title: 'A bit more fruit, veg and movement, but the proof is thin',
       found: 'A 2024 review pooled 19 studies of health programs for truck drivers. From before a program to after it, drivers ate a little more fruit and vegetables and were more active. Weight, blood pressure and sleep did not change. Where a program was compared with drivers who did not get it, no clear difference was found. The authors say the evidence is very uncertain.',
-      app: 'Daily tasks stay small: fruit in the cab, extra veg with a meal, a short walk at a stop. There is no calorie counting and no weight target.',
+      app: 'Changes stay small and come one at a time: water instead of a sugary drink, fruit or veg with a meal, a short walk at a stop. There is no calorie counting and no weight target. Because habits alone did not shift the numbers in these studies, a worrying light also goes on your GP list.',
       from: 'Virgara and others, 2024',
     },
     {
@@ -110,7 +112,7 @@ export const evidence = {
       id: 'numbers',
       title: 'Seeing your own numbers is a push',
       found: 'In the United Kingdom trial, about 9 in 10 drivers in the program said the feedback from their health checks pushed them to change something. The checks were not even meant to be part of the program.',
-      app: 'Body check shows your blood pressure, waist, weight and sleep as dashboard lights, with your latest numbers ready to take to a GP.',
+      app: 'The app starts with three quick checks and shows each one as a dashboard light: sleep, diabetes risk and blood pressure. Your latest numbers are ready to take to a GP.',
       from: 'Guest and others, 2022',
     },
     {
@@ -119,6 +121,13 @@ export const evidence = {
       found: 'In a small Australian study, 4 in 10 drivers never started, mainly because the phone technology was a hassle. Those who did kept counting steps, but logging food dropped away to almost nothing.',
       app: 'Check-ins are one tap. There is no food diary. The app works with poor signal, and nothing needs typing while the truck is moving.',
       from: 'Gilson and others, 2016',
+    },
+    {
+      id: 'short',
+      title: 'Drivers keep apps that are quick and fit the shift',
+      found: 'A 2026 review looked at 6 studies of health apps and online programs for truck drivers in the United States, Canada and the United Kingdom. Drivers kept using tools they found useful and that fitted their driving day. They dropped tools that clashed with their shifts, needed a lot of input or did not work without signal. The studies were small and short, and none was Australian.',
+      app: 'The main screen asks for very little: three checks, done once, then one tap a day on one small change. The daily check-in and the stretch are still there for drivers who want them. Nothing nags.',
+      from: 'Tadina and others, 2026',
     },
     {
       id: 'rewards',

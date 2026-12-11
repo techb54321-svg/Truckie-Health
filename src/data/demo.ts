@@ -4,7 +4,11 @@
  * NOTHING HERE IS A REAL PERSON. The numbers are invented to make the screens look lived-in.
  * Demo data stays on the phone and is never sent anywhere.
  * The same demo is built every time (no randomness), so tests and screenshots are stable.
+ *
+ * With the three lights switched on (app.settings.ts) the driver has done all three checks and
+ * has had one small change at a time. With them off Sam has four habits and one check left to do.
  */
+import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
 import { addDays, toLocalDate, type LocalDate } from '../domain/dates.ts'
 import { AREA_IDS, awardsForAction, type Award, type PointsAction } from '../domain/points.ts'
@@ -54,6 +58,8 @@ function at(date: LocalDate, hour: number, minute = 0): string {
 export async function seedDemo(db: TruckieDb, now: Date = new Date()): Promise<void> {
   const today = toLocalDate(now)
   const start = addDays(today, -DAYS)
+  // The made-up driver uses the app the way it is switched on: three lights and one change, or the day's list and a few habits.
+  const threeLights = appSettings.features.threeRisks
   const roster: Roster = { pattern: ['night', 'night', 'night', 'night', 'off', 'off', 'longhaul'] }
   const programStartedOn = addDays(today, -9)
   const program = findProgram(content.programs, 'night-shift-reset')
@@ -82,7 +88,21 @@ export async function seedDemo(db: TruckieDb, now: Date = new Date()): Promise<v
 
     await db.consents.put({ id: 'demo-consent-core', kind: 'core', granted: true, wordingVersion: CONSENT_WORDING_VERSION, createdAt: at(start, 9), dirty: 0 })
 
-    const activeHabits = ['water-bottle', 'walk-at-stop', 'screens-off', 'call-someone']
+    // With the three lights (app.settings.ts): Sam's one change. Sam has had one small habit at a
+    // time: two weeks of the first, a bit over two of the second, and a third, started four days
+    // ago, for the diabetes risk light. "startedOn" is the first day of the latest week of each.
+    // Only the last one is switched on.
+    const changes = threeLights
+      ? [
+          { habitKey: 'screens-off', from: 0, to: 13, startedOn: addDays(start, 7) },
+          { habitKey: 'walk-at-stop', from: 14, to: DAYS - 5, startedOn: addDays(start, 28) },
+          { habitKey: 'no-sugary-drink', from: DAYS - 4, to: DAYS, startedOn: addDays(today, -4) },
+        ]
+      : []
+    const changeNow = changes.at(-1)
+    for (const c of changes) await db.habits.put({ habitKey: c.habitKey, active: c === changeNow, startedOn: c.startedOn, ...stamp(at(c.startedOn, 9)) })
+    // Without them: four habits at once, all from the first day.
+    const activeHabits = threeLights ? [] : ['water-bottle', 'walk-at-stop', 'screens-off', 'call-someone']
     for (const habitKey of activeHabits) await db.habits.put({ habitKey, active: true, startedOn: start, ...stamp(at(start, 9)) })
 
     // Day by day, oldest first. Two short gaps so the streak story is realistic.
@@ -111,7 +131,14 @@ export async function seedDemo(db: TruckieDb, now: Date = new Date()): Promise<v
         earn({ type: 'task', localDate: date, slot }, date)
       }
 
-      // Habits
+      // The one change: ticked on most days. Today is not ticked yet, so there is something to tap.
+      const change = changes.find((c) => i >= c.from && i <= c.to)
+      const ticked = change === changeNow ? date !== addDays(today, -2) : pick(i * 5) >= 0.3
+      if (change && !isToday && ticked) {
+        await db.habitLogs.put({ localDate: date, habitKey: change.habitKey, done: true, ...stamp(at(date, 20)) })
+        earn({ type: 'habit', localDate: date, habitKey: change.habitKey }, date)
+      }
+      // Or the four habits
       for (const [n, habitKey] of activeHabits.entries()) {
         if (isToday ? n > 0 : pick(i * 5 + n * 11) < 0.3) continue
         await db.habitLogs.put({ localDate: date, habitKey, done: true, ...stamp(at(date, 20, n)) })
@@ -159,15 +186,24 @@ export async function seedDemo(db: TruckieDb, now: Date = new Date()): Promise<v
     await db.ausdrisk.put({ id: 'demo-ausdrisk-1', localDate: riskDate, score: result.score, band: result.band ?? 'high', contentVersion: content.ausdrisk.version, deleted: false, ...stamp(at(riskDate, 11)) })
     earn({ type: 'ausdrisk', localDate: riskDate }, riskDate)
 
+    // With the three lights, every light has had its check, so one snore check too, in the first
+    // week: some signs, "worth raising with your GP". (Without them the snore check is left
+    // undone, so the demo shows its card on the Today screen.)
+    const snoreDate = addDays(start, 1)
+    if (threeLights) {
+      await db.snoreChecks.put({ id: 'demo-snore-1', localDate: snoreDate, outcome: 'signs', contentVersion: content.snoreCheck.version, deleted: false, ...stamp(at(snoreDate, 10)) })
+      earn({ type: 'snoreCheck', localDate: snoreDate }, snoreDate)
+    }
+
     for (const a of ledger) {
       await db.ledger.put({ awardKey: a.key, kind: a.kind, points: a.points, localDate: a.localDate, createdAt: at(a.localDate, 21), confirmed: 1 })
     }
 
-    // The GP list: Sam's red lights put three things on it, and three days ago he booked a visit.
-    // (The snore check is left undone, so the demo shows its card on the Today screen.)
+    // The GP list: Sam's lights put these things on it, and three days ago Sam booked a visit.
     const bookedOn = addDays(today, -3)
     const askAgain = addDays(bookedOn, content.followUp.timing.askAfterBookedDays)
     const onGpList: [FollowUpTopic, LocalDate][] = [
+      ...(threeLights ? ([['snore', snoreDate]] satisfies [FollowUpTopic, LocalDate][]) : []),
       ['diabetes', riskDate],
       ['waist', addDays(start, 2)],
       ['weight', addDays(start, 2)],

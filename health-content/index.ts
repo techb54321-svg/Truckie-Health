@@ -14,6 +14,7 @@ import { habits } from './habits.ts'
 import { localise } from './localise.ts'
 import { longHaul } from './long-haul.ts'
 import { medical } from './medical.ts'
+import { oneChange } from './one-change.ts'
 import { phoneCoaching } from './phone-coaching.ts'
 import { pitStop } from './pit-stop.ts'
 import { programs } from './programs.ts'
@@ -57,8 +58,10 @@ export const content = {
   longHaul,
   phoneCoaching,
   evidence,
-  // Added with the new front door (December 2026): one goal, two lights, one first-time path.
+  // Added with the new front door (December 2026): one goal, the lights, one first-time path.
   frontDoor,
+  // Added with the three lights (December 2026): one small habit at a time, for one light.
+  oneChange,
 }
 
 export type Content = typeof content

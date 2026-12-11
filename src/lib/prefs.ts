@@ -1,4 +1,6 @@
 /** Look-and-feel choices kept on this phone: night or day colours, and text size. */
+import { appSettings } from '../../app.settings.ts'
+
 export type Theme = 'dark' | 'light'
 export type TextSize = 'normal' | 'large' | 'xl'
 
@@ -139,8 +141,9 @@ const DEMO_TOUR_KEY = 'truckie.demoTour'
 /**
  * The demo's first-time path, by name. Change the name when that path changes so much that
  * someone who opened the demo before should be offered a fresh start (see DemoChanged.tsx).
+ * With the three lights switched off the path is the earlier one, so it keeps the earlier name.
  */
-const DEMO_TOUR = 'step-by-step'
+const DEMO_TOUR = appSettings.features.threeRisks ? 'three-lights' : 'step-by-step'
 
 /** Was the demo on this phone started on the first-time path the app has now? */
 export function demoIsCurrent(): boolean {

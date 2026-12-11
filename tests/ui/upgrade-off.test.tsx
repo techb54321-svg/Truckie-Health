@@ -62,12 +62,19 @@ describe('With every part of the upgrade switched off', () => {
     expect([f.stopsMap, f.nearMe, f.onlineStreetDetail, f.pitStop, f.lapOfAustralia, f.animatedRoutines]).toEqual([false, false, false, false, false, false])
   })
 
-  it('Today still has the check-in and the three small things, with no stretch step and no lap', async () => {
-    await openDemo()
+  it('the day still has the check-in and the three small things, with no stretch step and no lap', async () => {
+    const user = await openDemo()
+    // With the three lights on, the day's steps are one tap from Today, under "More for today". The row does not promise a stretch.
+    if (appSettings.features.threeRisks) {
+      const row = await screen.findByRole('button', { name: new RegExp(`^${words('today.three.more.title')}`) })
+      expect(row).toHaveTextContent(words('today.three.more.textNoStretch'))
+      await user.click(row)
+      await screen.findByRole('heading', { level: 1, name: words('today.three.more.title') })
+    }
     const main = screen.getByRole('main')
     expect(await within(main).findAllByRole('button', { pressed: false })).not.toHaveLength(0)
     expect(main.querySelectorAll('ol > li > button[aria-pressed]')).toHaveLength(3)
-    // The check-in is answered right on the Today screen, inside step 1.
+    // The check-in is answered right on that screen, inside step 1.
     const step = (number: number, name: string) => words('today.steps.stepName', { number, name: words(`today.steps.${name}.title`) })
     const checkin = within(screen.getByRole('region', { name: step(1, 'checkin') }))
     const firstQuestion = content.checkins.items.find((item) => item.area === 'move')!.question
@@ -80,7 +87,7 @@ describe('With every part of the upgrade switched off', () => {
     expect(screen.queryByRole('button', { name: words('today.steps.carryOn') })).toBeNull()
     // No step has a main button, because nothing is walked through. (The check on offer under the steps keeps a quiet "Start".)
     expect(main.querySelectorAll('button.bg-brand')).toHaveLength(0)
-    // With no finish screen, the day's tip sits on Today.
+    // With no finish screen, the day's tip sits under the steps.
     expect(screen.getByRole('heading', { name: words('today.tipTitle') })).toBeInTheDocument()
     expect(screen.queryByText(words('lap.title'))).toBeNull()
   })

@@ -17,10 +17,10 @@ import { useInstallPrompt } from '../../lib/install.ts'
 import { Button } from '../../ui/Button.tsx'
 
 export function Welcome() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { startDemo, startFresh, backend, notice } = useAppState()
-  const { safety } = useContent()
+  const { safety, frontDoor } = useContent()
   const { canInstall, install } = useInstallPrompt()
   const [busy, setBusy] = useState(false)
   const f = appSettings.features
@@ -28,8 +28,14 @@ export function Welcome() {
   const canStartFresh = f.demoMode && f.demoFreshStart && !backend.configured
   // The made-up driver is the main button only when there is no other way in.
   const demoIsMain = !canStartFresh && !backend.configured
-  // The app in three lines: the first check, the day's steps, then one check at a time.
-  const steps = [...(f.startingCheck ? ['check'] : []), f.pitStop ? 'steps' : 'daily', ...(f.startingCheck || f.longHaul ? ['checks'] : [])]
+  // The app in three lines. With the three lights: three checks, three lights, one change.
+  // Without them: the first check, the day's steps, then one check at a time.
+  const steps = f.threeRisks ? ['three.checks', 'three.lights', 'three.change'] : [...(f.startingCheck ? ['check'] : []), f.pitStop ? 'steps' : 'daily', ...(f.startingCheck || f.longHaul ? ['checks'] : [])]
+  // The names of the three lights and how long their checks take come from health-content/front-door.ts.
+  const threeChecks = {
+    names: new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' }).format(frontDoor.goals.map((g) => g.name)),
+    minutes: frontDoor.goals.reduce((sum, g) => sum + g.check.minutes, 0),
+  }
 
   const run = (start: () => Promise<void>) => {
     setBusy(true)
@@ -49,7 +55,7 @@ export function Welcome() {
           <img src="./icons/favicon.svg" alt="" className="mx-auto size-16 rounded-2xl" />
           <h1 className="mt-3 text-4xl font-bold">{appSettings.name}</h1>
           <p className="mt-1 text-xl font-bold text-brand">{appSettings.tagline}</p>
-          <p className="mt-3 text-lg">{t('auth.welcomeText')}</p>
+          <p className="mt-3 text-lg">{f.threeRisks ? t('auth.welcomeTextThree') : t('auth.welcomeText')}</p>
         </div>
 
         <h2 className="mb-2 mt-6 text-sm font-bold uppercase tracking-wide text-muted">{t('auth.how.title')}</h2>
@@ -61,7 +67,7 @@ export function Welcome() {
               </span>
               <span className="min-w-0">
                 <span className="block font-bold">{t(`auth.how.${step}.title`)}</span>
-                <span className="block text-muted">{t(`auth.how.${step}.text`)}</span>
+                <span className="block text-muted">{t(`auth.how.${step}.text`, threeChecks)}</span>
               </span>
             </li>
           ))}
@@ -105,7 +111,7 @@ export function Welcome() {
         {canStartFresh ? (
           <>
             <Button size="xl" full disabled={busy} icon={<Play aria-hidden className="size-7" />} onClick={() => run(startFresh)}>
-              {f.startingCheck ? t('auth.startCheck') : t('auth.startFresh')}
+              {f.startingCheck ? t(f.threeRisks ? 'auth.startCheckThree' : 'auth.startCheck') : t('auth.startFresh')}
             </Button>
             {demoButton(false)}
           </>

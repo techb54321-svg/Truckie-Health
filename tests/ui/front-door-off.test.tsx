@@ -26,7 +26,8 @@ import { words, wordsAnywhere } from './words.ts'
 
 vi.mock('../../app.settings.ts', async (importOriginal) => {
   const real = await importOriginal<typeof Settings>()
-  const off = { startingCheck: false, whereYouStand: false, tiredNow: false, demoFreshStart: false }
+  // The three lights are off too: without "Where you stand" there are no lights to build Today around.
+  const off = { startingCheck: false, whereYouStand: false, tiredNow: false, demoFreshStart: false, threeRisks: false }
   return { ...real, appSettings: { ...real.appSettings, features: { ...real.appSettings.features, ...off } } }
 })
 

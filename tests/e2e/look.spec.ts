@@ -5,7 +5,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { agree, answerMoment, closeStep, enterDemo, finishCheckin, goTo, oneMore, openCheckin, openTab, park, pickWeek, reopen, sleepButton, startAsNew, todayHeading, words, wordsPattern } from './helpers.ts'
+import { agree, answerMoment, backToToday, changeCard, closeStep, dayListHeading, enterDemo, finishCheckin, goTo, gpReminder, oneMore, openCheckin, openDay, openTab, park, pickWeek, reopen, sleepButton, startAsNew, startProgram, todayDrawn, todayHeading, words, wordsPattern } from './helpers.ts'
 
 const f = appSettings.features
 const door = content.frontDoor
@@ -123,16 +123,34 @@ async function walkTheFirstTwoMinutes(page: Page, check: (page: Page, screen: st
     await page.getByRole('button', { name: words('onboarding.check.save'), exact: true }).click()
   }
 
-  const start = page.getByRole('button', { name: words('onboarding.program.start'), exact: true })
-  await expect(start).toBeVisible()
-  await check(page, 'set-up: the program')
-  if (f.startingCheck) {
-    await page.getByRole('button', { name: words('onboarding.check.otherPrograms') }).click()
-    await check(page, 'set-up: the program, with every program showing')
+  if (!f.threeRisks) {
+    // With the three lights there is no program to pick: the app starts the one that fits.
+    await expect(page.getByRole('button', { name: words('onboarding.program.start'), exact: true })).toBeVisible()
+    await check(page, 'set-up: the program')
+    if (f.startingCheck) {
+      await page.getByRole('button', { name: words('onboarding.check.otherPrograms') }).click()
+      await check(page, 'set-up: the program, with every program showing')
+    }
   }
-  await start.click()
-  await expect(todayHeading(page)).toBeVisible()
+  await startProgram(page)
+  await todayDrawn(page)
   await check(page, 'a new driver\'s Today')
+  if (f.threeRisks) {
+    // Each card the three-lights Today can open up, one after the other: putting one off brings up the next.
+    for (let turn = 1; turn <= 6; turn++) {
+      const notNow = page.locator('main').getByRole('button', { name: words('common.notNow'), exact: true })
+      if (!(await notNow.count())) break
+      await notNow.first().click()
+      await check(page, `a new driver's Today, after "Not now" number ${turn}`)
+    }
+    // With nothing left to put off, the card on offer is the first change, with the button that starts it.
+    await expect(changeCard(page).getByRole('button', { name: words('change.start'), exact: true })).toBeVisible()
+    await goTo(page, '/change')
+    await expect(page.getByRole('radiogroup', { name: words('change.chooseTitle') })).toBeVisible()
+    await check(page, 'a new driver\'s "Your one change"')
+    await goTo(page, '/')
+    await todayDrawn(page)
+  }
   await walkTheGuidedSteps(page, check, false)
 
   if (f.tiredNow) {
@@ -149,12 +167,15 @@ async function walkTheFirstTwoMinutes(page: Page, check: (page: Page, screen: st
 }
 
 /**
- * Steps 1 and 2 of the day, from the main button on Today: the check-in, "Where are you at?",
- * the routine on offer and, when asked to play it, the routine itself and the finish screen.
- * Runs the same check on every screen on the way. Ends back on Today.
+ * Steps 1 and 2 of the day, from the main button on the day's list: the check-in, "Where are
+ * you at?", the routine on offer and, when asked to play it, the routine itself and the finish
+ * screen. Runs the same check on every screen on the way. Starts and ends on Today.
  */
 async function walkTheGuidedSteps(page: Page, check: (page: Page, screen: string) => Promise<void>, play: boolean): Promise<void> {
   if (!f.pitStop) return
+  // With the three lights the day's list is a screen of its own, one tap from Today.
+  await openDay(page)
+  if (f.threeRisks) await check(page, '"More for today"')
   await openCheckin(page)
   await check(page, 'step 1: the check-in')
   await finishCheckin(page)
@@ -170,6 +191,7 @@ async function walkTheGuidedSteps(page: Page, check: (page: Page, screen: string
   await check(page, 'step 2: the routine on offer')
   if (!play) {
     await closeStep(page)
+    await backToToday(page)
     return
   }
 
@@ -187,7 +209,10 @@ async function walkTheGuidedSteps(page: Page, check: (page: Page, screen: string
   await expect(page.getByRole('heading', { level: 1, name: words('pitstop.done.title') })).toBeVisible()
   await check(page, 'step 2: the finish screen')
   await page.getByRole('button', { name: words('pitstop.done.backToToday') }).click()
-  await expect(todayHeading(page)).toBeVisible()
+  await expect(dayListHeading(page)).toBeVisible()
+  await check(page, 'the day\'s list, with steps 1 and 2 done')
+  await backToToday(page)
+  await todayDrawn(page)
   await check(page, 'Today, with steps 1 and 2 done')
 }
 
@@ -226,6 +251,9 @@ test.describe('Big buttons', () => {
       '/diabetes-check',
       '/more',
       '/habits',
+      // Added with the three lights. With them switched off these two just show Today again.
+      '/day',
+      '/change',
       '/progress',
       '/lap',
       '/pitstop',
@@ -285,7 +313,15 @@ test.describe('Big buttons', () => {
     await goTo(page, '/body/blood-pressure')
     await page.getByRole('button', { name: words('body.add.bp') }).click()
     await expectBigButtons(page, 'the "Add blood pressure" sheet')
-    await page.keyboard.press('Escape')
+    if (f.threeRisks) {
+      // With the three lights, the made-up driver has booked a visit for everything on their GP list.
+      // A high reading puts something on it that is not booked yet, so the list shows every button it has.
+      const sheet = page.getByRole('dialog', { name: words('body.add.bp') })
+      await sheet.getByLabel(words('body.systolicLong')).fill('152')
+      await sheet.getByLabel(words('body.diastolicLong')).fill('94')
+      await sheet.getByRole('button', { name: words('common.save') }).click()
+      await expect(sheet).toHaveCount(0)
+    } else await page.keyboard.press('Escape')
 
     if (appSettings.features.ausdriskInApp) {
       await goTo(page, '/diabetes-check')
@@ -317,7 +353,7 @@ test.describe('Big buttons', () => {
       await expectBigButtons(page, 'the "Stop these reminders?" sheet')
       await page.keyboard.press('Escape')
       await goTo(page, '/')
-      await expect(oneMore(page).getByRole('button', { name: words('gp.open') })).toBeVisible()
+      await expect((f.threeRisks ? gpReminder(page) : oneMore(page)).getByRole('button', { name: words('gp.open') })).toBeVisible()
       await expectBigButtons(page, 'Today with a GP reminder')
     }
 
@@ -360,7 +396,7 @@ test.describe('Colours and text size', () => {
   test('nothing runs off the side of the screen, even with the biggest text', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('truckie.textSize', 'xl'))
     await enterDemo(page)
-    const screens = ['/', '/pitstop', '/lap', '/programs', '/food', '/body', '/body/blood-pressure', '/body/waist', '/body/weight', '/body/sleep', '/diabetes-check', '/coach', '/more', '/habits', '/progress', '/medical', '/roster', '/settings', '/settings/privacy', '/snore-check', '/gp-list', '/phone-coaching', '/settings/evidence']
+    const screens = ['/', '/day', '/change', '/pitstop', '/lap', '/programs', '/food', '/body', '/body/blood-pressure', '/body/waist', '/body/weight', '/body/sleep', '/diabetes-check', '/coach', '/more', '/habits', '/progress', '/medical', '/roster', '/settings', '/settings/privacy', '/snore-check', '/gp-list', '/phone-coaching', '/settings/evidence']
     for (const screen of screens) {
       await goTo(page, screen)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

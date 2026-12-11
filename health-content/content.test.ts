@@ -536,3 +536,73 @@ describe('health-content: added after the evidence review', () => {
     expect(c.findGp.tel).toBe(content.safety.supportLines.find((line) => line.id === 'healthdirect')?.tel ?? c.findGp.tel)
   })
 })
+
+describe('health-content: the three lights and the one change', () => {
+  const lights = content.frontDoor.goals
+  const change = content.oneChange
+  const habit = (key: string) => content.habits.items.find((h) => h.key === key)
+
+  it('three lights: Sleep, Diabetes risk and Blood pressure, each with a first check that says how long it takes', () => {
+    expect(lights.map((light) => light.id)).toEqual(['sleep', 'diabetes', 'bp'])
+    for (const light of lights) {
+      expect(light.check.text, light.id).toMatch(/\.$/)
+      expect(Number.isInteger(light.check.minutes) && light.check.minutes >= 1, light.id).toBe(true)
+      // Every number in the group is one the app can turn into a light, and the optional ones are in the group.
+      for (const optional of light.optional) expect(light.members as readonly string[], light.id).toContain(optional)
+      for (const id of light.programs) expect(content.programs.items.map((p): string => p.id), light.id).toContain(id)
+    }
+    // No number sits under two lights.
+    expect(unique(lights.flatMap((light): string[] => [...light.members]))).toBe(true)
+  })
+
+  it('three lights: the welcome button names the first check and its minutes, so they must stay in step', async () => {
+    // The button's wording lives with the rest of the screen wording, outside this folder.
+    const wording = (await import('../src/locales/en-AU/auth.json')).default
+    const first = lights[0]
+    expect(first.id).toBe('sleep')
+    expect(wording.startCheckThree).toContain(`${first.check.minutes}-minute`)
+    expect(wording.startCheckThree.toLowerCase()).toContain(first.name.toLowerCase())
+  })
+
+  it('one change: offers real habits for each light, in the order of the lights, with no repeats in a group', () => {
+    expect(change.lights.map((light) => light.goal)).toEqual(lights.map((light) => light.id))
+    for (const light of change.lights) {
+      expect(light.options.length, light.goal).toBeGreaterThanOrEqual(2)
+      expect(unique(light.options.map((option): string => option.habit)), light.goal).toBe(true)
+      for (const option of light.options) expect(habit(option.habit), option.habit).toBeDefined()
+    }
+    expect(Number.isInteger(change.weekDays) && change.weekDays >= 3).toBe(true)
+  })
+
+  it('one change: every "why" line is one short sentence that makes no promise and gives no medicine advice', () => {
+    for (const light of change.lights) {
+      for (const option of light.options) {
+        const lines = [option.why, ...('note' in option ? [option.note] : [])]
+        for (const line of lines) {
+          expect(line.length, line).toBeLessThanOrEqual(90)
+          // "can" and "helps", never "will": no habit is promised to change a light.
+          expect(line, line).not.toMatch(/\b(will|cures?|prevents?|reverses?|guarantees?|fix(es)?|treats?)\b/i)
+          expect(line, line).not.toMatch(/\b(tablets?|medicines?|medication|dose|pills?|mg)\b/i)
+        }
+        expect(option.why, option.habit).toMatch(/^[^.?!]+\.$/)
+      }
+    }
+    // Nothing on the card talks about a result such as weight. The card is about doing the habit.
+    const everyLine = [change.title, change.intro, change.startHere, change.review.title, change.review.text, ...change.lights.flatMap((light) => [light.lead, ...light.options.map((option): string => option.why)])]
+    for (const line of everyLine) expect(line, line).not.toMatch(/\b(lose weight|kilos?|kg|score)\b/i)
+  })
+
+  it('one change: cutting back on alcohol comes with a line about seeing a GP first, and gives no number of drinks', () => {
+    const alcohol = change.lights.flatMap((light) => light.options.filter((option) => option.habit === 'alcohol-free-day'))
+    expect(alcohol.length).toBeGreaterThan(0)
+    for (const option of alcohol) {
+      expect('note' in option ? option.note : '').toMatch(/GP/)
+      expect(`${option.why} ${'note' in option ? option.note : ''}`).not.toMatch(/\d/)
+    }
+  })
+
+  it('one change: the week review never calls a week a failure', () => {
+    for (const line of [change.review.title, change.review.text, change.intro]) expect(line, line).not.toMatch(/\b(fail(ed|ure)?|missed|behind|only|should have|must)\b/i)
+    expect(change.review.text).toMatch(/Either is fine\.$/)
+  })
+})

@@ -179,6 +179,22 @@ export class Repo {
     this.onChange()
   }
 
+  /**
+   * Makes one habit the driver's "one change": switches it on from today, and switches every
+   * other habit off. Calling it again for the same habit starts a new week of it.
+   * The ticks already made are kept: they are the driver's own record.
+   */
+  async chooseChange(habitKey: string): Promise<void> {
+    const startedOn = this.today()
+    await this.db.transaction('rw', this.db.habits, async () => {
+      for (const other of await this.db.habits.toArray()) {
+        if (other.habitKey !== habitKey && other.active) await this.db.habits.put({ ...other, active: false, ...this.stamp() })
+      }
+      await this.db.habits.put({ habitKey, active: true, startedOn, ...this.stamp() })
+    })
+    this.onChange()
+  }
+
   async setHabitDone(habitKey: string, done: boolean): Promise<Award[]> {
     const localDate = this.today()
     const earned = await this.db.transaction('rw', this.db.habitLogs, this.db.ledger, async () => {

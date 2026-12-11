@@ -1,6 +1,9 @@
 /**
  * Today, step by step, tapped through the way a driver would.
  *
+ * This is the Today screen with the "threeRisks" switch OFF in app.settings.ts. With it on,
+ * the same list sits one tap away, under "More for today" (see three-risks.test.tsx).
+ *
  * The Today screen is one numbered list: check in (step 1), stretch (step 2), then three small
  * things to tick. Steps 1 and 2 open a guided screen that uses the same numbers. The check-in's
  * questions are on that screen, one at a time, so the Today screen stays short. (With the
@@ -15,6 +18,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type * as Settings from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
 import { App } from '../../src/app/App.tsx'
 import { DEMO_DB, TruckieDb } from '../../src/data/db.ts'
@@ -25,6 +29,12 @@ import type * as MapData from '../../src/lib/map-data.ts'
 import { freshPhone } from './fresh.ts'
 import { sleepButton } from './set-up.ts'
 import { words, wordsPattern } from './words.ts'
+
+// The three lights are switched off for this file: the day's list is then the Today screen itself.
+vi.mock('../../app.settings.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof Settings>()
+  return { ...real, appSettings: { ...real.appSettings, features: { ...real.appSettings.features, threeRisks: false } } }
+})
 
 const LAP: LapFile = {
   version: 1,

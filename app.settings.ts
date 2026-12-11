@@ -143,11 +143,12 @@ export const appSettings = {
     onlineStreetDetail: true,
 
     /**
-     * The two guided steps on the Today screen: step 1 (check in) and step 2 (stretch) each open
-     * a screen that walks the driver through it, and a finish screen shows what the day earned.
+     * The two guided steps in the day's steps ("More for today"): step 1 (check in) and step 2
+     * (stretch) each open a screen that walks the driver through it, and a finish screen shows
+     * what the day earned.
      * (Drivers never see the words "pit stop". It is only this switch's name.)
-     * false = the check-in is answered on the Today screen itself, the day has no stretch step,
-     * and the day's tip shows on Today instead.
+     * false = the check-in is answered in the list itself, the day has no stretch step,
+     * and the day's tip shows under the list instead.
      */
     pitStop: true,
 
@@ -166,14 +167,14 @@ export const appSettings = {
     /**
      * "My GP list": keeps track of what the app has suggested a GP visit about, and lays the
      * visit out as four numbered steps (book, take your numbers, questions to ask, say when you
-     * have been). Its reminder is the first thing offered as Today's "one more thing".
+     * have been). Its reminder shows on Today, straight under the three lights.
      */
     gpList: true,
 
     /**
      * Built for the long haul: the yearly checks and the monthly service, offered one at a time
-     * as Today's "one more thing"; the no-guilt welcome back after a break; the first-week goal
-     * on the stretch's finish screen; and the "due" notes on Body check.
+     * on Today when they are due again; the no-guilt welcome back after a break; the first-week
+     * goal on the stretch's finish screen; and the "due" notes on Body check.
      */
     longHaul: true,
 
@@ -188,18 +189,19 @@ export const appSettings = {
 
     /**
      * The starting check: when a driver first opens the app it asks about their last sleep and
-     * the snore check questions, shows "Where you stand", and suggests a program. After that
-     * Today offers the other three one at a time, under "Your next check" (diabetes risk, waist
-     * and blood pressure). false = set-up is only consent, the usual week and picking a program.
+     * the snore check questions, and shows "Where you stand". After that Today offers the other
+     * checks one at a time (diabetes risk, then blood pressure).
+     * false = set-up is only consent and the usual week (and picking a program, when the three
+     * lights below are switched off).
      */
     startingCheck: true,
 
     /**
-     * The two goals, Sleep and Waist and heart: Body check groups its numbers under them, and
-     * each group shows one light, the worst light of the numbers in it. The check-in also asks
-     * for last night's sleep hours with one tap. Today shows the two lights in one quiet row under
-     * the day's steps.
-     * false = Body check is one plain list, Today has no lights row, and the check-in does not ask for hours.
+     * The groups on Body check (Sleep, Diabetes risk, Blood pressure): each group shows one
+     * light, the worst light of the numbers in it. The check-in also asks for last night's sleep
+     * hours with one tap. With the three lights below switched off, Today shows the lights in
+     * one quiet row under the day's steps.
+     * false = Body check is one plain list, and the check-in does not ask for hours.
      */
     whereYouStand: true,
 
@@ -207,7 +209,18 @@ export const appSettings = {
     tiredNow: true,
 
     /**
-     * In a demo, lets a visitor start as a brand-new driver ("Start my 2-minute check") as well
+     * The three lights: the Today screen is built around Sleep, Diabetes risk and Blood pressure.
+     * A new driver does three checks, one at a time (about six minutes in total, once). Each
+     * check turns into a light. After that Today shows the three lights and "your one change
+     * this week", ticked with one tap a day. The daily check-in, the stretch and the three
+     * small tasks move to their own screen, one tap away ("More for today").
+     * false = Today goes back to the numbered list of the day's steps, set-up asks the driver
+     * to pick a program, and Habits lets a driver run up to five habits at once.
+     */
+    threeRisks: true,
+
+    /**
+     * In a demo, lets a visitor start as a brand-new driver ("Start the 2-minute sleep check") as well
      * as looking at the made-up driver. What they enter stays on their own phone and is never sent.
      * It also asks someone who comes back to a demo an earlier version left on their phone, once,
      * whether they want to start again from the beginning ("This demo has changed").

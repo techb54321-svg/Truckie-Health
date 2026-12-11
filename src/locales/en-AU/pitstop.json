@@ -1,12 +1,12 @@
 {
   "about_one": "About {{count}} minute.",
   "about_other": "About {{count}} minutes.",
-  "leave": "Close. Back to Today.",
+  "leave": "Close. Back to today's steps.",
   "step": "Step {{step}} of {{total}}",
   "checkin": {
     "title": "Check in",
     "next": "Next: stretch",
-    "back": "Back to Today"
+    "back": "Back to today's steps"
   },
   "moment": {
     "text": "One tap, so the stretch fits."
@@ -18,14 +18,14 @@
     "steps_other": "{{count}} moves",
     "start": "Start",
     "swap": "A different one",
-    "skip": "Not now. Back to Today."
+    "skip": "Not now. Back to today's steps."
   },
   "done": {
     "title": "Nice work",
     "count": "{{done}} of {{total}} steps done today",
     "dayDone": "That is all of today's steps.",
-    "ticksLeft": "Next: tick the small things on Today as you go.",
-    "stepsLeft": "The rest is waiting on Today.",
+    "ticksLeft": "Next: tick the small things as you go.",
+    "stepsLeft": "The rest is waiting in today's steps.",
     "noPoints": "No new points this time. Still good for you.",
     "firstWeekCount": "{{done}} of {{goal}} days done",
     "firstWeekProgress": "First-week goal",
@@ -34,7 +34,7 @@
     "sleepTipTitle": "Before you sleep",
     "mealTitle": "Eating now?",
     "food": "Food guide",
-    "backToToday": "Back to Today",
+    "backToToday": "Back to today's steps",
     "nextStop": "Find my next stop"
   }
 }

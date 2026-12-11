@@ -43,8 +43,9 @@ export async function park(page: Page): Promise<void> {
   await expect(parkedCheck(page)).toHaveCount(0)
 }
 
+/** The title of the Today screen. (Exact, so that "More for today" is not taken for it.) */
 export function todayHeading(page: Page): Locator {
-  return page.getByRole('heading', { level: 1, name: words('today.title') })
+  return page.getByRole('heading', { level: 1, name: words('today.title'), exact: true })
 }
 
 /** Opens the app, says "I'm parked", and starts the demo with its made-up driver. */
@@ -58,7 +59,8 @@ export async function enterDemo(page: Page): Promise<void> {
 /** The words on the welcome screen's big button in the demo. It depends on the switches in app.settings.ts. */
 export function welcomeMainButton(): string {
   if (!f.demoFreshStart) return words('auth.tryDemo')
-  return words(f.startingCheck ? 'auth.startCheck' : 'auth.startFresh')
+  if (!f.startingCheck) return words('auth.startFresh')
+  return words(f.threeRisks ? 'auth.startCheckThree' : 'auth.startCheck')
 }
 
 /** Opens the app, says "I'm parked", and starts as a brand-new driver. Stops at the consent screen. */
@@ -120,6 +122,16 @@ export async function answerStartingCheck(page: Page, choices: SetUpChoices): Pr
 }
 
 /**
+ * The last step of set-up, when there is one: starting the suggested program.
+ * With the three lights switched on there is no such step. The app starts the program that
+ * fits without asking, so set-up ends on the step before.
+ */
+export async function startProgram(page: Page): Promise<void> {
+  if (!f.threeRisks) await page.getByRole('button', { name: words('onboarding.program.start'), exact: true }).click()
+  await expect(todayHeading(page)).toBeVisible()
+}
+
+/**
  * First-time set-up, from the "usual week" step to the Today screen: the week, the starting
  * check (answered, or skipped when no answers are given), and the suggested program.
  */
@@ -130,8 +142,7 @@ export async function setUp(page: Page, choices: SetUpChoices = {}): Promise<voi
     const somethingToSave = choices.sleepHours !== undefined || (f.snoreCheck && choices.snoreYesTo !== undefined)
     await page.getByRole('button', { name: words(somethingToSave ? 'onboarding.check.save' : 'common.continue'), exact: true }).click()
   }
-  await page.getByRole('button', { name: words('onboarding.program.start'), exact: true }).click()
-  await expect(todayHeading(page)).toBeVisible()
+  await startProgram(page)
 }
 
 /** Taps one of the big tabs along the bottom. */
@@ -165,7 +176,39 @@ export async function reopen(page: Page): Promise<void> {
   await park(page)
 }
 
-/** The three small things on the Today screen, in order. They are the last steps of the day's list. */
+const forPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * The screen the day's numbered list is on. With the three lights switched on that is
+ * "More for today", one tap from Today. With them off the list is on Today itself.
+ */
+export function dayListHeading(page: Page): Locator {
+  return page.getByRole('heading', { level: 1, name: words(f.threeRisks ? 'today.three.more.title' : 'today.title'), exact: true })
+}
+
+/** The "More for today" row on the three-lights Today screen. It carries the day's count: "1 of 5 done". */
+export function moreForToday(page: Page): Locator {
+  return page.getByRole('button', { name: new RegExp(`^${forPattern(words('today.three.more.title'))}`) })
+}
+
+/**
+ * Opens the day's numbered list from Today, and waits until its three small things are drawn.
+ * (Already on the list, or with the three lights switched off, there is nothing to tap.)
+ */
+export async function openDay(page: Page): Promise<void> {
+  await expect(todayHeading(page).or(dayListHeading(page)).first()).toBeVisible()
+  if (f.threeRisks && (await todayHeading(page).count())) await moreForToday(page).click()
+  await expect(dayListHeading(page)).toBeVisible()
+  await expect(todayTasks(page)).toHaveCount(3)
+}
+
+/** Goes from the day's numbered list back to Today. (With the three lights switched off the list is on Today already.) */
+export async function backToToday(page: Page): Promise<void> {
+  if (f.threeRisks && !(await todayHeading(page).count())) await page.getByRole('button', { name: words('common.back'), exact: true }).click()
+  await expect(todayHeading(page)).toBeVisible()
+}
+
+/** The three small things on the day's list, in order. They are its last steps. */
 export function todayTasks(page: Page): Locator {
   return page.locator('main ol > li > button[aria-pressed]')
 }
@@ -182,35 +225,40 @@ export type Guided = 'checkin' | 'stretch'
 const STEP_NUMBER: Record<Guided, number> = { checkin: 1, stretch: 2 }
 /** How many steps the day has: check in, stretch (when it is switched on) and three small things. */
 export const DAY_STEPS = (f.pitStop ? 2 : 1) + 3
-const forPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** What a guided step is called on the Today screen: "Step 2: Stretch", or "Step 2: Stretch. Done." */
+/** What a guided step is called on the day's list: "Step 2: Stretch", or "Step 2: Stretch. Done." */
 export function stepName(step: Guided, done = false): string {
   return words(done ? 'today.steps.stepDone' : 'today.steps.stepName', { number: STEP_NUMBER[step], name: words(`today.steps.${step}.title`) })
 }
 
-/** The day's one count on the Today screen: "2 of 5 done". */
-export function dayCount(page: Page, done: number): Locator {
-  return page.getByText(words('today.steps.count', { done, total: DAY_STEPS }), { exact: true })
+/** The words of the day's one count: "2 of 5 done". */
+export function dayCountWords(done: number): string {
+  return words('today.steps.count', { done, total: DAY_STEPS })
 }
 
-/** The step that is opened up on the Today screen. It holds the screen's one main button. */
+/** The day's one count, beside the list's title: "2 of 5 done". */
+export function dayCount(page: Page, done: number): Locator {
+  return page.getByText(dayCountWords(done), { exact: true })
+}
+
+/** The step that is opened up on the day's list. It holds the list's one main button. */
 export function nextStepCard(page: Page, step: Guided): Locator {
   return page.getByRole('region', { name: stepName(step), exact: true })
 }
 
-/** The main (filled) buttons on the screen. The Today screen never has more than one. */
+/** The main (filled) buttons on the screen. The Today screen and the day's list never have more than one. */
 export function mainButtons(page: Page): Locator {
   return page.locator('main button.bg-brand')
 }
 
 /**
- * Opens one of the two guided steps from the Today screen. The next step to do is opened up as
- * a card with the main button in it. Any other step is a row to tap.
+ * Opens one of the two guided steps from the day's list (opening the list first, when it is
+ * one tap from Today). The next step to do is opened up as a card with the main button in it.
+ * Any other step is a row to tap.
  */
 export async function openStep(page: Page, step: Guided): Promise<void> {
-  // Today has finished drawing once its three small things are there.
-  await expect(todayTasks(page)).toHaveCount(3)
+  // The list has finished drawing once its three small things are there.
+  await openDay(page)
   const card = nextStepCard(page, step)
   if (await card.count()) await card.getByRole('button').click()
   else await page.getByRole('button', { name: new RegExp(`^(${forPattern(stepName(step))}|${forPattern(stepName(step, true))})$`) }).click()
@@ -235,11 +283,11 @@ export function checkinChip(page: Page, areaName: string): Locator {
 }
 
 /**
- * Opens the daily check-in: step 1 on the Today screen.
- * (With the guided stretch switched off, the check-in sits on Today itself and there is nothing to open.)
+ * Opens the daily check-in: step 1 of the day's list.
+ * (With the guided stretch switched off, the check-in sits on the list itself and there is nothing more to open.)
  */
 export async function openCheckin(page: Page): Promise<void> {
-  if (!f.pitStop) return
+  if (!f.pitStop) return openDay(page)
   await openStep(page, 'checkin')
   await expect(page.getByRole('heading', { level: 1, name: words('pitstop.checkin.title') })).toBeVisible()
 }
@@ -273,18 +321,77 @@ export async function answerMoment(page: Page, at: 'start' | 'break' | 'end' = '
   await expect(offered).toBeVisible()
 }
 
-/** Opens the stretch: step 2 on the Today screen, as far as the screen that offers a routine. */
+/** Opens the stretch: step 2 of the day's list, as far as the screen that offers a routine. */
 export async function openStretch(page: Page, at: 'start' | 'break' | 'end' = 'break'): Promise<void> {
   await openStep(page, 'stretch')
   await answerMoment(page, at)
 }
 
-/** Closes a guided step part-way and goes back to Today. What was answered stays answered. */
+/** Closes a guided step part-way and goes back to the day's list. What was answered stays answered. */
 export async function closeStep(page: Page): Promise<void> {
-  if (!f.pitStop) return
-  await page.getByRole('button', { name: words('pitstop.leave') }).click()
-  await expect(todayHeading(page)).toBeVisible()
+  if (f.pitStop) await page.getByRole('button', { name: words('pitstop.leave') }).click()
+  await expect(dayListHeading(page)).toBeVisible()
 }
+
+// ---- Today with the three lights switched on --------------------------------
+
+/** The box of three lights at the top of Today. It is "Your three checks" until all three checks are done. */
+export function lightsBox(page: Page, allDone = true): Locator {
+  return page.getByRole('region', { name: words(allDone ? 'today.three.lightsTitle' : 'today.three.checksTitle'), exact: true })
+}
+
+export type GoalId = (typeof content.frontDoor.goals)[number]['id']
+
+/** What a light is called: "Sleep", "Diabetes risk", "Blood pressure". */
+export function goalName(goal: GoalId): string {
+  return content.frontDoor.goals.find((g) => g.id === goal)!.name
+}
+
+/** One light's row in the box, whichever title the box has. It says the light in words. */
+export function lightRow(page: Page, goal: GoalId): Locator {
+  return lightsBox(page, true).or(lightsBox(page, false)).getByRole('button').filter({ hasText: goalName(goal) })
+}
+
+/** The card for the next first check. While one is still to do it holds the screen's one main button. */
+export function nextCheckCard(page: Page, goal: GoalId): Locator {
+  return page.getByRole('region', { name: words('today.three.nextCheck', { name: goalName(goal) }), exact: true })
+}
+
+/** "Your one change this week" on Today. */
+export function changeCard(page: Page): Locator {
+  return page.getByRole('region', { name: content.oneChange.title, exact: true })
+}
+
+/** The GP reminder on the three-lights Today: a card when it holds the main button, one amber row when it does not. */
+export function gpReminder(page: Page): Locator {
+  return page.getByRole('region', { name: words('today.three.gpLabel'), exact: true })
+}
+
+/** Waits until Today has finished drawing: its lights are up, or (with the lights switched off) its three small things are. */
+export async function todayDrawn(page: Page): Promise<void> {
+  await expect(todayHeading(page)).toBeVisible()
+  if (f.threeRisks) await expect(lightsBox(page, true).or(lightsBox(page, false)).first()).toBeVisible()
+  else await expect(todayTasks(page)).toHaveCount(3)
+}
+
+/** The top edge of the row of tabs along the bottom. Anything lower than this is under the tabs. */
+export async function tabBarTop(page: Page): Promise<number> {
+  // The app's own typeface is in before anything is measured, so the lines are as long as a driver sees them.
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
+  return (await page.getByRole('navigation', { name: words('nav.label') }).boundingBox())!.y
+}
+
+/** Checks that something is wholly on the first screen: nothing to scroll, and clear of the tabs along the bottom. */
+export async function expectOnFirstScreen(page: Page, target: Locator, what: string): Promise<void> {
+  const tabs = await tabBarTop(page)
+  const box = (await target.boundingBox())!
+  expect(box.y, `${what} starts on the screen`).toBeGreaterThanOrEqual(0)
+  expect(box.y + box.height, `${what} is on the first screen, above the tabs`).toBeLessThanOrEqual(tabs)
+}
+
+// ---- Today with the three lights switched off --------------------------------
 
 /** The one other thing the Today screen offers, apart from the day's steps. There is never more than one. */
 export function oneMore(page: Page): Locator {

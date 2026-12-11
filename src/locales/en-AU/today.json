@@ -33,6 +33,25 @@
       "text": "One short routine. Pictures show each move."
     }
   },
+  "three": {
+    "checksTitle": "Your three checks",
+    "lightsTitle": "Your three lights",
+    "notChecked": "Not checked yet",
+    "nextCheck": "Next check: {{name}}",
+    "gpLabel": "GP reminder",
+    "gpAndMore_one": "{{first}} + 1 more",
+    "gpAndMore_other": "{{first}} + {{count}} more",
+    "dueAgain": "Due again",
+    "done": "That's today done.",
+    "more": {
+      "title": "More for today",
+      "text": "Check in, stretch and a few small things to tick.",
+      "textNoStretch": "Check in, and a few small things to tick."
+    }
+  },
+  "day": {
+    "intro": "Extra steps for today. Do what fits your shift."
+  },
   "oneMore": {
     "title": "One more thing"
   },

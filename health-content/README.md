@@ -49,18 +49,19 @@ If you forget one of the first two, a test fails and tells you which command to 
 | `medical.ts` | The driver medical reminder and the get-ready checklist. |
 | `shift-tips.ts` | Meal timing and sleep tips for each kind of shift. |
 | `tasks.ts` | The small daily tasks. |
-| `habits.ts` | The habits a driver can pick. |
+| `habits.ts` | The habits a driver can tick. With the three lights switched on a driver has one at a time, picked from the ones in `one-change.ts`. |
 | `routines.ts` | The 5-minute routines, step by step. |
 | `routine-pictures.ts` | The moving drawing for each routine step: what it shows, and the poses the stick person moves between. |
-| `pit-stop.ts` | The guided stretch, step 2 on Today (it was called the pit stop when it was built): which routines it offers at each point in a shift, and when it goes gently. |
+| `pit-stop.ts` | The guided stretch, step 2 of the day's list (it was called the pit stop when it was built): which routines it offers at each point in a shift, and when it goes gently. |
 | `programs.ts` | The programs a driver can follow. |
 | `food-guide.ts` | The roadhouse and fast-food guide. |
 | `snore-check.ts` | The snore check: its five questions, the three results, and what it says about a sleep study, treatment and licences. |
 | `follow-up.ts` | My GP list: what goes on it, how long each reminder stays quiet, the names of the four steps of a visit, and the questions a driver could ask. |
-| `long-haul.ts` | Built for the long haul: the first-week goal, the welcome back, the monthly service and the yearly checks. Today offers the checks one at a time, as its "one more thing". Also how long "Not now" lasts. |
+| `long-haul.ts` | Built for the long haul: the first-week goal, the welcome back, the monthly service and the yearly checks. Today offers the checks one at a time. Also how long "Not now" lasts. |
 | `phone-coaching.ts` | The free phone coaching services: names, phone numbers and who each is for. |
 | `evidence.ts` | The "Why it is built this way" page: what the studies found and what the app does about it. |
-| `front-door.ts` | The front door: the two groups of lights ("Sleep", and "Waist and heart"), the five starting checks and their order, the one-tap sleep question, the "Where you stand" screen, the rules for the first program, and the "Tired right now?" help. |
+| `front-door.ts` | The front door: the three lights ("Sleep", "Diabetes risk" and "Blood pressure") and what is in each, the first checks, their order and the minutes each is said to take, the one-tap sleep question, the "Where you stand" screen, the rules for the first program, and the "Tired right now?" help. |
+| `one-change.ts` | "Your one change this week": which habits are offered for each of the three lights, the one line under each that says why, and how many days a change runs before the app asks "keep going, or try a different one?". |
 | `areas.ts` | The names of the five health areas. |
 | `sources.ts` | Every source used, with its link, the date it was looked at, and how well it was checked. |
 | `translations/` | Other languages, when they are added. |

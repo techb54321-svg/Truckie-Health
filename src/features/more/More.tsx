@@ -1,5 +1,5 @@
 /** More: everything that is not on the bottom tabs, in three short groups. */
-import { Activity, CalendarClock, ChevronRight, ClipboardList, ListChecks, PhoneCall, Settings as SettingsIcon, ShieldCheck, Stethoscope, Trophy, Utensils, type LucideIcon } from 'lucide-react'
+import { Activity, CalendarClock, ChevronRight, ClipboardList, ListChecks, PhoneCall, Settings as SettingsIcon, ShieldCheck, Sprout, Stethoscope, Trophy, Utensils, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { appSettings } from '../../../app.settings.ts'
@@ -19,7 +19,8 @@ const GROUPS: { key: 'daily' | 'care' | 'you'; links: MoreLink[] }[] = [
     links: [
       { to: '/programs', key: 'programs', icon: Activity },
       { to: '/food', key: 'food', icon: Utensils },
-      { to: '/habits', key: 'habits', icon: ListChecks },
+      // With the three lights switched on a driver has one habit at a time: "Your one change".
+      appSettings.features.threeRisks ? { to: '/change', key: 'change', icon: Sprout } : { to: '/habits', key: 'habits', icon: ListChecks },
       { to: '/progress', key: 'progress', icon: Trophy },
     ],
   },

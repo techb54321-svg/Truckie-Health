@@ -1,10 +1,13 @@
 /**
- * Today, step by step.
+ * The day's steps, one at a time.
  *
- * The Today screen is ONE numbered list: check in, stretch, then three small things to tick
+ * The day's steps are ONE numbered list: check in, stretch, then three small things to tick
  * through the shift. It has one count ("2 of 5 done") and never more than one main button.
- * Under the list sits at most ONE other thing to do (see oneMore): a GP visit or the next
- * check. The driver medical countdown is not one of them: it is a row of its own on Today,
+ * With the three lights switched on (app.settings.ts) the list has its own screen, "More for
+ * today", and the Today screen is built around the three lights instead (see three-risks.ts).
+ * With them switched off the list IS the Today screen, and under it sits at most ONE other
+ * thing to do (see oneMore): a GP visit or the next check.
+ * The driver medical countdown is not one of them: it is a row of its own on Today,
  * always on show once the medical is close.
  *
  * Pure functions: nothing here is saved or sent. Like points, the steps are about taking
@@ -66,8 +69,8 @@ export function stepNumber(plan: Pick<DayPlan, 'steps'>, id: StepId): number | n
   return plan.steps.find((s) => s.id === id)?.number ?? null
 }
 
-/** A check the app can ask for: the five starting checks, and weight (part of the monthly service). */
-export type CheckId = StartingId | 'weight'
+/** A check the app can ask for: the first checks, and waist and weight (part of the monthly service). */
+export type CheckId = StartingId | 'waist' | 'weight'
 /** Why a check is being asked for: it has never been done, it is a year old, or the monthly service is due. */
 export type CheckReason = 'starting' | 'yearly' | 'service'
 /** The one other thing the Today screen offers, under the day's steps. */

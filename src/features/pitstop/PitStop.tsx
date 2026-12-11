@@ -94,7 +94,8 @@ export function PitStop() {
   const offer = routinesForPitStop(recipe, content.routines, { moment, date: today, doneToday: startedWith.routines, rough })
   const routine = offer.routines[swaps % Math.max(1, offer.routines.length)]
 
-  const leave = () => void navigate('/')
+  // Back to the day's steps: their own screen with the three lights switched on, otherwise the Today screen.
+  const leave = () => void navigate(appSettings.features.threeRisks ? '/day' : '/')
 
   const frame = (heading: string, body: ReactNode, footer?: ReactNode) => {
     const dayStep = DAY_STEP[step]

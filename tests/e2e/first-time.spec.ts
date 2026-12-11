@@ -6,23 +6,29 @@
  *   - the way in is on the welcome screen without scrolling, even on a small phone
  *   - the 2-minute check runs from the first tap to the Today screen
  *   - nothing from it is kept on the phone until the driver taps Save, and then only what the screen said
+ *   - on the first Today the next check has the one main button, on the first screen
  *   - it is still there after the app is closed and opened again, and gone after leaving the demo
  */
 import { expect, test, type Page } from '@playwright/test'
 import { appSettings } from '../../app.settings.ts'
 import { content } from '../../health-content/index.ts'
-import { agree, answerStartingCheck, dayCount, goTo, keptRows, mainButtons, nextStepCard, oneMore, openTab, park, pickWeek, reopen, setUp, SNORE_ROW_FIELDS, standRow, startAsNew, storesOnPhone, todayHeading, todayTasks, welcomeMainButton, words } from './helpers.ts'
+import { agree, answerStartingCheck, dayCount, expectOnFirstScreen, goalName, goTo, gpReminder, keptRows, lightRow, lightsBox, mainButtons, nextCheckCard, nextStepCard, oneMore, openTab, park, pickWeek, reopen, setUp, SNORE_ROW_FIELDS, standRow, startAsNew, startProgram, storesOnPhone, todayHeading, todayTasks, welcomeMainButton, words, type GoalId } from './helpers.ts'
 
 const f = appSettings.features
 const door = content.frontDoor
-const goalName = (id: 'sleep' | 'heart') => door.goals.find((g) => g.id === id)!.name
+const goal = (id: GoalId) => door.goals.find((g) => g.id === id)!
 const program = (id: string) => content.programs.items.find((p) => p.id === id)!
+/** The lights whose checks are still to come after the first check, as "Where you stand" names them: "Diabetes risk and Blood pressure". */
+const restName = new Intl.ListFormat('en-AU', { style: 'long', type: 'conjunction' }).format(door.goals.filter((g) => g.id !== 'sleep').map((g) => g.name))
+/** "1 of 3 done": the count beside "Your three checks" on Today. */
+const checksDone = (done: number) => words('today.steps.count', { done, total: door.goals.length })
+
 /** The line beside a goal's name on Body check. It says how the goal's light stands. */
-function goalLight(page: Page, id: 'sleep' | 'heart') {
+function goalLight(page: Page, id: GoalId) {
   return page.getByRole('region', { name: goalName(id), exact: true }).getByRole('heading', { level: 2, name: goalName(id), exact: true }).locator('xpath=..')
 }
 
-/** The check Today offers as its one other thing, under "Your next check". */
+/** With the three lights switched off: the check Today offers as its one other thing, under "Your next check". */
 function nextCheck(page: Page, check: string) {
   return oneMore(page).filter({ hasText: door.starting.title }).getByRole('heading', { level: 3, name: check, exact: true })
 }
@@ -34,13 +40,93 @@ async function kept(page: Page): Promise<{ sleep: unknown[]; snore: unknown[] }>
   return { sleep, snore }
 }
 
+/** The program the app started, as the phone has it. */
+async function programOnPhone(page: Page): Promise<unknown[]> {
+  return (await keptRows(page, 'settings')).map((row) => row.programId)
+}
+
+/**
+ * The first Today with the three lights, after a 5-hour sleep and one "yes" on the snore check:
+ * the Sleep light is on, the other two checks are still to do, and the next one has the main button.
+ */
+async function firstTodayWithThreeLights(page: Page): Promise<void> {
+  // Sleep has had its checks, so it is one of three done, and its light says so in words.
+  await expect(lightsBox(page, false).getByText(checksDone(1), { exact: true })).toBeVisible()
+  await expect(lightRow(page, 'sleep')).toContainText(words('body.light.red'))
+  for (const id of ['diabetes', 'bp'] as const) await expect(lightRow(page, id)).toContainText(words('today.three.notChecked'))
+
+  // The next check is opened up with the screen's ONE main button, and that button is on the first screen.
+  const card = nextCheckCard(page, 'diabetes')
+  await expect(card.getByText(goal('diabetes').check.text)).toBeVisible()
+  await expect(card).toContainText(words('today.steps.minutes_other', { count: goal('diabetes').check.minutes }))
+  await expect(mainButtons(page)).toHaveText([words('common.start')])
+  await expect(card.locator('button.bg-brand')).toHaveCount(1)
+  await expectOnFirstScreen(page, mainButtons(page).first(), 'the main button')
+
+  // The snore answer said "see your GP". That is not urgent, so it waits as one row straight under the lights.
+  if (f.snoreCheck && f.gpList) {
+    const reminder = gpReminder(page)
+    await expect(reminder).toContainText(content.followUp.topics.find((t) => t.id === 'snore')!.name)
+    await expect(reminder.getByRole('button')).toHaveCount(1)
+    const [lights, row, check] = await Promise.all([lightsBox(page, false).boundingBox(), reminder.boundingBox(), card.boundingBox()])
+    expect(lights!.y + lights!.height).toBeLessThanOrEqual(row!.y)
+    expect(row!.y + row!.height).toBeLessThanOrEqual(check!.y)
+  }
+  // No change is asked for while a first check is waiting, and the day's list is one tap away, not on this screen.
+  await expect(todayTasks(page)).toHaveCount(0)
+
+  // One check at a time. "Not now" puts off this one only: its light stays in the box, and the next check takes the card.
+  await card.getByRole('button', { name: words('common.notNow'), exact: true }).click()
+  await expect(nextCheckCard(page, 'diabetes')).toHaveCount(0)
+  await expect(nextCheckCard(page, 'bp').getByText(goal('bp').check.text)).toBeVisible()
+  // Not every driver can get to a blood pressure machine, and the card says what to do about that.
+  await expect(nextCheckCard(page, 'bp').getByText(content.longHaul.service.noGear)).toBeVisible()
+  await expect(lightRow(page, 'diabetes')).toContainText(words('today.three.notChecked'))
+  await expect(mainButtons(page)).toHaveText([words('common.start')])
+  await expectOnFirstScreen(page, mainButtons(page).first(), 'the main button on the blood pressure card')
+}
+
+/** The first Today with the three lights switched off: the day starts at step 1, with one other thing under it. Gives back the check on offer. */
+async function firstTodayWithTheDayList(page: Page): Promise<string> {
+  await expect(page.getByText(words('today.firstDay'), { exact: true })).toBeVisible()
+  await expect(todayTasks(page)).toHaveCount(3)
+  await expect(dayCount(page, 0)).toBeVisible()
+  if (f.pitStop) {
+    // Step 1 is opened up, on the screen without scrolling, and it holds the only main button.
+    await expect(nextStepCard(page, 'checkin').getByRole('button', { name: words('common.start'), exact: true })).toBeInViewport({ ratio: 1 })
+    await expect(mainButtons(page)).toHaveCount(1)
+  }
+  // One other thing is offered at a time. The snore answer said "see your GP", so that reminder comes first.
+  if (f.snoreCheck && f.gpList) {
+    await expect(oneMore(page).getByRole('button', { name: words('gp.open') })).toBeVisible()
+    await expect(oneMore(page)).toHaveCount(1)
+    await oneMore(page).getByRole('button', { name: words('common.notNow') }).click()
+  }
+  // Then one check at a time. The two just answered are done, so the next in line is on offer.
+  const next = f.snoreCheck ? words('body.measure.diabetes') : content.snoreCheck.name
+  await expect(nextCheck(page, next)).toBeVisible()
+  await expect(oneMore(page)).toHaveCount(1)
+  await expect(oneMore(page).getByRole('button', { name: words('common.notNow') })).toHaveCount(1)
+  // Whatever is on offer, step 1 keeps the one main button.
+  await expect(mainButtons(page)).toHaveCount(1)
+  if (f.whereYouStand) {
+    // The lights show what was just entered, in one quiet row.
+    await expect(standRow(page)).toContainText(words('body.light.red'))
+    await expect(standRow(page)).toContainText(words('body.light.none'))
+    await expect(mainButtons(page)).toHaveCount(1)
+  }
+  return next
+}
+
 test.describe('The welcome screen', () => {
   test('says what the app is for, and the way in is on the screen without scrolling', async ({ page }) => {
     await page.goto('./')
     await park(page)
     await expect(page.getByRole('heading', { level: 1, name: appSettings.name })).toBeVisible()
     await expect(page.getByText(appSettings.tagline)).toBeVisible()
-    await expect(page.getByText(words('auth.welcomeText'))).toBeVisible()
+    await expect(page.getByText(words(f.threeRisks ? 'auth.welcomeTextThree' : 'auth.welcomeText'))).toBeVisible()
+    // With the three lights, the app in three lines: three checks, three lights, one small change.
+    if (f.threeRisks) for (const step of ['checks', 'lights', 'change']) await expect(page.getByText(words(`auth.how.three.${step}.title`), { exact: true })).toBeVisible()
 
     const wayIn = page.getByRole('button', { name: welcomeMainButton() })
     const madeUpDriver = page.getByRole('button', { name: words('auth.tryDemo') })
@@ -74,11 +160,13 @@ test.describe('The 2-minute check, as a visitor to the demo', () => {
     await pickWeek(page, 'day')
     await answerStartingCheck(page, { sleepHours: 5, snoreYesTo: [content.snoreCheck.questions[0].id] })
 
-    // "Where you stand": one part for each goal, and a plain line that nothing is saved yet.
-    const sleep = page.getByRole('region', { name: goalName('sleep') })
+    // "Where you stand": the Sleep light from those answers, the checks still to come, and a plain line that nothing is saved yet.
+    const sleep = page.getByRole('region', { name: goalName('sleep'), exact: true })
     await expect(sleep.getByText(words('onboarding.check.aboutHours_other', { count: 5 }))).toBeVisible()
     await expect(sleep.getByText(door.report.oneSleep)).toBeVisible()
-    await expect(page.getByRole('region', { name: goalName('heart') }).getByText(door.report.heartLead)).toBeVisible()
+    const rest = page.getByRole('region', { name: restName, exact: true })
+    await expect(rest.getByText(door.report.restLead)).toBeVisible()
+    for (const other of door.goals.filter((g) => g.id !== 'sleep')) await expect(rest.getByText(other.check.text)).toBeVisible()
     await expect(page.getByText(door.report.saveNote)).toBeVisible()
     // It never names a condition as the driver's own.
     await expect(page.locator('main')).not.toContainText(/you have sleep apnoea/i)
@@ -86,37 +174,20 @@ test.describe('The 2-minute check, as a visitor to the demo', () => {
 
     await page.getByRole('button', { name: words('onboarding.check.save'), exact: true }).click()
 
-    // One program is suggested, with the others a tap away. A short last sleep suggests the sleep program.
-    const choices = page.getByRole('radiogroup', { name: door.plan.title })
-    await expect(choices.getByRole('radio')).toHaveCount(1)
-    await expect(choices.getByRole('radio', { name: new RegExp(program('sleep-first').name) })).toBeChecked()
-    await page.getByRole('button', { name: words('onboarding.program.start'), exact: true }).click()
-    await expect(todayHeading(page)).toBeVisible()
+    if (!f.threeRisks) {
+      // One program is suggested, with the others a tap away. A short last sleep suggests the sleep program.
+      const choices = page.getByRole('radiogroup', { name: door.plan.title })
+      await expect(choices.getByRole('radio')).toHaveCount(1)
+      await expect(choices.getByRole('radio', { name: new RegExp(program('sleep-first').name) })).toBeChecked()
+    }
+    // With the three lights there is no program to pick: the app starts the one that fits, and set-up ends here.
+    await startProgram(page)
+    expect(await programOnPhone(page)).toEqual(['sleep-first'])
 
-    // Today: the strip no longer says "fake data", and the day starts at step 1.
+    // Today: the strip no longer says "fake data".
     await expect(page.getByText(words('common.demoStripFresh'), { exact: true })).toBeVisible()
     await expect(page.getByText(words('common.demoStrip'), { exact: true })).toHaveCount(0)
-    await expect(page.getByText(words('today.firstDay'), { exact: true })).toBeVisible()
-    await expect(todayTasks(page)).toHaveCount(3)
-    await expect(dayCount(page, 0)).toBeVisible()
-    if (f.pitStop) {
-      // Step 1 is opened up, on the screen without scrolling, and it holds the only main button.
-      await expect(nextStepCard(page, 'checkin').getByRole('button', { name: words('common.start'), exact: true })).toBeInViewport({ ratio: 1 })
-      await expect(mainButtons(page)).toHaveCount(1)
-    }
-    // One other thing is offered at a time. The snore answer said "see your GP", so that reminder comes first.
-    if (f.snoreCheck && f.gpList) {
-      await expect(oneMore(page).getByRole('button', { name: words('gp.open') })).toBeVisible()
-      await expect(oneMore(page)).toHaveCount(1)
-      await oneMore(page).getByRole('button', { name: words('common.notNow') }).click()
-    }
-    // Then one check at a time. The two just answered are done, so the next in line is on offer.
-    const next = f.snoreCheck ? words('body.measure.diabetes') : content.snoreCheck.name
-    await expect(nextCheck(page, next)).toBeVisible()
-    await expect(oneMore(page)).toHaveCount(1)
-    await expect(oneMore(page).getByRole('button', { name: words('common.notNow') })).toHaveCount(1)
-    // Whatever is on offer, step 1 keeps the one main button.
-    await expect(mainButtons(page)).toHaveCount(1)
+    const offered = f.threeRisks ? await firstTodayWithThreeLights(page).then(() => null) : await firstTodayWithTheDayList(page)
 
     // On the phone: one sleep, and one snore result that holds no answers, only which result it was.
     expect((await kept(page)).sleep).toEqual([5])
@@ -124,22 +195,23 @@ test.describe('The 2-minute check, as a visitor to the demo', () => {
     expect(snoreRows).toHaveLength(f.snoreCheck ? 1 : 0)
     for (const row of snoreRows) expect(Object.keys(row).sort()).toEqual([...SNORE_ROW_FIELDS].sort())
 
-    // The lights for the two goals show what was just entered: in one quiet row on Today, and on Body check.
+    // Body check shows the same lights, one group for each.
     if (f.whereYouStand) {
-      await expect(standRow(page)).toContainText(words('body.light.red'))
-      await expect(standRow(page)).toContainText(words('body.light.none'))
-      await expect(mainButtons(page)).toHaveCount(1)
       await openTab(page, 'body')
       await expect(goalLight(page, 'sleep')).toContainText(words('body.light.red'))
-      await expect(goalLight(page, 'heart')).toContainText(words('body.light.none'))
+      for (const id of ['diabetes', 'bp'] as const) await expect(goalLight(page, id)).toContainText(words('body.light.none'))
       await openTab(page, 'today')
     }
 
-    // Closing the app and opening it again loses none of it.
+    // Closing the app and opening it again loses none of it: not the answers, and not what was put off.
     await reopen(page)
     await expect(todayHeading(page)).toBeVisible()
     await expect(page.getByText(words('common.demoStripFresh'), { exact: true })).toBeVisible()
-    await expect(nextCheck(page, next)).toBeVisible()
+    if (offered === null) {
+      await expect(nextCheckCard(page, 'bp')).toBeVisible()
+      await expect(nextCheckCard(page, 'diabetes')).toHaveCount(0)
+      await expect(lightRow(page, 'sleep')).toContainText(words('body.light.red'))
+    } else await expect(nextCheck(page, offered)).toBeVisible()
     expect((await kept(page)).sleep).toEqual([5])
     if (f.whereYouStand) {
       await openTab(page, 'body')
@@ -153,12 +225,18 @@ test.describe('The 2-minute check, as a visitor to the demo', () => {
     await pickWeek(page, 'longhaul')
     await answerStartingCheck(page, { sleepHours: 4, snoreYesTo: content.snoreCheck.questions.map((q) => q.id) })
     await page.getByRole('button', { name: words('onboarding.check.dontSave') }).click()
-    await page.getByRole('button', { name: words('onboarding.program.start'), exact: true }).click()
-    await expect(todayHeading(page)).toBeVisible()
+    await startProgram(page)
 
     expect(await kept(page)).toEqual({ sleep: [], snore: [] })
+    // The short sleep was not kept, so the first program does not lean on it.
+    expect(await programOnPhone(page)).toEqual(['kickstart'])
     // Nothing was kept, so the first check in line is the one on offer.
-    await expect(nextCheck(page, words('body.measure.sleep'))).toBeVisible()
+    if (f.threeRisks) {
+      await expect(nextCheckCard(page, 'sleep').getByText(goal('sleep').check.text)).toBeVisible()
+      await expect(lightsBox(page, false).getByText(checksDone(0), { exact: true })).toBeVisible()
+      for (const g of door.goals) await expect(lightRow(page, g.id)).toContainText(words('today.three.notChecked'))
+      await expect(gpReminder(page)).toHaveCount(0)
+    } else await expect(nextCheck(page, words('body.measure.sleep'))).toBeVisible()
     if (f.whereYouStand) {
       await openTab(page, 'body')
       await expect(goalLight(page, 'sleep')).toContainText(words('body.light.none'))

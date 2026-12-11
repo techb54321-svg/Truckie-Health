@@ -1,8 +1,8 @@
 /**
  * "Where you stand": the screen at the end of the first check.
  *
- * It shows what the driver's two answers mean for the Sleep goal (their last sleep and the
- * snore check), and names the three checks that are still to come for Waist and heart.
+ * It shows what the driver's two answers mean for the Sleep light (their last sleep and the
+ * snore check), and names the checks still to come for the other lights.
  * It only shows. Nothing is saved here: the set-up screen does that when the driver says so.
  *
  * Every light and every line of advice comes from the health-content folder.
@@ -30,14 +30,16 @@ export interface FirstReportProps {
 }
 
 export function FirstReport({ sleepHours, snore, snoreOffered }: FirstReportProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const content = useContent()
   const { frontDoor } = content
   const { report } = frontDoor
   const [nextOpen, setNextOpen] = useState(false)
 
   const sleepGoal = frontDoor.goals.find((g) => g.id === 'sleep') ?? frontDoor.goals[0]
-  const heartGoal = frontDoor.goals.find((g) => g.id === 'heart') ?? frontDoor.goals[1]
+  // The other lights. Their checks are still to come: the Today screen offers them one at a time.
+  const rest = frontDoor.goals.filter((g) => g.id !== sleepGoal.id)
+  const restNames = new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' }).format(rest.map((g) => g.name))
   const sleepBand = sleepHours === null ? null : classifySleep(content.sleep, sleepHours)
   const info = snore ? outcomeInfo(content.snoreCheck, snore) : null
 
@@ -51,10 +53,6 @@ export function FirstReport({ sleepHours, snore, snoreOffered }: FirstReportProp
     addCard(cardForAction(content.safety, info.action))
     addCard(info.alsoCard)
   }
-
-  // The starting checks still to come, in the order the app will suggest them.
-  const heartMembers: readonly string[] = heartGoal.members
-  const stillToDo = frontDoor.starting.order.filter((id): id is 'diabetes' | 'waist' | 'bp' => id !== 'sleep' && id !== 'snore' && heartMembers.includes(id))
 
   return (
     <>
@@ -107,17 +105,18 @@ export function FirstReport({ sleepHours, snore, snoreOffered }: FirstReportProp
         {info ? <p className="mt-3 text-sm text-muted">{content.snoreCheck.notDiagnosis}</p> : null}
       </section>
 
-      <section aria-label={heartGoal.name}>
-        <h2 className="mb-2 text-lg font-bold">{heartGoal.name}</h2>
+      <section aria-label={restNames}>
+        <h2 className="mb-2 text-lg font-bold">{restNames}</h2>
         <Card>
-          <p>{report.heartLead}</p>
+          <p>{report.restLead}</p>
           <ul className="mt-3 flex flex-col gap-3">
-            {stillToDo.map((id) => (
-              <li key={id} className="flex items-start gap-3">
+            {rest.map((goal) => (
+              <li key={goal.id} className="flex items-start gap-3">
                 <Lamp light={null} size="sm" />
                 <span className="min-w-0">
-                  <span className="block font-bold">{t(`body.measure.${id}`)}</span>
-                  <span className="block text-sm text-muted">{id === 'diabetes' ? content.longHaul.yearly.diabetesCheck.text : t(`body.empty.${id}`)}</span>
+                  <span className="block font-bold">{goal.name}</span>
+                  <span className="block text-sm text-muted">{goal.check.text}</span>
+                  <span className="block text-sm text-muted">{t('today.steps.minutes', { count: goal.check.minutes })}</span>
                 </span>
               </li>
             ))}

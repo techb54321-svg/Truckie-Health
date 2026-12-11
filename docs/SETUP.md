@@ -38,7 +38,7 @@ From now on it is published again by itself every time the files change.
 
 1. Open **Chrome** and go to the address above.
 2. Answer **Are you parked?** with **Yes, I'm parked**.
-3. Tap **Start my 2-minute check** to go through the app as a new driver, or **See a driver one month in** to open a made-up driver with a few weeks of history.
+3. Tap **Start the 2-minute sleep check** to go through the app as a new driver, or **See a driver one month in** to open a made-up driver with a few weeks of history.
 
 To put it on the home screen like an app: tap **Install the app** on the welcome screen. If that button is not there, tap Chrome's menu (the three dots, top right) and choose **Add to Home screen** or **Install app**.
 
