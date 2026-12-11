@@ -3,7 +3,7 @@ import { content } from '../../health-content/index.ts'
 import { addDays, type LocalDate } from './dates.ts'
 import type { FollowUpCard } from './follow-up.ts'
 import type { MemberNow } from './front-door.ts'
-import { changeNow, changeOption, gpComesFirst, leadMember, riskRows, risksChecked, suggestChange, todayFocus, type FocusInput, type RiskInput } from './three-risks.ts'
+import { changeNow, changeOption, firstPick, gpComesFirst, leadMember, riskRows, risksChecked, suggestChange, todayFocus, type FocusInput, type RiskInput } from './three-risks.ts'
 import { checkNotNowKey } from './today-plan.ts'
 
 const TODAY = '2026-12-11' as LocalDate
@@ -170,6 +170,35 @@ describe('the change the app suggests', () => {
   it('steers away from the habit the driver has just done a week of', () => {
     expect(suggestChange(rules, lights('green', 'red', 'green'), 'no-sugary-drink')).toMatchObject({ goal: 'diabetes', habit: 'walk-at-stop' })
     expect(suggestChange(rules, lights('green', 'red', 'green'), 'caffeine-cutoff').habit).toBe('no-sugary-drink')
+  })
+})
+
+describe('the habit picked when "Your one change" opens', () => {
+  const suggestion = { goal: 'bp', habit: 'no-added-salt' } as const
+  const running = (habitKey: string) => ({ habitKey, reviewDue: false })
+
+  it('is the app\'s suggestion when no change is running, so starting takes one tap', () => {
+    expect(firstPick(rules, null, suggestion)).toEqual({ goal: 'bp', habit: 'no-added-salt' })
+  })
+
+  it('is the change that is running, so one stray tap cannot swap it and start its week again', () => {
+    expect(firstPick(rules, running('no-sugary-drink'), suggestion)).toEqual({ goal: 'diabetes', habit: 'no-sugary-drink' })
+    expect(firstPick(rules, running('caffeine-cutoff'), suggestion)).toEqual({ goal: 'sleep', habit: 'caffeine-cutoff' })
+  })
+
+  it('is the suggestion again once the week is up: that is the time to look at a different one', () => {
+    expect(firstPick(rules, { habitKey: 'no-sugary-drink', reviewDue: true }, suggestion)).toEqual({ goal: 'bp', habit: 'no-added-salt' })
+  })
+
+  it('takes the card under the light listed first, for a habit offered for two lights', () => {
+    // The walk is offered for diabetes risk and for blood pressure. The suggested light is the one listed first.
+    expect(firstPick(rules, running('walk-at-stop'), suggestion)).toEqual({ goal: 'bp', habit: 'walk-at-stop' })
+    expect(firstPick(rules, running('walk-at-stop'), { goal: 'sleep', habit: 'caffeine-cutoff' })).toEqual({ goal: 'diabetes', habit: 'walk-at-stop' })
+  })
+
+  it('is nothing when the running habit is not on offer for any light', () => {
+    // A habit from the older Habits screen. It can be stopped, or swapped by picking one from the list.
+    expect(firstPick(rules, running('water-bottle'), suggestion)).toBeNull()
   })
 })
 

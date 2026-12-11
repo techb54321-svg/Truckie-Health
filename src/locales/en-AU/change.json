@@ -17,6 +17,7 @@
   "stopped": "Stopped. Pick another one any time.",
   "chooseTitle": "Pick one",
   "oneAtATime": "One at a time. A new one takes the place of the old one.",
+  "pickAnother": "Tap a different one to swap.",
   "pointsNote": "{{points}} points each day you tick it. Points are for doing it, never for a result.",
   "day": {
     "done": "{{day}}: done",

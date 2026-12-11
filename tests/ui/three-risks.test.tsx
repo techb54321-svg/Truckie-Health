@@ -297,16 +297,23 @@ describe('Today, once the three checks are done', () => {
         if ('note' in option) expect(radios[i]).toHaveTextContent(option.note)
       }
     }
-    // The light the app would start with comes first, with its suggestion already picked.
-    // It is never the habit the driver has just been doing.
+    // The light the app would start with comes first. Its suggestion is never the habit the driver has just been doing.
     expect(group.getAllByRole('region')[0]).toHaveAccessibleName(lightFor(suggestion.goal).lead)
-    expect(group.getAllByRole('radio', { checked: true })).toEqual([choice(suggestion.goal, suggestion.habit)])
     expect(suggestion.habit).not.toBe(SAMS)
-    expect(startButton()).toBeEnabled()
-    // The one on the go says so, and there is nothing to start if it is picked again.
+    // The screen opens with the change on the go picked, so there is nothing to start, and a line says what to do.
+    // One stray tap on the big button cannot swap a change and start its week again.
     expect(choice('diabetes', SAMS)).toHaveTextContent(words('change.now'))
+    expect(group.getAllByRole('radio', { checked: true })).toEqual([choice('diabetes', SAMS)])
+    expect(startButton()).toBeDisabled()
+    expect(startButton()).toHaveAccessibleDescription(words('change.pickAnother'))
+    // Tapping another habit lights the button up, and the line goes. Tapping the one on the go puts both back.
+    await user.click(choice(suggestion.goal, suggestion.habit))
+    expect(group.getAllByRole('radio', { checked: true })).toEqual([choice(suggestion.goal, suggestion.habit)])
+    expect(startButton()).toBeEnabled()
+    expect(screen.queryByText(words('change.pickAnother'))).toBeNull()
     await user.click(choice('diabetes', SAMS))
     expect(startButton()).toBeDisabled()
+    expect(screen.getByText(words('change.pickAnother'))).toBeInTheDocument()
     // The points line says what the points are for.
     expect(screen.getByText(words('change.pointsNote', { points: pointsRules.awards.habit }))).toBeInTheDocument()
 
@@ -359,6 +366,36 @@ describe('Today, once the three checks are done', () => {
     await waitFor(() => expect(mainButtons()).toEqual([words('change.tick')]))
     expect((await changeCard()).getByRole('heading', { level: 3, name: habitName(suggestion.habit) })).toBeInTheDocument()
     expect(await activeHabits()).toEqual([suggestion.habit])
+  })
+
+  it('picks nothing for a running habit that is not on the list, so that one cannot be swapped by a stray tap either', async () => {
+    const user = await openSam()
+    // A habit from the older Habits screen, switched on today. The app knows it, but it is not offered for any light.
+    const OLD = 'stretch-at-stop'
+    expect(rules.lights.flatMap((light) => light.options.map((o): string => o.habit))).not.toContain(OLD)
+    await inStore(async (db) => {
+      await db.habits.put({ ...(await db.habits.get(SAMS))!, habitKey: OLD, startedOn: today() })
+    })
+    await comeBackToToday(user)
+    expect(await (await changeCard()).findByRole('heading', { level: 3, name: habitName(OLD) })).toBeInTheDocument()
+    await openChooser(user)
+
+    // It is named at the top, with a way to stop it. No habit in the list is picked, and there is nothing to start.
+    const now = within(screen.getByRole('heading', { level: 2, name: habitName(OLD) }).parentElement!)
+    expect(now.getByText(words('change.now'))).toBeInTheDocument()
+    expect(now.getByRole('button', { name: words('change.stop') })).toBeInTheDocument()
+    const group = within(screen.getByRole('radiogroup', { name: words('change.chooseTitle') }))
+    expect(group.queryAllByRole('radio', { checked: true })).toEqual([])
+    expect(startButton()).toBeDisabled()
+    expect(startButton()).toHaveAccessibleDescription(words('change.pickAnother'))
+
+    // Picking one from the list and starting it takes the place of the old ones, as ever.
+    await user.click(choice('bp', 'no-added-salt'))
+    expect(startButton()).toBeEnabled()
+    await user.click(startButton())
+    await screen.findByRole('heading', { level: 1, name: words('today.title') })
+    expect(await (await changeCard()).findByRole('heading', { level: 3, name: habitName('no-added-salt') })).toBeInTheDocument()
+    expect(await activeHabits()).toEqual(['no-added-salt'])
   })
 
   it('has "Your one change" on the More list, in place of Habits', async () => {

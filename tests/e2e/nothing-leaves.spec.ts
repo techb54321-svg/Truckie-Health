@@ -38,9 +38,12 @@ test.describe('Nothing leaves the phone in the demo', () => {
       await expect(changeCard(page).getByText(words('change.ticked'), { exact: true })).toBeVisible()
       await changeCard(page).getByRole('button', { name: words('change.manage') }).click()
       const choices = page.getByRole('radiogroup', { name: words('change.chooseTitle') })
-      // Any habit but the one running now: that one has nothing to start.
+      // The screen opens on the change that is running, so there is nothing to start until another habit is tapped.
+      const start = page.getByRole('button', { name: words('change.start'), exact: true })
+      await expect(start).toBeDisabled()
+      await expect(page.getByText(words('change.pickAnother'), { exact: true })).toBeVisible()
       await choices.getByRole('radio', { checked: false }).filter({ hasNotText: words('change.now') }).first().click()
-      await page.getByRole('button', { name: words('change.start'), exact: true }).click()
+      await start.click()
       await todayDrawn(page)
     }
     // One of the day's small things, ticked.

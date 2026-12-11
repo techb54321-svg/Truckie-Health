@@ -449,7 +449,7 @@ Two reviews of the research point the same way. I found both through PubMed.
 | **Today: a check that is due again** | The yearly checks and the monthly service come back one at a time. Each waits as one quiet row until the day's change is ticked. | `longHaul` |
 | **"More for today"** | One row near the bottom of Today. It opens the day's numbered list on a screen of its own: check in, stretch and the three small things, with the one count, exactly as section 14 built it. | `threeRisks` (off puts the list back on Today) |
 | **Body check** | Three groups, to match: "Sleep", "Diabetes risk" (the risk check, waist and weight) and "Blood pressure". | `whereYouStand` |
-| **More** | "Your one change" takes the place of "Habits". The screen shows the change on the go and its week, then every habit on offer, grouped by light. | `threeRisks` |
+| **More** | "Your one change" takes the place of "Habits". The screen shows the change on the go and its week, then every habit on offer, grouped by light. While a change is running, the screen opens with that one picked and the big button switched off, with the line "Tap a different one to swap.", so one stray tap cannot swap a change and start its week again. | `threeRisks` |
 | **"Why it is built this way"** | One finding added: "Drivers keep apps that are quick and fit the shift." | `evidencePage` |
 | **The demo** | The made-up driver has all three lights checked and one change on the go. People who tried an earlier demo are asked once: "This demo has changed. It is now built around three lights: sleep, diabetes risk and blood pressure. Want to see it from the start, as a new driver?" | `demoFreshStart` |
 

@@ -180,6 +180,23 @@ export function suggestChange(rules: ChangeRules, rows: readonly { goal: Pick<Go
   return { goal: first.goal, habit: option.habit, flagged: light === 'red' || light === 'amber' }
 }
 
+/**
+ * The habit that is picked when the "Your one change" screen opens.
+ *
+ * A change that is still running is its own pick. Nothing can be started until the driver taps
+ * a different habit, so one stray tap on the big button cannot swap it and start its week again.
+ * With no change running, or a week that is up, the pick is the app's suggestion: starting takes one tap.
+ *
+ * null when the running change is not on offer for any light (a habit picked before the app
+ * went to one at a time): nothing is picked.
+ */
+export function firstPick(rules: ChangeRules, change: Pick<ChangeNow, 'habitKey' | 'reviewDue'> | null, suggestion: Pick<ChangeSuggestion, 'goal' | 'habit'>): { goal: GoalId; habit: string } | null {
+  if (!change || change.reviewDue) return { goal: suggestion.goal, habit: suggestion.habit }
+  // A habit offered for two lights: the card under the light the screen lists first.
+  const now = changeOption(rules, change.habitKey, suggestion.goal)
+  return now ? { goal: now.goal, habit: change.habitKey } : null
+}
+
 // ---- The one main button ----------------------------------------------------
 
 /** What the Today screen's one main button is for. */
